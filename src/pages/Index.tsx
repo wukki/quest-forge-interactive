@@ -1,3 +1,4 @@
+import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import CharacterSheet from "@/components/CharacterSheet";
@@ -6,13 +7,16 @@ import Footer from "@/components/Footer";
 
 const Index = () => {
   return (
-    <main className="min-h-screen">
+    <div className="min-h-screen">
+      <Navbar />
+      <main>
       <HeroSection />
       <FeaturesSection />
       <CharacterSheet />
       <DiceRoller />
+      </main>
       <Footer />
-    </main>
+    </div>
   );
 };
 

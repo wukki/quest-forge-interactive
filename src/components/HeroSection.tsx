@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Scroll, Dices, BookOpen } from "lucide-react";
+import { Link } from "react-router-dom";
 import heroBackground from "@/assets/hero-background.jpg";
 
 const HeroSection = () => {
@@ -41,10 +42,12 @@ const HeroSection = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-8">
-            <Button variant="hero" size="xl" className="group">
-              Kezdd a Kalandot
-              <Scroll className="group-hover:rotate-12 transition-transform" />
-            </Button>
+            <Link to="/kalandok">
+              <Button variant="hero" size="xl" className="group">
+                Kezdd a Kalandot
+                <Scroll className="group-hover:rotate-12 transition-transform" />
+              </Button>
+            </Link>
             <Button variant="heroOutline" size="xl">
               Tudj meg többet
             </Button>
