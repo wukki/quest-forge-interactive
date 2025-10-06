@@ -13,6 +13,7 @@ import {
   Rocket,
   Crown,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import fantasyImg from "@/assets/adventure-fantasy-1.jpg";
@@ -246,9 +247,11 @@ const Adventures = () => {
                     </div>
 
                     {/* CTA */}
-                    <Button variant="hero" className="w-full">
-                      Kezdd el a kalandot
-                    </Button>
+                    <Link to={`/kalandok/${adventure.id}`}>
+                      <Button variant="hero" className="w-full">
+                        Kezdd el a kalandot
+                      </Button>
+                    </Link>
                   </div>
                 </Card>
               ))}

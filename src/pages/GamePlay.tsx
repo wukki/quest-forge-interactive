@@ -1,0 +1,390 @@
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import {
+  ArrowLeft,
+  Heart,
+  Shield,
+  Zap,
+  Dices,
+  BookOpen,
+  Save,
+} from "lucide-react";
+import Navbar from "@/components/Navbar";
+
+// Sample story data for the first adventure
+const storyData = {
+  1: {
+    title: "A Tűzhegy Varázslója",
+    sections: {
+      1: {
+        text: `Régóta vágyakoztál már egy igazi kalandra, amikor egy reggel különös látogatót kapsz. 
+        Egy idős férfi lép be házadba, ráncos arca és komor tekintete arról árulkodik, 
+        hogy valami nagyon fontos ügyben jött.
+
+        "Hős vagyok én?" - kérdezed magadtól, miközben a falusi tanács küldötte elmondja, 
+        mi a helyzet. A Tűzhegy varázslója újra aktív. Évek óta nem hallottunk felőle, 
+        de most újra megjelentek a démonjai, és a közeli falvakat terrorizálják.
+
+        Az öregember egy térképet tesz eléd. "Ez mutatja az utat a Tűzhegy tornyához. 
+        Senki más nem meri megkísérelni... Te vagy az egyetlen reményünk."
+
+        Mit teszel?`,
+        choices: [
+          {
+            id: 'A',
+            text: "Elfogadod a küldetést és azonnal útra kelsz",
+            consequence: "courage",
+            nextSection: 2
+          },
+          {
+            id: 'B', 
+            text: "Megkérdezed, milyen jutalom vár rád",
+            consequence: "greed",
+            nextSection: 3
+          },
+          {
+            id: 'C',
+            text: "Több időt kérsz a felkészülésre",
+            consequence: "preparation",
+            nextSection: 4
+          }
+        ]
+      },
+      2: {
+        text: `Bátorságodat látva az öregember elégedetten bólint. "Tudtam, hogy rád számíthatunk!" 
+        - mondja, és átnyújt neked egy kis ezüst amulettet.
+
+        "Ez segíteni fog az úton. A varázsló démoni szolgái kerülik az ezüstöt."
+
+        Felszerelésed ellenőrzése után útra kelsz. A Tűzhegy lábánál egy elágazáshoz érsz. 
+        A térkép szerint két út vezet a csúcsra: egy meredek, de rövid ösvény a sziklák között, 
+        vagy egy hosszabb, de biztonságosabbnak tűnő út a völgyön át.
+
+        Melyik utat választod?`,
+        choices: [
+          {
+            id: 'A',
+            text: "A meredek sziklaösvényt a csúcs felé",
+            consequence: "risky_path",
+            nextSection: 5,
+            test: { type: "skill", difficulty: 7 }
+          },
+          {
+            id: 'B',
+            text: "A hosszabb, de biztonságosabb völgyi utat",
+            consequence: "safe_path", 
+            nextSection: 6
+          }
+        ]
+      },
+      3: {
+        text: `Az öregember homloka ráncokba szalad. "Jutalom?" - kérdezi visszakérdezően. 
+        "Egész földünk szabadsága a tét, és te jutalomról beszélsz?"
+
+        Hosszú csend után mégis bólint. "Nos, ha ez motivál... A varázsló kincsestárnyáról 
+        szóló legendák nem alaptalanok. De emlékezz: a mohóság sokakat elpusztított már."
+
+        Átad egy régi bőrzacskót. "Itt van 20 aranyad útravalónak. De vigyázz - 
+        a kapzsiság átka súlyosabb minden varázslónál."
+
+        Mit teszel most?`,
+        choices: [
+          {
+            id: 'A',
+            text: "Útra kelsz a kincses ígéretével motiválva",
+            consequence: "greedy_start",
+            nextSection: 7
+          },
+          {
+            id: 'B',
+            text: "Megbánod a kérdésedet és tiszta szívből vállalod a küldetést",
+            consequence: "redemption",
+            nextSection: 2
+          }
+        ]
+      }
+    }
+  }
+};
+
+const GamePlay = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  
+  const [currentSection, setCurrentSection] = useState(1);
+  const [playerStats, setPlayerStats] = useState({
+    health: 24,
+    maxHealth: 24,
+    skill: 12,
+    luck: 10,
+    maxLuck: 10,
+    gold: 0
+  });
+  const [inventory, setInventory] = useState<string[]>([]);
+  const [diceResult, setDiceResult] = useState<number | null>(null);
+  const [isRolling, setIsRolling] = useState(false);
+  const [gameState, setGameState] = useState<Record<string, any>>({});
+
+  const story = id ? storyData[parseInt(id) as keyof typeof storyData] : undefined;
+
+  if (!story) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Kaland nem található</h1>
+          <Button onClick={() => navigate("/kalandok")}>
+            Vissza a kalandokhoz
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const currentStory = story.sections[currentSection as keyof typeof story.sections];
+
+  const rollDice = () => {
+    setIsRolling(true);
+    setDiceResult(null);
+
+    let count = 0;
+    const interval = setInterval(() => {
+      setDiceResult(Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2);
+      count++;
+      if (count > 10) {
+        clearInterval(interval);
+        const finalResult = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
+        setDiceResult(finalResult);
+        setIsRolling(false);
+      }
+    }, 100);
+  };
+
+  const handleChoice = (choice: any) => {
+    // Handle consequences
+    if (choice.consequence === "courage") {
+      setInventory(prev => [...prev, "Ezüst amulett"]);
+    } else if (choice.consequence === "greed") {
+      setPlayerStats(prev => ({ ...prev, gold: prev.gold + 20 }));
+    }
+
+    // Handle tests (like skill checks)
+    if (choice.test) {
+      // For now, just proceed - in a full game you'd compare dice roll to difficulty
+      setCurrentSection(choice.nextSection);
+    } else {
+      setCurrentSection(choice.nextSection);
+    }
+
+    // Reset dice
+    setDiceResult(null);
+  };
+
+  const saveGame = () => {
+    const saveData = {
+      currentSection,
+      playerStats,
+      inventory,
+      gameState,
+      timestamp: new Date().toISOString()
+    };
+    localStorage.setItem(`adventure_${id}_save`, JSON.stringify(saveData));
+    // Show toast notification in a real app
+    alert("Játék mentve!");
+  };
+
+  if (!currentStory) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Kaland befejezve!</h1>
+          <p className="mb-4">Gratulálunk a teljesítményhez!</p>
+          <div className="space-x-4">
+            <Button onClick={() => navigate("/kalandok")}>
+              Új kaland
+            </Button>
+            <Button variant="outline" onClick={() => setCurrentSection(1)}>
+              Újrajátszás
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted/20">
+      <Navbar />
+
+      <main className="flex-1 py-8 px-4">
+        <div className="container mx-auto max-w-6xl">
+          <div className="grid lg:grid-cols-4 gap-6">
+            
+            {/* Character Panel */}
+            <div className="lg:col-span-1 space-y-4">
+              <Card className="p-4 sticky top-24">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-bold text-lg">Karakter</h3>
+                    <Button size="sm" variant="outline" onClick={saveGame}>
+                      <Save className="w-4 h-4" />
+                    </Button>
+                  </div>
+
+                  {/* Stats */}
+                  <div className="space-y-3">
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center gap-2">
+                          <Heart className="w-4 h-4 text-destructive" />
+                          <span className="text-sm font-semibold">Életerő</span>
+                        </div>
+                        <span className="text-sm font-bold">
+                          {playerStats.health}/{playerStats.maxHealth}
+                        </span>
+                      </div>
+                      <Progress 
+                        value={(playerStats.health / playerStats.maxHealth) * 100} 
+                        className="h-2" 
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center gap-2">
+                          <Zap className="w-4 h-4 text-accent" />
+                          <span className="text-sm font-semibold">Ügyesség</span>
+                        </div>
+                        <span className="text-sm font-bold">{playerStats.skill}</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center gap-2">
+                          <Shield className="w-4 h-4 text-primary" />
+                          <span className="text-sm font-semibold">Szerencse</span>
+                        </div>
+                        <span className="text-sm font-bold">
+                          {playerStats.luck}/{playerStats.maxLuck}
+                        </span>
+                      </div>
+                      <Progress 
+                        value={(playerStats.luck / playerStats.maxLuck) * 100} 
+                        className="h-2" 
+                      />
+                    </div>
+
+                    {playerStats.gold > 0 && (
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-semibold">Arany</span>
+                          <span className="text-sm font-bold">{playerStats.gold}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Inventory */}
+                  {inventory.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold mb-2">Felszerelés</h4>
+                      <div className="space-y-1">
+                        {inventory.map((item, index) => (
+                          <Badge key={index} variant="outline" className="text-xs block">
+                            {item}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Dice Roller */}
+                  <div className="border-t pt-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={rollDice}
+                      disabled={isRolling}
+                      className="w-full"
+                    >
+                      <Dices className="w-4 h-4" />
+                      {isRolling ? "Dobás..." : "2D6 dobás"}
+                    </Button>
+                    {diceResult && (
+                      <div className="text-center mt-2">
+                        <span className="text-lg font-bold text-primary">
+                          Eredmény: {diceResult}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            {/* Story Content */}
+            <div className="lg:col-span-3">
+              <Card className="p-8">
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between mb-6">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigate(`/kalandok/${id}`)}
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                      Kilépés
+                    </Button>
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-sm text-muted-foreground">
+                        {currentSection}. fejezet
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="prose prose-gray dark:prose-invert max-w-none">
+                    {currentStory.text.split('\n').map((paragraph, index) => (
+                      <p key={index} className="mb-4 text-foreground leading-relaxed">
+                        {paragraph.trim()}
+                      </p>
+                    ))}
+                  </div>
+
+                  {/* Choices */}
+                  <div className="space-y-3 pt-6 border-t">
+                    <h3 className="font-semibold text-lg">Mit teszel?</h3>
+                    {currentStory.choices.map((choice, index) => (
+                      <Button
+                        key={choice.id}
+                        variant="outline"
+                        className="w-full text-left h-auto p-4 justify-start"
+                        onClick={() => handleChoice(choice)}
+                      >
+                        <span className="font-semibold text-primary mr-3">
+                          {choice.id}.
+                        </span>
+                        <span>{choice.text}</span>
+                        {choice.test && (
+                          <Badge variant="secondary" className="ml-auto">
+                            {choice.test.type} próba
+                          </Badge>
+                        )}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default GamePlay;
