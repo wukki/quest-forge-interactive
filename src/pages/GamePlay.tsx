@@ -77,7 +77,50 @@ const storyData = {
             id: 'B',
             text: "A hosszabb, de biztonságosabb völgyi utat",
             consequence: "safe_path", 
-            nextSection: 6
+            nextSection: 8
+          }
+        ]
+      },
+      8: {
+        text: `A völgyi úton haladva egy ősi, részben lerombolt templomhoz érsz. 
+        A bejárat előtt egy furcsa, ezüstös fénnyel világító pecsét látható.
+
+        Ahogy közelebb lépsz, a pecsét pulzálni kezd. Érzed, hogy erős mágia őrzi ezt a helyet.
+        
+        A templom körül egy ösvény vezet tovább a hegy felé, de talán érdemes lenne 
+        megvizsgálni ezt a különös helyet...`,
+        choices: [
+          {
+            id: 'A',
+            text: "Belépés a templomba az Ezüst amulett segítségével",
+            consequence: "temple_enter",
+            nextSection: 9,
+            requiredItem: "Ezüst amulett"
+          },
+          {
+            id: 'B',
+            text: "Folytatod az utad a templom körül",
+            consequence: "bypass_temple",
+            nextSection: 1
+          }
+        ]
+      },
+      9: {
+        text: `Az Ezüst amuletted fénye rezonál a pecsétel. A bejárat megnyílik előtted!
+
+        A templom belsejében egy ősi kincstárat találsz. A falakra vésett írások szerint 
+        ez egy régi rend szentélye volt, akik a Tűzhegy varázslója ellen harcoltak.
+
+        Találsz egy mágikus kardot (+2 Ügyesség) és egy ősi tekercsett, ami védelmet nyújt 
+        a tűz ellen.
+
+        Felvértezve folytatod az utad.`,
+        choices: [
+          {
+            id: 'A',
+            text: "Folytatod a kalandot",
+            consequence: "temple_treasure",
+            nextSection: 1
           }
         ]
       },
@@ -286,6 +329,11 @@ const GamePlay = () => {
   };
 
   const handleChoice = (choice: any) => {
+    // Check if required item is present
+    if (choice.requiredItem && !inventory.includes(choice.requiredItem)) {
+      return; // Don't allow selection
+    }
+
     // Handle consequences
     if (choice.consequence === "courage") {
       setInventory(prev => [...prev, "Ezüst amulett"]);
@@ -293,6 +341,9 @@ const GamePlay = () => {
       setPlayerStats(prev => ({ ...prev, gold: prev.gold + 20 }));
     } else if (choice.consequence === "path_cleared") {
       // Continue story after combat victory
+    } else if (choice.consequence === "temple_treasure") {
+      setInventory(prev => [...prev, "Mágikus kard", "Tűzvédő tekercs"]);
+      setPlayerStats(prev => ({ ...prev, skill: prev.skill + 2 }));
     }
 
     // Handle tests (like skill checks)
@@ -560,24 +611,36 @@ const GamePlay = () => {
                   {!combat && currentStory.choices && currentStory.choices.length > 0 && (
                     <div className="space-y-3 pt-6 border-t">
                       <h3 className="font-semibold text-lg">Mit teszel?</h3>
-                      {currentStory.choices.map((choice, index) => (
-                        <Button
-                          key={choice.id}
-                          variant="outline"
-                          className="w-full text-left h-auto p-4 justify-start"
-                          onClick={() => handleChoice(choice)}
-                        >
-                          <span className="font-semibold text-primary mr-3">
-                            {choice.id}.
-                          </span>
-                          <span>{choice.text}</span>
-                          {choice.test && (
-                            <Badge variant="secondary" className="ml-auto">
-                              {choice.test.type} próba
-                            </Badge>
-                          )}
-                        </Button>
-                      ))}
+                      {currentStory.choices.map((choice, index) => {
+                        const hasRequiredItem = !choice.requiredItem || inventory.includes(choice.requiredItem);
+                        
+                        return (
+                          <Button
+                            key={choice.id}
+                            variant="outline"
+                            className="w-full text-left h-auto p-4 justify-start"
+                            onClick={() => handleChoice(choice)}
+                            disabled={!hasRequiredItem}
+                          >
+                            <span className="font-semibold text-primary mr-3">
+                              {choice.id}.
+                            </span>
+                            <span className={!hasRequiredItem ? "opacity-50" : ""}>
+                              {choice.text}
+                              {!hasRequiredItem && (
+                                <span className="text-xs text-muted-foreground ml-2">
+                                  (Szükséges: {choice.requiredItem})
+                                </span>
+                              )}
+                            </span>
+                            {choice.test && (
+                              <Badge variant="secondary" className="ml-auto">
+                                {choice.test.type} próba
+                              </Badge>
+                            )}
+                          </Button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
