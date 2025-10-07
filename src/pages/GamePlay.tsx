@@ -573,7 +573,7 @@ const GamePlay = () => {
                           <span>{choice.text}</span>
                           {choice.test && (
                             <Badge variant="secondary" className="ml-auto">
-                              {choice.test} próba
+                              {choice.test.type} próba
                             </Badge>
                           )}
                         </Button>
