@@ -106,6 +106,52 @@ const storyData = {
             nextSection: 2
           }
         ]
+      },
+      5: {
+        text: `A meredek sziklaösvényt választod. Az út veszélyes, de gyorsabb. 
+        Ahogy felmászol a sziklák között, hirtelen egy félelmetes morgást hallasz.
+
+        Egy Sziklakobold ugorja elő a sziklafalból! Zöld bőre csillog a napfényben, 
+        hegyes fogai vicsorganak feléd. Kardját fenyegetően suhogtatja.
+
+        "Nem mész tovább!" - üvölti. "Ez az én területem!"
+
+        Harcolnod kell!`,
+        choices: [],
+        combat: {
+          enemy: {
+            name: "Sziklakobold",
+            health: 6,
+            skill: 6
+          },
+          onVictory: 6,
+          onDefeat: 999
+        }
+      },
+      6: {
+        text: `A harci lázad lassan alábbhagy. A Sziklakobold legyőzve fekszik előtted.
+
+        Ahogy átkutatod a területet, egy kis barlangot találsz, ahol a kobold lakott. 
+        Bent találsz 3 aranyat és egy használható gyógyital üveget.
+
+        Az ösvény most már szabadon áll előtted. Folytatod az utad a Tűzhegy felé.`,
+        choices: [
+          {
+            id: 'A',
+            text: "Folytatod az utad felfele",
+            consequence: "path_cleared",
+            nextSection: 1
+          }
+        ]
+      },
+      999: {
+        text: `A Sziklakobold kardja áthatol a védelmeden. Súlyos sebeket szenvedsz...
+
+        Ahogy a földre zuhansz, az utolsó gondolatod a faludra terelődik. 
+        Nem tudtad megmenteni őket. A Tűzhegy varázslója győzött.
+
+        A kalandod itt véget ért.`,
+        choices: []
       }
     }
   }
@@ -128,6 +174,14 @@ const GamePlay = () => {
   const [diceResult, setDiceResult] = useState<number | null>(null);
   const [isRolling, setIsRolling] = useState(false);
   const [gameState, setGameState] = useState<Record<string, any>>({});
+  const [combat, setCombat] = useState<{
+    active: boolean;
+    enemy: { name: string; health: number; maxHealth: number; skill: number };
+    playerRoll: number | null;
+    enemyRoll: number | null;
+    round: number;
+    message: string;
+  } | null>(null);
 
   const story = id ? storyData[parseInt(id) as keyof typeof storyData] : undefined;
 
@@ -163,12 +217,82 @@ const GamePlay = () => {
     }, 100);
   };
 
+  const startCombat = (combatData: any) => {
+    setCombat({
+      active: true,
+      enemy: {
+        name: combatData.enemy.name,
+        health: combatData.enemy.health,
+        maxHealth: combatData.enemy.health,
+        skill: combatData.enemy.skill
+      },
+      playerRoll: null,
+      enemyRoll: null,
+      round: 1,
+      message: "A harc megkezdődött! Dobj a támadásodért!"
+    });
+    setGameState(prev => ({ 
+      ...prev, 
+      combatData: { onVictory: combatData.onVictory, onDefeat: combatData.onDefeat }
+    }));
+  };
+
+  const attackRound = () => {
+    if (!combat) return;
+
+    const playerAttackRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
+    const enemyAttackRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
+
+    const playerAttackStrength = playerStats.skill + playerAttackRoll;
+    const enemyAttackStrength = combat.enemy.skill + enemyAttackRoll;
+
+    let newPlayerHealth = playerStats.health;
+    let newEnemyHealth = combat.enemy.health;
+    let message = "";
+
+    if (playerAttackStrength > enemyAttackStrength) {
+      newEnemyHealth -= 2;
+      message = `Sebzést okoztál! Az ellenség ${newEnemyHealth} életerőre csökkent.`;
+    } else if (enemyAttackStrength > playerAttackStrength) {
+      newPlayerHealth -= 2;
+      message = `Sebzést szenvedtél! ${newPlayerHealth} életerőd maradt.`;
+    } else {
+      message = "Mindkét támadás elkerült!";
+    }
+
+    setCombat({
+      ...combat,
+      playerRoll: playerAttackRoll,
+      enemyRoll: enemyAttackRoll,
+      enemy: { ...combat.enemy, health: newEnemyHealth },
+      round: combat.round + 1,
+      message
+    });
+
+    setPlayerStats(prev => ({ ...prev, health: newPlayerHealth }));
+
+    // Check for victory or defeat
+    setTimeout(() => {
+      if (newEnemyHealth <= 0) {
+        setInventory(prev => [...prev, "Gyógyital"]);
+        setPlayerStats(prev => ({ ...prev, gold: prev.gold + 3 }));
+        setCombat(null);
+        setCurrentSection(gameState.combatData.onVictory);
+      } else if (newPlayerHealth <= 0) {
+        setCombat(null);
+        setCurrentSection(gameState.combatData.onDefeat);
+      }
+    }, 2000);
+  };
+
   const handleChoice = (choice: any) => {
     // Handle consequences
     if (choice.consequence === "courage") {
       setInventory(prev => [...prev, "Ezüst amulett"]);
     } else if (choice.consequence === "greed") {
       setPlayerStats(prev => ({ ...prev, gold: prev.gold + 20 }));
+    } else if (choice.consequence === "path_cleared") {
+      // Continue story after combat victory
     }
 
     // Handle tests (like skill checks)
@@ -182,6 +306,14 @@ const GamePlay = () => {
     // Reset dice
     setDiceResult(null);
   };
+
+  // Check if current section has combat
+  useEffect(() => {
+    const storyWithCombat = currentStory as any;
+    if (storyWithCombat?.combat && !combat) {
+      startCombat(storyWithCombat.combat);
+    }
+  }, [currentSection]);
 
   const saveGame = () => {
     const saveData = {
@@ -355,28 +487,99 @@ const GamePlay = () => {
                     ))}
                   </div>
 
-                  {/* Choices */}
-                  <div className="space-y-3 pt-6 border-t">
-                    <h3 className="font-semibold text-lg">Mit teszel?</h3>
-                    {currentStory.choices.map((choice, index) => (
-                      <Button
-                        key={choice.id}
-                        variant="outline"
-                        className="w-full text-left h-auto p-4 justify-start"
-                        onClick={() => handleChoice(choice)}
+                  {/* Combat Section */}
+                  {combat && combat.active && (
+                    <div className="space-y-4 pt-6 border-t">
+                      <div className="text-center">
+                        <h3 className="font-bold text-xl mb-2">⚔️ Harc!</h3>
+                        <p className="text-lg font-semibold text-primary">{combat.enemy.name}</p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <Card className="p-4">
+                          <h4 className="font-semibold mb-2 text-center">Te</h4>
+                          <div className="space-y-2">
+                            <div className="flex justify-between text-sm">
+                              <span>Ügyesség:</span>
+                              <span className="font-bold">{playerStats.skill}</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span>Életerő:</span>
+                              <span className="font-bold">{playerStats.health}/{playerStats.maxHealth}</span>
+                            </div>
+                            <Progress value={(playerStats.health / playerStats.maxHealth) * 100} className="h-2" />
+                            {combat.playerRoll && (
+                              <div className="text-center pt-2 border-t">
+                                <span className="text-xs text-muted-foreground">Dobás:</span>
+                                <span className="ml-2 font-bold text-primary">{combat.playerRoll}</span>
+                              </div>
+                            )}
+                          </div>
+                        </Card>
+
+                        <Card className="p-4">
+                          <h4 className="font-semibold mb-2 text-center">{combat.enemy.name}</h4>
+                          <div className="space-y-2">
+                            <div className="flex justify-between text-sm">
+                              <span>Ügyesség:</span>
+                              <span className="font-bold">{combat.enemy.skill}</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span>Életerő:</span>
+                              <span className="font-bold">{combat.enemy.health}/{combat.enemy.maxHealth}</span>
+                            </div>
+                            <Progress value={(combat.enemy.health / combat.enemy.maxHealth) * 100} className="h-2" />
+                            {combat.enemyRoll && (
+                              <div className="text-center pt-2 border-t">
+                                <span className="text-xs text-muted-foreground">Dobás:</span>
+                                <span className="ml-2 font-bold text-destructive">{combat.enemyRoll}</span>
+                              </div>
+                            )}
+                          </div>
+                        </Card>
+                      </div>
+
+                      {combat.message && (
+                        <div className="text-center p-4 bg-muted rounded-lg">
+                          <p className="font-semibold">{combat.message}</p>
+                        </div>
+                      )}
+
+                      <Button 
+                        onClick={attackRound} 
+                        className="w-full"
+                        size="lg"
                       >
-                        <span className="font-semibold text-primary mr-3">
-                          {choice.id}.
-                        </span>
-                        <span>{choice.text}</span>
-                        {choice.test && (
-                          <Badge variant="secondary" className="ml-auto">
-                            {choice.test.type} próba
-                          </Badge>
-                        )}
+                        <Dices className="w-5 h-5 mr-2" />
+                        {combat.round === 1 ? "Kezdd a Harcot!" : `${combat.round}. kör - Támadás!`}
                       </Button>
-                    ))}
-                  </div>
+                    </div>
+                  )}
+
+                  {/* Choices */}
+                  {!combat && currentStory.choices && currentStory.choices.length > 0 && (
+                    <div className="space-y-3 pt-6 border-t">
+                      <h3 className="font-semibold text-lg">Mit teszel?</h3>
+                      {currentStory.choices.map((choice, index) => (
+                        <Button
+                          key={choice.id}
+                          variant="outline"
+                          className="w-full text-left h-auto p-4 justify-start"
+                          onClick={() => handleChoice(choice)}
+                        >
+                          <span className="font-semibold text-primary mr-3">
+                            {choice.id}.
+                          </span>
+                          <span>{choice.text}</span>
+                          {choice.test && (
+                            <Badge variant="secondary" className="ml-auto">
+                              {choice.test} próba
+                            </Badge>
+                          )}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </Card>
             </div>
