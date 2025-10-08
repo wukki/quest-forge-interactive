@@ -14,6 +14,7 @@ import {
   Save,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import MultipleCombat from "@/components/MultipleCombat";
 
 // Sample story data for the first adventure
 const storyData = {
@@ -183,6 +184,78 @@ const storyData = {
             id: 'A',
             text: "Folytatod az utad felfele",
             consequence: "path_cleared",
+            nextSection: 10
+          }
+        ]
+      },
+      10: {
+        text: `Ahogy tovább mászol a sziklákon, egy keskenységhez érsz. 
+        
+        Túloldalon egy ősi kőhíd vezet tovább, de három alak jelenik meg előtted - 
+        három Goblin Rablóvezér! Mocskos páncéljuk és rozsdás fegyvereik ellenére 
+        veszélyesnek tűnnek.
+
+        "Senki nem megy tovább fizetés nélkül!" - röhög az egyik.
+        "Vagy harcolsz, vagy fizetsz 10 aranyat!" - teszi hozzá a másik.
+
+        Mit teszel?`,
+        choices: [
+          {
+            id: 'A',
+            text: "Harcolsz mind a három goblinnal egyszerre",
+            consequence: "goblin_fight",
+            nextSection: 11
+          },
+          {
+            id: 'B',
+            text: "Fizetsz 10 aranyat (ha van elég)",
+            consequence: "goblin_bribe",
+            nextSection: 12,
+            requiredGold: 10
+          }
+        ]
+      },
+      11: {
+        text: `Kardodat rántod és harcra készültél. A három goblin körülvesz!
+        
+        Ez kemény harc lesz - mind a hárman támadnak egyszerre!`,
+        choices: [],
+        multipleCombat: {
+          enemies: [
+            { name: "Goblin Rablóvezér #1", health: 5, skill: 5 },
+            { name: "Goblin Rablóvezér #2", health: 5, skill: 5 },
+            { name: "Goblin Rablóvezér #3", health: 6, skill: 6 }
+          ],
+          onVictory: 13,
+          onDefeat: 999
+        }
+      },
+      12: {
+        text: `A goblinok mohón kapják el az aranyakat.
+        
+        "Menj csak, menj!" - legyintenek, miközben a pénzt osztják el egymás között.
+        
+        Áthaladtál a hídon veszteség nélkül, bár pénztárcád könnyebb lett.`,
+        choices: [
+          {
+            id: 'A',
+            text: "Folytatod az utadat",
+            consequence: "peaceful_pass",
+            nextSection: 1
+          }
+        ]
+      },
+      13: {
+        text: `A három goblin legyőzve fekszik előtted! Kemény harc volt.
+        
+        Átkutatod őket és találsz 15 aranyat, egy gyógyitalt és egy kis ezüst gyűrűt.
+        
+        A híd most szabadon áll előtted. Folytatod az utad a Tűzhegy tornya felé.`,
+        choices: [
+          {
+            id: 'A',
+            text: "Folytatod az utadat",
+            consequence: "goblins_defeated",
             nextSection: 1
           }
         ]
@@ -225,6 +298,7 @@ const GamePlay = () => {
     round: number;
     message: string;
   } | null>(null);
+  const [multipleCombat, setMultipleCombat] = useState<any>(null);
 
   const story = id ? storyData[parseInt(id) as keyof typeof storyData] : undefined;
 
@@ -342,6 +416,11 @@ const GamePlay = () => {
       return; // Don't allow selection
     }
 
+    // Check if required gold is present
+    if (choice.requiredGold && playerStats.gold < choice.requiredGold) {
+      return; // Don't allow selection
+    }
+
     // Handle consequences
     if (choice.consequence === "courage") {
       setInventory(prev => [...prev, "Ezüst amulett"]);
@@ -352,6 +431,11 @@ const GamePlay = () => {
     } else if (choice.consequence === "temple_treasure") {
       setInventory(prev => [...prev, "Mágikus kard", "Tűzvédő tekercs"]);
       setPlayerStats(prev => ({ ...prev, skill: prev.skill + 2 }));
+    } else if (choice.consequence === "goblin_bribe") {
+      setPlayerStats(prev => ({ ...prev, gold: prev.gold - 10 }));
+    } else if (choice.consequence === "goblins_defeated") {
+      setInventory(prev => [...prev, "Gyógyital", "Ezüst gyűrű"]);
+      setPlayerStats(prev => ({ ...prev, gold: prev.gold + 15 }));
     }
 
     // Handle tests (like skill checks)
@@ -371,6 +455,9 @@ const GamePlay = () => {
     const storyWithCombat = currentStory as any;
     if (storyWithCombat?.combat && !combat) {
       startCombat(storyWithCombat.combat);
+    }
+    if (storyWithCombat?.multipleCombat && !multipleCombat) {
+      setMultipleCombat(storyWithCombat.multipleCombat);
     }
   }, [currentSection]);
 
@@ -545,6 +632,27 @@ const GamePlay = () => {
                       </p>
                     ))}
                   </div>
+
+                  {/* Multiple Combat Section */}
+                  {multipleCombat && (
+                    <div className="pt-6 border-t">
+                      <MultipleCombat
+                        enemies={multipleCombat.enemies}
+                        playerStats={playerStats}
+                        onVictory={() => {
+                          setMultipleCombat(null);
+                          setCurrentSection(multipleCombat.onVictory);
+                        }}
+                        onDefeat={() => {
+                          setMultipleCombat(null);
+                          setCurrentSection(multipleCombat.onDefeat);
+                        }}
+                        onPlayerDamage={(damage) => {
+                          setPlayerStats(prev => ({ ...prev, health: prev.health - damage }));
+                        }}
+                      />
+                    </div>
+                  )}
 
                   {/* Combat Section */}
                   {combat && combat.active && (
