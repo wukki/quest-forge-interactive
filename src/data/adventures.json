@@ -1,0 +1,175 @@
+{
+  "1": {
+    "title": "A Tűzhegy Varázslója",
+    "sections": {
+      "1": {
+        "text": "Régóta vágyakoztál már egy igazi kalandra, amikor egy reggel különös látogatót kapsz. \n        Egy idős férfi lép be házadba, ráncos arca és komor tekintete arról árulkodik, \n        hogy valami nagyon fontos ügyben jött.\n\n        \"Hős vagyok én?\" - kérdezed magadtól, miközben a falusi tanács küldötte elmondja, \n        mi a helyzet. A Tűzhegy varázslója újra aktív. Évek óta nem hallottunk felőle, \n        de most újra megjelentek a démonjai, és a közeli falvakat terrorizálják.\n\n        Az öregember egy térképet tesz eléd. \"Ez mutatja az utat a Tűzhegy tornyához. \n        Senki más nem meri megkísérelni... Te vagy az egyetlen reményünk.\"\n\n        Mit teszel?",
+        "choices": [
+          {
+            "id": "A",
+            "text": "Elfogadod a küldetést és azonnal útra kelsz",
+            "consequence": "courage",
+            "nextSection": 2
+          },
+          {
+            "id": "B", 
+            "text": "Megkérdezed, milyen jutalom vár rád",
+            "consequence": "greed",
+            "nextSection": 3
+          },
+          {
+            "id": "C",
+            "text": "Több időt kérsz a felkészülésre",
+            "consequence": "preparation",
+            "nextSection": 4
+          }
+        ]
+      },
+      "2": {
+        "text": "Bátorságodat látva az öregember elégedetten bólint. \"Tudtam, hogy rád számíthatunk!\" \n        - mondja, és átnyújt neked egy kis ezüst amulettet.\n\n        \"Ez segíteni fog az úton. A varázsló démoni szolgái kerülik az ezüstöt.\"\n\n        Felszerelésed ellenőrzése után útra kelsz. A Tűzhegy lábánál egy elágazáshoz érsz. \n        A térkép szerint két út vezet a csúcsra: egy meredek, de rövid ösvény a sziklák között, \n        vagy egy hosszabb, de biztonságosabbnak tűnő út a völgyön át.\n\n        Melyik utat választod?",
+        "choices": [
+          {
+            "id": "A",
+            "text": "A meredek sziklaösvényt a csúcs felé",
+            "consequence": "risky_path",
+            "nextSection": 5,
+            "test": { "type": "skill", "difficulty": 7 }
+          },
+          {
+            "id": "B",
+            "text": "A hosszabb, de biztonságosabb völgyi utat",
+            "consequence": "safe_path", 
+            "nextSection": 8
+          }
+        ]
+      },
+      "3": {
+        "text": "Az öregember homloka ráncokba szalad. \"Jutalom?\" - kérdezi visszakérdezően. \n        \"Egész földünk szabadsága a tét, és te jutalomról beszélsz?\"\n\n        Hosszú csend után mégis bólint. \"Nos, ha ez motivál... A varázsló kincsestárnyáról \n        szóló legendák nem alaptalanok. De emlékezz: a mohóság sokakat elpusztított már.\"\n\n        Átad egy régi bőrzacskót. \"Itt van 20 aranyad útravalónak. De vigyázz - \n        a kapzsiság átka súlyosabb minden varázslónál.\"\n\n        Mit teszel most?",
+        "choices": [
+          {
+            "id": "A",
+            "text": "Útra kelsz a kincses ígéretével motiválva",
+            "consequence": "greedy_start",
+            "nextSection": 7
+          },
+          {
+            "id": "B",
+            "text": "Megbánod a kérdésedet és tiszta szívből vállalod a küldetést",
+            "consequence": "redemption",
+            "nextSection": 2
+          }
+        ]
+      },
+      "5": {
+        "text": "A meredek sziklaösvényt választod. Az út veszélyes, de gyorsabb. \n        Ahogy felmászol a sziklák között, hirtelen egy félelmetes morgást hallasz.\n\n        Egy Sziklakobold ugorja elő a sziklafalból! Zöld bőre csillog a napfényben, \n        hegyes fogai vicsorganak feléd. Kardját fenyegetően suhogtatja.\n\n        \"Nem mész tovább!\" - üvölti. \"Ez az én területem!\"\n\n        Harcolnod kell!",
+        "choices": [],
+        "combat": {
+          "enemy": {
+            "name": "Sziklakobold",
+            "health": 6,
+            "skill": 6
+          },
+          "onVictory": 6,
+          "onDefeat": 999
+        }
+      },
+      "6": {
+        "text": "A harci lázad lassan alábbhagy. A Sziklakobold legyőzve fekszik előtted.\n\n        Ahogy átkutatod a területet, egy kis barlangot találsz, ahol a kobold lakott. \n        Bent találsz 3 aranyat és egy használható gyógyital üveget.\n\n        Az ösvény most már szabadon áll előtted. Folytatod az utad a Tűzhegy felé.",
+        "choices": [
+          {
+            "id": "A",
+            "text": "Folytatod az utad felfele",
+            "consequence": "path_cleared",
+            "nextSection": 10
+          }
+        ]
+      },
+      "8": {
+        "text": "A völgyi úton haladva egy ősi, részben lerombolt templomhoz érsz. \n        A bejárat előtt egy furcsa, ezüstös fénnyel világító pecsét látható.\n\n        Ahogy közelebb lépsz, a pecsét pulzálni kezd. Érzed, hogy erős mágia őrzi ezt a helyet.\n        \n        A templom körül egy ösvény vezet tovább a hegy felé, de talán érdemes lenne \n        megvizsgálni ezt a különös helyet...",
+        "choices": [
+          {
+            "id": "A",
+            "text": "Belépés a templomba az Ezüst amulett segítségével",
+            "consequence": "temple_enter",
+            "nextSection": 9,
+            "requiredItem": "Ezüst amulett"
+          },
+          {
+            "id": "B",
+            "text": "Folytatod az utad a templom körül",
+            "consequence": "bypass_temple",
+            "nextSection": 1
+          }
+        ]
+      },
+      "9": {
+        "text": "Az Ezüst amuletted fénye rezonál a pecsétel. A bejárat megnyílik előtted!\n\n        A templom belsejében egy ősi kincstárat találsz. A falakra vésett írások szerint \n        ez egy régi rend szentélye volt, akik a Tűzhegy varázslója ellen harcoltak.\n\n        Találsz egy mágikus kardot (+2 Ügyesség) és egy ősi tekercsett, ami védelmet nyújt \n        a tűz ellen.\n\n        Felvértezve folytatod az utad.",
+        "choices": [
+          {
+            "id": "A",
+            "text": "Folytatod a kalandot",
+            "consequence": "temple_treasure",
+            "nextSection": 1
+          }
+        ]
+      },
+      "10": {
+        "text": "Ahogy tovább mászol a sziklákon, egy keskenységhez érsz. \n        \n        Túloldalon egy ősi kőhíd vezet tovább, de három alak jelenik meg előtted - \n        három Goblin Rablóvezér! Mocskos páncéljuk és rozsdás fegyvereik ellenére \n        veszélyesnek tűnnek.\n\n        \"Senki nem megy tovább fizetés nélkül!\" - röhög az egyik.\n        \"Vagy harcolsz, vagy fizetsz 10 aranyat!\" - teszi hozzá a másik.\n\n        Mit teszel?",
+        "choices": [
+          {
+            "id": "A",
+            "text": "Harcolsz mind a három goblinnal egyszerre",
+            "consequence": "goblin_fight",
+            "nextSection": 11
+          },
+          {
+            "id": "B",
+            "text": "Fizetsz 10 aranyat (ha van elég)",
+            "consequence": "goblin_bribe",
+            "nextSection": 12,
+            "requiredGold": 10
+          }
+        ]
+      },
+      "11": {
+        "text": "Kardodat rántod és harcra készültél. A három goblin körülvesz!\n        \n        Ez kemény harc lesz - mind a hárman támadnak egyszerre!",
+        "choices": [],
+        "multipleCombat": {
+          "enemies": [
+            { "name": "Goblin Rablóvezér #1", "health": 5, "skill": 5 },
+            { "name": "Goblin Rablóvezér #2", "health": 5, "skill": 5 },
+            { "name": "Goblin Rablóvezér #3", "health": 6, "skill": 6 }
+          ],
+          "onVictory": 13,
+          "onDefeat": 999
+        }
+      },
+      "12": {
+        "text": "A goblinok mohón kapják el az aranyakat.\n        \n        \"Menj csak, menj!\" - legyintenek, miközben a pénzt osztják el egymás között.\n        \n        Áthaladtál a hídon veszteség nélkül, bár pénztárcád könnyebb lett.",
+        "choices": [
+          {
+            "id": "A",
+            "text": "Folytatod az utadat",
+            "consequence": "peaceful_pass",
+            "nextSection": 1
+          }
+        ]
+      },
+      "13": {
+        "text": "A három goblin legyőzve fekszik előtted! Kemény harc volt.\n        \n        Átkutatod őket és találsz 15 aranyat, egy gyógyitalt és egy kis ezüst gyűrűt.\n        \n        A híd most szabadon áll előtted. Folytatod az utad a Tűzhegy tornya felé.",
+        "choices": [
+          {
+            "id": "A",
+            "text": "Folytatod az utadat",
+            "consequence": "goblins_defeated",
+            "nextSection": 1
+          }
+        ]
+      },
+      "999": {
+        "text": "A Sziklakobold kardja áthatol a védelmeden. Súlyos sebeket szenvedsz...\n\n        Ahogy a földre zuhansz, az utolsó gondolatod a faludra terelődik. \n        Nem tudtad megmenteni őket. A Tűzhegy varázslója győzött.\n\n        A kalandod itt véget ért.",
+        "choices": []
+      }
+    }
+  }
+}

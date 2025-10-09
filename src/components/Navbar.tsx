@@ -49,9 +49,11 @@ const Navbar = () => {
             >
               Rólunk
             </Link>
-            <Button variant="hero" size="sm">
-              Bejelentkezés
-            </Button>
+            <Link to="/auth">
+              <Button variant="hero" size="sm">
+                Bejelentkezés
+              </Button>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -103,9 +105,11 @@ const Navbar = () => {
             >
               Rólunk
             </Link>
-            <Button variant="hero" size="sm" className="w-full">
-              Bejelentkezés
-            </Button>
+            <Link to="/auth" onClick={() => setIsOpen(false)}>
+              <Button variant="hero" size="sm" className="w-full">
+                Bejelentkezés
+              </Button>
+            </Link>
           </div>
         )}
       </div>
