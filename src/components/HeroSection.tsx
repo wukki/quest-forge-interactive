@@ -2,8 +2,10 @@ import { Button } from "@/components/ui/button";
 import { Scroll, Dices, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroBackground from "@/assets/hero-background.jpg";
+import content from "@/data/content.json";
 
 const HeroSection = () => {
+  const { hero } = content;
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background Image with Overlay */}
@@ -32,41 +34,34 @@ const HeroSection = () => {
 
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
             <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
-              Interactive Quest
+              {hero.title}
             </span>
           </h1>
           
           <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Fedezd fel újra a legendás <strong>Kaland, Játék, Kockázat</strong> könyvek világát 
-            digitális formában. Irányítsd sorsod, dobj kockával, légy a hős!
+            {hero.subtitle}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-8">
             <Link to="/kalandok">
               <Button variant="hero" size="xl" className="group">
-                Kezdd a Kalandot
+                {hero.primaryButton}
                 <Scroll className="group-hover:rotate-12 transition-transform" />
               </Button>
             </Link>
             <Button variant="heroOutline" size="xl">
-              Tudj meg többet
+              {hero.secondaryButton}
             </Button>
           </div>
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-8 pt-12 max-w-2xl mx-auto">
-            <div className="space-y-2">
-              <div className="text-3xl md:text-4xl font-bold text-primary">100+</div>
-              <div className="text-sm text-muted-foreground">Kaland</div>
-            </div>
-            <div className="space-y-2">
-              <div className="text-3xl md:text-4xl font-bold text-accent">∞</div>
-              <div className="text-sm text-muted-foreground">Lehetőség</div>
-            </div>
-            <div className="space-y-2">
-              <div className="text-3xl md:text-4xl font-bold text-primary">1</div>
-              <div className="text-sm text-muted-foreground">Hős: TE</div>
-            </div>
+            {hero.stats.map((stat, index) => (
+              <div key={index} className="space-y-2">
+                <div className="text-3xl md:text-4xl font-bold text-primary">{stat.value}</div>
+                <div className="text-sm text-muted-foreground">{stat.label}</div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

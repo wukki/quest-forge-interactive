@@ -1,0 +1,245 @@
+{
+  "hero": {
+    "title": "Interactive Quest",
+    "subtitle": "Fedezd fel újra a legendás Kaland, Játék, Kockázat könyvek világát digitális formában. Irányítsd sorsod, dobj kockával, légy a hős!",
+    "primaryButton": "Kezdd a Kalandot",
+    "secondaryButton": "Tudj meg többet",
+    "stats": [
+      {
+        "value": "100+",
+        "label": "Kaland"
+      },
+      {
+        "value": "∞",
+        "label": "Lehetőség"
+      },
+      {
+        "value": "1",
+        "label": "Hős: TE"
+      }
+    ]
+  },
+  "features": {
+    "title": "Miért válaszd az Interactive Quest-et?",
+    "subtitle": "Modern technológia találkozik a klasszikus kalandjáték élménnyel",
+    "items": [
+      {
+        "icon": "BookMarked",
+        "title": "Digitális Könyvtár",
+        "description": "Klasszikus KJK könyvek és új, exkluzív kalandok egy helyen. Válassz a százak közül!"
+      },
+      {
+        "icon": "Dices",
+        "title": "Automatizált Játékmenet",
+        "description": "A rendszer kezeli a karakterlapodat, kockadobásokat és a szabályokat. Te csak döntesz!"
+      },
+      {
+        "icon": "Save",
+        "title": "Mentés & Folytatás",
+        "description": "Állítsd meg a kalandot bármikor. A haladásod automatikusan mentésre kerül."
+      },
+      {
+        "icon": "Trophy",
+        "title": "Kihívások & Ranglisták",
+        "description": "Versenyezz más kalandorokkal, szerezz achievement-eket és légy a legjobb!"
+      },
+      {
+        "icon": "Users",
+        "title": "Közösségi Funkciók",
+        "description": "Oszd meg a kalandjaidat, értékeld mások történeteit, csatlakozz a közösséghez."
+      },
+      {
+        "icon": "Sparkles",
+        "title": "Story Builder",
+        "description": "Készíts saját interaktív történeteket egyszerű eszközeinkkel. Légy te a mesélő!"
+      }
+    ]
+  },
+  "navigation": {
+    "brand": "Interactive Quest",
+    "links": [
+      {
+        "path": "/",
+        "label": "Főoldal"
+      },
+      {
+        "path": "/kalandok",
+        "label": "Kalandok"
+      },
+      {
+        "path": "/kozosseg",
+        "label": "Közösség"
+      },
+      {
+        "path": "/rolunk",
+        "label": "Rólunk"
+      }
+    ],
+    "authButton": "Bejelentkezés"
+  },
+  "footer": {
+    "brand": {
+      "name": "Interactive Quest",
+      "description": "A klasszikus kalandjátékok újragondolva a digitális korban."
+    },
+    "sections": [
+      {
+        "title": "Felfedezés",
+        "links": [
+          {
+            "label": "Könyvtár",
+            "href": "#"
+          },
+          {
+            "label": "Új kalandok",
+            "href": "#"
+          },
+          {
+            "label": "Közösség",
+            "href": "#"
+          }
+        ]
+      },
+      {
+        "title": "Cég",
+        "links": [
+          {
+            "label": "Rólunk",
+            "href": "#"
+          },
+          {
+            "label": "Blog",
+            "href": "#"
+          },
+          {
+            "label": "Karrier",
+            "href": "#"
+          }
+        ]
+      }
+    ],
+    "social": {
+      "title": "Kapcsolat",
+      "platforms": [
+        {
+          "name": "Mail",
+          "icon": "Mail",
+          "href": "#"
+        },
+        {
+          "name": "Twitter",
+          "icon": "Twitter",
+          "href": "#"
+        },
+        {
+          "name": "Github",
+          "icon": "Github",
+          "href": "#"
+        }
+      ]
+    },
+    "copyright": "© 2024 Interactive Quest. Minden jog fenntartva."
+  },
+  "adventuresPage": {
+    "title": "Válassz Kalandot",
+    "subtitle": "Több mint 100 interaktív történet vár rád. Melyiket választod?",
+    "searchPlaceholder": "Keress kalandokat...",
+    "noResults": "Nem találtunk kalandot a keresési feltételeknek megfelelően.",
+    "clearFilters": "Töröld a szűrőket",
+    "categories": [
+      {
+        "id": "all",
+        "name": "Összes",
+        "icon": "Star"
+      },
+      {
+        "id": "fantasy",
+        "name": "Fantasy",
+        "icon": "Flame"
+      },
+      {
+        "id": "horror",
+        "name": "Horror",
+        "icon": "Skull"
+      },
+      {
+        "id": "scifi",
+        "name": "Sci-Fi",
+        "icon": "Rocket"
+      },
+      {
+        "id": "historical",
+        "name": "Történelmi",
+        "icon": "Crown"
+      }
+    ],
+    "adventures": [
+      {
+        "id": 1,
+        "title": "A Tűzhegy Varázslója",
+        "category": "fantasy",
+        "image": "adventure-fantasy-1.jpg",
+        "difficulty": "Közepes",
+        "duration": "45 perc",
+        "rating": 4.8,
+        "players": 12453,
+        "description": "Egyedül te állhatsz szemben a gonosz varázslóval, aki a Tűzhegy mélyén rejtőzik."
+      },
+      {
+        "id": 2,
+        "title": "A Kísértetkastély Titka",
+        "category": "horror",
+        "image": "adventure-horror-1.jpg",
+        "difficulty": "Nehéz",
+        "duration": "60 perc",
+        "rating": 4.6,
+        "players": 8932,
+        "description": "Egy régi kastélyban töltött éjszaka során sötét titkok kerülnek napvilágra."
+      },
+      {
+        "id": 3,
+        "title": "Utazás a Csillagokhoz",
+        "category": "scifi",
+        "image": "adventure-scifi-1.jpg",
+        "difficulty": "Közepes",
+        "duration": "50 perc",
+        "rating": 4.9,
+        "players": 15678,
+        "description": "2145-öt írunk. Az emberiség első mélyűr küldetése veszélybe került."
+      },
+      {
+        "id": 4,
+        "title": "A Kalózok Kincse",
+        "category": "historical",
+        "image": "adventure-historical-1.jpg",
+        "difficulty": "Könnyű",
+        "duration": "35 perc",
+        "rating": 4.7,
+        "players": 10234,
+        "description": "Egy titokzatos térkép vezet a legendás kalózkincshez a Karib-tengeren."
+      },
+      {
+        "id": 5,
+        "title": "Az Elveszett Birodalom",
+        "category": "fantasy",
+        "image": "adventure-fantasy-1.jpg",
+        "difficulty": "Nehéz",
+        "duration": "75 perc",
+        "rating": 4.9,
+        "players": 20145,
+        "description": "Egy ősi birodalom romjai között kell megtalálnod az igazság kardját."
+      },
+      {
+        "id": 6,
+        "title": "Éjféli Rémálom",
+        "category": "horror",
+        "image": "adventure-horror-1.jpg",
+        "difficulty": "Nagyon Nehéz",
+        "duration": "55 perc",
+        "rating": 4.5,
+        "players": 6721,
+        "description": "Egy elhagyott elmegyógyintézetben ébredve próbálj meg életben maradni."
+      }
+    ]
+  }
+}

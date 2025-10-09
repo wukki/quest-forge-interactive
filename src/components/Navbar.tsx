@@ -2,10 +2,12 @@ import { BookOpen, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import content from "@/data/content.json";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const { navigation } = content;
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -16,42 +18,25 @@ const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <BookOpen className="w-6 h-6 text-primary" />
-            <span className="font-bold text-lg">Interactive Quest</span>
+            <span className="font-bold text-lg">{navigation.brand}</span>
           </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
-            <Link
-              to="/"
-              className={`text-sm font-medium transition-colors hover:text-primary ${
-                isActive("/") ? "text-primary" : "text-foreground"
-              }`}
-            >
-              Főoldal
-            </Link>
-            <Link
-              to="/kalandok"
-              className={`text-sm font-medium transition-colors hover:text-primary ${
-                isActive("/kalandok") ? "text-primary" : "text-foreground"
-              }`}
-            >
-              Kalandok
-            </Link>
-            <Link
-              to="/kozosseg"
-              className="text-sm font-medium transition-colors hover:text-primary text-foreground"
-            >
-              Közösség
-            </Link>
-            <Link
-              to="/rolunk"
-              className="text-sm font-medium transition-colors hover:text-primary text-foreground"
-            >
-              Rólunk
-            </Link>
+            {navigation.links.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`text-sm font-medium transition-colors hover:text-primary ${
+                  isActive(link.path) ? "text-primary" : "text-foreground"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
             <Link to="/auth">
               <Button variant="hero" size="sm">
-                Bejelentkezés
+                {navigation.authButton}
               </Button>
             </Link>
           </div>
@@ -73,41 +58,21 @@ const Navbar = () => {
         {/* Mobile Navigation */}
         {isOpen && (
           <div className="md:hidden py-4 space-y-4 animate-in slide-in-from-top-2">
-            <Link
-              to="/"
-              className={`block text-sm font-medium transition-colors hover:text-primary ${
-                isActive("/") ? "text-primary" : "text-foreground"
-              }`}
-              onClick={() => setIsOpen(false)}
-            >
-              Főoldal
-            </Link>
-            <Link
-              to="/kalandok"
-              className={`block text-sm font-medium transition-colors hover:text-primary ${
-                isActive("/kalandok") ? "text-primary" : "text-foreground"
-              }`}
-              onClick={() => setIsOpen(false)}
-            >
-              Kalandok
-            </Link>
-            <Link
-              to="/kozosseg"
-              className="block text-sm font-medium transition-colors hover:text-primary text-foreground"
-              onClick={() => setIsOpen(false)}
-            >
-              Közösség
-            </Link>
-            <Link
-              to="/rolunk"
-              className="block text-sm font-medium transition-colors hover:text-primary text-foreground"
-              onClick={() => setIsOpen(false)}
-            >
-              Rólunk
-            </Link>
+            {navigation.links.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`block text-sm font-medium transition-colors hover:text-primary ${
+                  isActive(link.path) ? "text-primary" : "text-foreground"
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
             <Link to="/auth" onClick={() => setIsOpen(false)}>
               <Button variant="hero" size="sm" className="w-full">
-                Bejelentkezés
+                {navigation.authButton}
               </Button>
             </Link>
           </div>

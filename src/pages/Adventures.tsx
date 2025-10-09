@@ -16,97 +16,35 @@ import {
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import content from "@/data/content.json";
+
 import fantasyImg from "@/assets/adventure-fantasy-1.jpg";
 import horrorImg from "@/assets/adventure-horror-1.jpg";
 import scifiImg from "@/assets/adventure-scifi-1.jpg";
 import historicalImg from "@/assets/adventure-historical-1.jpg";
 
-const categories = [
-  { id: "all", name: "Összes", icon: Star },
-  { id: "fantasy", name: "Fantasy", icon: Flame },
-  { id: "horror", name: "Horror", icon: Skull },
-  { id: "scifi", name: "Sci-Fi", icon: Rocket },
-  { id: "historical", name: "Történelmi", icon: Crown },
-];
+const iconMap = {
+  Star,
+  Flame,
+  Skull,
+  Rocket,
+  Crown,
+};
 
-const adventures = [
-  {
-    id: 1,
-    title: "A Tűzhegy Varázslója",
-    category: "fantasy",
-    image: fantasyImg,
-    difficulty: "Közepes",
-    duration: "45 perc",
-    rating: 4.8,
-    players: 12453,
-    description:
-      "Egyedül te állhatsz szemben a gonosz varázslóval, aki a Tűzhegy mélyén rejtőzik.",
-  },
-  {
-    id: 2,
-    title: "A Kísértetkastély Titka",
-    category: "horror",
-    image: horrorImg,
-    difficulty: "Nehéz",
-    duration: "60 perc",
-    rating: 4.6,
-    players: 8932,
-    description:
-      "Egy régi kastélyban töltött éjszaka során sötét titkok kerülnek napvilágra.",
-  },
-  {
-    id: 3,
-    title: "Utazás a Csillagokhoz",
-    category: "scifi",
-    image: scifiImg,
-    difficulty: "Közepes",
-    duration: "50 perc",
-    rating: 4.9,
-    players: 15678,
-    description:
-      "2145-öt írunk. Az emberiség első mélyűr küldetése veszélybe került.",
-  },
-  {
-    id: 4,
-    title: "A Kalózok Kincse",
-    category: "historical",
-    image: historicalImg,
-    difficulty: "Könnyű",
-    duration: "35 perc",
-    rating: 4.7,
-    players: 10234,
-    description:
-      "Egy titokzatos térkép vezet a legendás kalózkincshez a Karib-tengeren.",
-  },
-  {
-    id: 5,
-    title: "Az Elveszett Birodalom",
-    category: "fantasy",
-    image: fantasyImg,
-    difficulty: "Nehéz",
-    duration: "75 perc",
-    rating: 4.9,
-    players: 20145,
-    description:
-      "Egy ősi birodalom romjai között kell megtalálnod az igazság kardját.",
-  },
-  {
-    id: 6,
-    title: "Éjféli Rémálom",
-    category: "horror",
-    image: horrorImg,
-    difficulty: "Nagyon Nehéz",
-    duration: "55 perc",
-    rating: 4.5,
-    players: 6721,
-    description:
-      "Egy elhagyott elmegyógyintézetben ébredve próbálj meg életben maradni.",
-  },
-];
+const imageMap: Record<string, string> = {
+  "adventure-fantasy-1.jpg": fantasyImg,
+  "adventure-horror-1.jpg": horrorImg,
+  "adventure-scifi-1.jpg": scifiImg,
+  "adventure-historical-1.jpg": historicalImg,
+};
 
 const Adventures = () => {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const { adventuresPage } = content;
+  
+  const categories = adventuresPage.categories;
+  const adventures = adventuresPage.adventures;
 
   const filteredAdventures = adventures.filter((adventure) => {
     const matchesCategory =
@@ -141,10 +79,10 @@ const Adventures = () => {
         <section className="py-20 px-4 bg-gradient-to-b from-muted/30 to-background">
           <div className="container mx-auto max-w-7xl text-center space-y-6">
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
-              Válassz <span className="text-primary">Kalandot</span>
+              {adventuresPage.title}
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Több mint 100 interaktív történet vár rád. Melyiket választod?
+              {adventuresPage.subtitle}
             </p>
 
             {/* Search */}
@@ -152,7 +90,7 @@ const Adventures = () => {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
-                  placeholder="Keress kalandokat..."
+                  placeholder={adventuresPage.searchPlaceholder}
                   className="pl-10 h-12"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -167,7 +105,7 @@ const Adventures = () => {
           <div className="container mx-auto max-w-7xl">
             <div className="flex gap-3 overflow-x-auto pb-2">
               {categories.map((category) => {
-                const Icon = category.icon;
+                const IconComponent = iconMap[category.icon as keyof typeof iconMap];
                 const isActive = selectedCategory === category.id;
                 return (
                   <Button
@@ -176,7 +114,7 @@ const Adventures = () => {
                     className="flex-shrink-0"
                     onClick={() => setSelectedCategory(category.id)}
                   >
-                    <Icon className="w-4 h-4" />
+                    <IconComponent className="w-4 h-4" />
                     {category.name}
                   </Button>
                 );
@@ -200,7 +138,7 @@ const Adventures = () => {
                   {/* Image */}
                   <div className="relative h-64 overflow-hidden">
                     <img
-                      src={adventure.image}
+                      src={imageMap[adventure.image]}
                       alt={adventure.title}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
@@ -261,7 +199,7 @@ const Adventures = () => {
             {filteredAdventures.length === 0 && (
               <div className="text-center py-16">
                 <p className="text-xl text-muted-foreground">
-                  Nem találtunk kalandot a keresési feltételeknek megfelelően.
+                  {adventuresPage.noResults}
                 </p>
                 <Button
                   variant="outline"
@@ -271,7 +209,7 @@ const Adventures = () => {
                     setSelectedCategory("all");
                   }}
                 >
-                  Töröld a szűrőket
+                  {adventuresPage.clearFilters}
                 </Button>
               </div>
             )}
