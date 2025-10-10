@@ -46,11 +46,14 @@ const MultipleCombat = ({
       isAlive: true
     }))
   );
-  const [currentEnemyIndex, setCurrentEnemyIndex] = useState(0);
+  const [selectedEnemyIndex, setSelectedEnemyIndex] = useState<number | null>(null);
   const [round, setRound] = useState(1);
   const [message, setMessage] = useState("Több ellenség áll előtted! Válassz egyet, akit megtámadsz!");
-  const [playerRoll, setPlayerRoll] = useState<number | null>(null);
-  const [enemyRoll, setEnemyRoll] = useState<number | null>(null);
+  const [combatRolls, setCombatRolls] = useState<{
+    playerRoll: number;
+    playerStrength: number;
+    enemyRolls: Array<{ index: number; roll: number; strength: number }>;
+  } | null>(null);
   const [isAttacking, setIsAttacking] = useState(false);
 
   const aliveEnemies = enemies.filter(e => e.isAlive);
@@ -59,70 +62,97 @@ const MultipleCombat = ({
     if (isAttacking) return;
     
     setIsAttacking(true);
-    const enemy = enemies[enemyIndex];
+    setSelectedEnemyIndex(enemyIndex);
     
-    const playerAttackRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
-    const enemyAttackRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
+    // Játékos dobása
+    const playerDiceRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
+    const playerStrength = playerStats.skill + playerDiceRoll;
 
-    setPlayerRoll(playerAttackRoll);
-    setEnemyRoll(enemyAttackRoll);
+    // Minden élő ellenség dobása
+    const enemyRolls = enemies
+      .map((enemy, index) => {
+        if (!enemy.isAlive) return null;
+        const diceRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
+        return {
+          index,
+          roll: diceRoll,
+          strength: enemy.skill + diceRoll
+        };
+      })
+      .filter(r => r !== null) as Array<{ index: number; roll: number; strength: number }>;
 
-    const playerAttackStrength = playerStats.skill + playerAttackRoll;
-    const enemyAttackStrength = enemy.skill + enemyAttackRoll;
+    setCombatRolls({
+      playerRoll: playerDiceRoll,
+      playerStrength,
+      enemyRolls
+    });
 
     setTimeout(() => {
       let newEnemies = [...enemies];
       let damageToPlayer = 0;
-      let newMessage = "";
+      let messages: string[] = [];
 
-      if (playerAttackStrength > enemyAttackStrength) {
-        newEnemies[enemyIndex].health -= 2;
-        if (newEnemies[enemyIndex].health <= 0) {
-          newEnemies[enemyIndex].isAlive = false;
-          newMessage = `⚔️ Legyőzted ${enemy.name}-t! `;
+      // A kiválasztott ellenféllel való harc
+      const selectedEnemyRoll = enemyRolls.find(r => r.index === enemyIndex);
+      if (selectedEnemyRoll) {
+        if (playerStrength > selectedEnemyRoll.strength) {
+          // Játékos sebez
+          newEnemies[enemyIndex].health -= 2;
+          if (newEnemies[enemyIndex].health <= 0) {
+            newEnemies[enemyIndex].isAlive = false;
+            messages.push(`⚔️ Legyőzted ${newEnemies[enemyIndex].name}-t!`);
+          } else {
+            messages.push(`⚔️ Sebzést okoztál ${newEnemies[enemyIndex].name}-nak! (${newEnemies[enemyIndex].health}/${newEnemies[enemyIndex].maxHealth} ÉP)`);
+          }
+        } else if (selectedEnemyRoll.strength > playerStrength) {
+          // Kiválasztott ellenség sebez
+          damageToPlayer += 2;
+          messages.push(`🛡️ ${newEnemies[enemyIndex].name} támadása talált!`);
         } else {
-          newMessage = `⚔️ Sebzést okoztál ${enemy.name}-nak! (${newEnemies[enemyIndex].health} ÉP) `;
+          // Egyenlő
+          messages.push(`🔄 Kivédted ${newEnemies[enemyIndex].name} támadását!`);
         }
-      } else if (enemyAttackStrength > playerAttackStrength) {
-        damageToPlayer = 2;
-        newMessage = `🛡️ ${enemy.name} támadása talált! Sebzést szenvedtél. `;
-      } else {
-        newMessage = `🔄 Holtverseny ${enemy.name}-val! `;
       }
 
-      // Other alive enemies also attack
-      const otherAliveEnemies = newEnemies.filter((e, i) => i !== enemyIndex && e.isAlive);
-      otherAliveEnemies.forEach(otherEnemy => {
-        const otherEnemyRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
-        const otherEnemyStrength = otherEnemy.skill + otherEnemyRoll;
+      // A többi ellenség támadása
+      enemyRolls.forEach(enemyRoll => {
+        if (enemyRoll.index === enemyIndex) return; // A kiválasztott ellenséget már kezeltük
         
-        // Simplified - they have a chance to hit based on their skill
-        if (otherEnemyStrength > playerStats.skill + 4) {
+        const enemy = newEnemies[enemyRoll.index];
+        if (!enemy.isAlive) return;
+
+        // Csak támadóerő számítás, de nem sebez a játékos
+        if (enemyRoll.strength > playerStrength) {
+          // Az ellenség sebez
           damageToPlayer += 2;
-          newMessage += `💢 ${otherEnemy.name} is támadott és talált! `;
+          messages.push(`💢 ${enemy.name} támadása talált!`);
+        } else {
+          // Kivédve
+          messages.push(`🛡️ Kivédted ${enemy.name} támadását.`);
         }
       });
 
       if (damageToPlayer > 0) {
         onPlayerDamage(damageToPlayer);
+        messages.push(`💔 Összesen ${damageToPlayer} sebzést szenvedtél ebben a fordulóban.`);
       }
 
       setEnemies(newEnemies);
-      setMessage(newMessage);
+      setMessage(messages.join(" "));
       setRound(round + 1);
 
-      // Check victory/defeat conditions
+      // Győzelem/vereség ellenőrzése
       setTimeout(() => {
         const stillAlive = newEnemies.filter(e => e.isAlive);
         if (stillAlive.length === 0) {
           setMessage("🎉 Győzelem! Minden ellenséget legyőztél!");
           setTimeout(() => onVictory(), 2000);
         } else if (playerStats.health - damageToPlayer <= 0) {
-          setMessage("💀 Vereség... Az ellenségek legyőztek.");
+          setMessage("💀 Vereség... Az életerőd elfogyott.");
           setTimeout(() => onDefeat(), 2000);
         } else {
-          setPlayerRoll(null);
-          setEnemyRoll(null);
+          setCombatRolls(null);
+          setSelectedEnemyIndex(null);
           setIsAttacking(false);
         }
       }, 1500);
@@ -148,21 +178,32 @@ const MultipleCombat = ({
       </div>
 
       {/* Dice Rolls */}
-      {playerRoll !== null && enemyRoll !== null && (
-        <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2">
+      {combatRolls && (
+        <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2">
           <div className="text-center p-3 bg-primary/10 rounded-lg">
             <p className="text-xs text-muted-foreground mb-1">Te dobtál</p>
-            <p className="text-3xl font-bold text-primary">{playerRoll}</p>
+            <p className="text-3xl font-bold text-primary">{combatRolls.playerRoll}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              +{playerStats.skill} ügyesség = {playerRoll + playerStats.skill}
+              +{playerStats.skill} ügyesség = {combatRolls.playerStrength}
             </p>
           </div>
-          <div className="text-center p-3 bg-destructive/10 rounded-lg">
-            <p className="text-xs text-muted-foreground mb-1">Ellenség dobott</p>
-            <p className="text-3xl font-bold text-destructive">{enemyRoll}</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Összesen: {enemyRoll + enemies[currentEnemyIndex]?.skill}
-            </p>
+          <div className="space-y-2">
+            {combatRolls.enemyRolls.map((enemyRoll) => {
+              const enemy = enemies[enemyRoll.index];
+              return (
+                <div key={enemyRoll.index} className={`text-center p-2 rounded-lg ${
+                  enemyRoll.index === selectedEnemyIndex ? 'bg-destructive/20' : 'bg-muted/50'
+                }`}>
+                  <p className="text-xs text-muted-foreground mb-1">
+                    {enemy.name} {enemyRoll.index === selectedEnemyIndex ? '(támadott)' : ''}
+                  </p>
+                  <p className="text-xl font-bold text-destructive">{enemyRoll.roll}</p>
+                  <p className="text-xs text-muted-foreground">
+                    +{enemy.skill} ügyesség = {enemyRoll.strength}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -229,7 +270,7 @@ const MultipleCombat = ({
       </div>
 
       <div className="text-center text-xs text-muted-foreground">
-        💡 Támadj egyet, de vigyázz - a többi ellenség is támadhat téged!
+        💡 Választott ellenféllel normál harc. A többi ellenséggel csak védekezel - ha erősebb a támadóerejük, sebeznek téged.
       </div>
     </Card>
   );
