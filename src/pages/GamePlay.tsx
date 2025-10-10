@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import MultipleCombat from "@/components/MultipleCombat";
+import CharacterCreation from "@/components/CharacterCreation";
 import adventuresData from "@/data/adventures.json";
 
 const storyData = adventuresData as any;
@@ -23,6 +24,7 @@ const GamePlay = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   
+  const [characterCreated, setCharacterCreated] = useState(false);
   const [currentSection, setCurrentSection] = useState(1);
   const [playerStats, setPlayerStats] = useState({
     health: 24,
@@ -220,6 +222,21 @@ const GamePlay = () => {
     alert("Játék mentve!");
   };
 
+  const handleCharacterCreation = (newStats: {
+    health: number;
+    maxHealth: number;
+    skill: number;
+    luck: number;
+    maxLuck: number;
+  }) => {
+    setPlayerStats({ ...newStats, gold: 0 });
+    setCharacterCreated(true);
+  };
+
+  if (!characterCreated) {
+    return <CharacterCreation onComplete={handleCharacterCreation} />;
+  }
+
   if (!currentStory) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -230,7 +247,10 @@ const GamePlay = () => {
             <Button onClick={() => navigate("/kalandok")}>
               Új kaland
             </Button>
-            <Button variant="outline" onClick={() => setCurrentSection(1)}>
+            <Button variant="outline" onClick={() => {
+              setCurrentSection(1);
+              setCharacterCreated(false);
+            }}>
               Újrajátszás
             </Button>
           </div>
