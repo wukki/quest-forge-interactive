@@ -13,6 +13,7 @@ interface CombatProps {
   };
   playerStats: {
     health: number;
+    maxHealth: number;
     skill: number;
   };
   onVictory: () => void;
@@ -128,9 +129,17 @@ const Combat = ({
               <span>Ügyesség:</span>
               <span className="font-bold">{playerStats.skill}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span>Életerő:</span>
-              <span className="font-bold">{playerStats.health}</span>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Heart className="w-4 h-4 text-primary" />
+                <Progress
+                  value={(playerStats.health / playerStats.maxHealth) * 100}
+                  className="flex-1 h-2"
+                />
+              </div>
+              <div className="text-sm font-bold text-center">
+                {playerStats.health}/{playerStats.maxHealth}
+              </div>
             </div>
             {playerRoll !== null && (
               <div className="text-center pt-2 border-t mt-2">
