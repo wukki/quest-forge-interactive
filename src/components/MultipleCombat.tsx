@@ -50,8 +50,7 @@ const MultipleCombat = ({
   const [round, setRound] = useState(1);
   const [message, setMessage] = useState("Több ellenség áll előtted! Válassz egyet, akit megtámadsz!");
   const [combatRolls, setCombatRolls] = useState<{
-    playerRoll: number;
-    playerStrength: number;
+    playerRolls: Array<{ enemyIndex: number; roll: number; strength: number }>;
     enemyRolls: Array<{ index: number; roll: number; strength: number }>;
   } | null>(null);
   const [isAttacking, setIsAttacking] = useState(false);
@@ -64,10 +63,6 @@ const MultipleCombat = ({
     setIsAttacking(true);
     setSelectedEnemyIndex(enemyIndex);
     
-    // Játékos dobása
-    const playerDiceRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
-    const playerStrength = playerStats.skill + playerDiceRoll;
-
     // Minden élő ellenség dobása
     const enemyRolls = enemies
       .map((enemy, index) => {
@@ -81,9 +76,18 @@ const MultipleCombat = ({
       })
       .filter(r => r !== null) as Array<{ index: number; roll: number; strength: number }>;
 
+    // Játékos minden élő ellenséghez külön dob
+    const playerRolls = enemyRolls.map(enemyRoll => {
+      const diceRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
+      return {
+        enemyIndex: enemyRoll.index,
+        roll: diceRoll,
+        strength: playerStats.skill + diceRoll
+      };
+    });
+
     setCombatRolls({
-      playerRoll: playerDiceRoll,
-      playerStrength,
+      playerRolls,
       enemyRolls
     });
 
@@ -92,43 +96,43 @@ const MultipleCombat = ({
       let damageToPlayer = 0;
       let messages: string[] = [];
 
-      // A kiválasztott ellenféllel való harc
-      const selectedEnemyRoll = enemyRolls.find(r => r.index === enemyIndex);
-      if (selectedEnemyRoll) {
-        if (playerStrength > selectedEnemyRoll.strength) {
-          // Játékos sebez
-          newEnemies[enemyIndex].health -= 2;
-          if (newEnemies[enemyIndex].health <= 0) {
-            newEnemies[enemyIndex].isAlive = false;
-            messages.push(`⚔️ Legyőzted ${newEnemies[enemyIndex].name}-t!`);
-          } else {
-            messages.push(`⚔️ Sebzést okoztál ${newEnemies[enemyIndex].name}-nak! (${newEnemies[enemyIndex].health}/${newEnemies[enemyIndex].maxHealth} ÉP)`);
-          }
-        } else if (selectedEnemyRoll.strength > playerStrength) {
-          // Kiválasztott ellenség sebez
-          damageToPlayer += 2;
-          messages.push(`🛡️ ${newEnemies[enemyIndex].name} támadása talált!`);
-        } else {
-          // Egyenlő
-          messages.push(`🔄 Kivédted ${newEnemies[enemyIndex].name} támadását!`);
-        }
-      }
-
-      // A többi ellenség támadása
+      // Minden élő ellenséggel való harc
       enemyRolls.forEach(enemyRoll => {
-        if (enemyRoll.index === enemyIndex) return; // A kiválasztott ellenséget már kezeltük
-        
         const enemy = newEnemies[enemyRoll.index];
         if (!enemy.isAlive) return;
 
-        // Csak támadóerő számítás, de nem sebez a játékos
-        if (enemyRoll.strength > playerStrength) {
-          // Az ellenség sebez
-          damageToPlayer += 2;
-          messages.push(`💢 ${enemy.name} támadása talált!`);
+        const playerRoll = playerRolls.find(r => r.enemyIndex === enemyRoll.index);
+        if (!playerRoll) return;
+
+        if (enemyRoll.index === enemyIndex) {
+          // A kiválasztott ellenféllel való harc - normál harc
+          if (playerRoll.strength > enemyRoll.strength) {
+            // Játékos sebez
+            newEnemies[enemyRoll.index].health -= 2;
+            if (newEnemies[enemyRoll.index].health <= 0) {
+              newEnemies[enemyRoll.index].isAlive = false;
+              messages.push(`⚔️ Legyőzted ${enemy.name}-t!`);
+            } else {
+              messages.push(`⚔️ Sebzést okoztál ${enemy.name}-nak! (${newEnemies[enemyRoll.index].health}/${newEnemies[enemyRoll.index].maxHealth} ÉP)`);
+            }
+          } else if (enemyRoll.strength > playerRoll.strength) {
+            // Kiválasztott ellenség sebez
+            damageToPlayer += 2;
+            messages.push(`🛡️ ${enemy.name} támadása talált!`);
+          } else {
+            // Egyenlő
+            messages.push(`🔄 Kivédted ${enemy.name} támadását!`);
+          }
         } else {
-          // Kivédve
-          messages.push(`🛡️ Kivédted ${enemy.name} támadását.`);
+          // A többi ellenséggel csak védekezés
+          if (enemyRoll.strength > playerRoll.strength) {
+            // Az ellenség sebez
+            damageToPlayer += 2;
+            messages.push(`💢 ${enemy.name} támadása talált!`);
+          } else {
+            // Kivédve
+            messages.push(`🛡️ Kivédted ${enemy.name} támadását.`);
+          }
         }
       });
 
@@ -177,34 +181,89 @@ const MultipleCombat = ({
         <p className="text-sm font-medium">{message}</p>
       </div>
 
-      {/* Dice Rolls */}
+      {/* Dice Rolls - Combat Stats */}
       {combatRolls && (
-        <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2">
-          <div className="text-center p-3 bg-primary/10 rounded-lg">
-            <p className="text-xs text-muted-foreground mb-1">Te dobtál</p>
-            <p className="text-3xl font-bold text-primary">{combatRolls.playerRoll}</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              +{playerStats.skill} ügyesség = {combatRolls.playerStrength}
-            </p>
-          </div>
-          <div className="space-y-2">
-            {combatRolls.enemyRolls.map((enemyRoll) => {
-              const enemy = enemies[enemyRoll.index];
-              return (
-                <div key={enemyRoll.index} className={`text-center p-2 rounded-lg ${
-                  enemyRoll.index === selectedEnemyIndex ? 'bg-destructive/20' : 'bg-muted/50'
-                }`}>
-                  <p className="text-xs text-muted-foreground mb-1">
-                    {enemy.name} {enemyRoll.index === selectedEnemyIndex ? '(támadott)' : ''}
-                  </p>
-                  <p className="text-xl font-bold text-destructive">{enemyRoll.roll}</p>
-                  <p className="text-xs text-muted-foreground">
-                    +{enemy.skill} ügyesség = {enemyRoll.strength}
-                  </p>
+        <div className="grid grid-cols-2 gap-4">
+          {/* Player Column */}
+          <Card className="p-4 border-2 border-primary/50">
+            <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
+              <Shield className="w-4 h-4" />
+              Te
+            </h4>
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>Ügyesség:</span>
+                <span className="font-bold">{playerStats.skill}</span>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Heart className="w-4 h-4 text-primary" />
+                  <Progress
+                    value={(playerStats.health / playerStats.health) * 100}
+                    className="flex-1 h-2"
+                  />
                 </div>
-              );
-            })}
-          </div>
+                <div className="text-sm font-bold text-center">
+                  {playerStats.health}
+                </div>
+              </div>
+              <div className="space-y-2 border-t pt-2 mt-2">
+                <div className="text-xs text-muted-foreground text-center">Dobások:</div>
+                {combatRolls.playerRolls.map((playerRoll) => {
+                  const enemy = enemies[playerRoll.enemyIndex];
+                  return (
+                    <div key={playerRoll.enemyIndex} className={`text-center p-2 rounded ${
+                      playerRoll.enemyIndex === selectedEnemyIndex ? 'bg-primary/20' : 'bg-muted/50'
+                    }`}>
+                      <div className="text-xs text-muted-foreground">vs {enemy.name}</div>
+                      <div className="font-bold text-lg text-primary">{playerRoll.roll}</div>
+                      <div className="text-xs text-muted-foreground">
+                        Támadóerő: {playerRoll.strength}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </Card>
+
+          {/* Enemies Column */}
+          <Card className="p-4 border-2 border-destructive/50">
+            <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
+              <Sword className="w-4 h-4 text-destructive" />
+              Ellenségek
+            </h4>
+            <div className="space-y-2">
+              {combatRolls.enemyRolls.map((enemyRoll) => {
+                const enemy = enemies[enemyRoll.index];
+                return (
+                  <div key={enemyRoll.index} className={`p-2 rounded ${
+                    enemyRoll.index === selectedEnemyIndex ? 'bg-destructive/20' : 'bg-muted/50'
+                  }`}>
+                    <div className="text-xs text-muted-foreground mb-1">
+                      {enemy.name} {enemyRoll.index === selectedEnemyIndex ? '(támadott)' : ''}
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Heart className="w-3 h-3 text-destructive" />
+                        <Progress
+                          value={(enemy.health / enemy.maxHealth) * 100}
+                          className="w-16 h-1"
+                        />
+                      </div>
+                      <span className="text-xs">{enemy.health}/{enemy.maxHealth}</span>
+                    </div>
+                    <div className="text-center mt-1">
+                      <div className="font-bold text-lg text-destructive">{enemyRoll.roll}</div>
+                      <div className="text-xs text-muted-foreground">
+                        Támadóerő: {enemyRoll.strength}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
         </div>
       )}
 
@@ -270,7 +329,7 @@ const MultipleCombat = ({
       </div>
 
       <div className="text-center text-xs text-muted-foreground">
-        💡 Választott ellenféllel normál harc. A többi ellenséggel csak védekezel - ha erősebb a támadóerejük, sebeznek téged.
+        💡 Választott ellenféllel normál harc. A többi ellenséggel csak védekezel - mindegyikhez külön dobsz!
       </div>
     </Card>
   );
