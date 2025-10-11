@@ -181,32 +181,32 @@ const MultipleCombat = ({
         <p className="text-sm font-medium">{message}</p>
       </div>
 
-      {/* Dice Rolls - Combat Stats */}
-      {combatRolls && (
-        <div className="grid grid-cols-2 gap-4">
-          {/* Player Column */}
-          <Card className="p-4 border-2 border-primary/50">
-            <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
-              <Shield className="w-4 h-4" />
-              Te
-            </h4>
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span>Ügyesség:</span>
-                <span className="font-bold">{playerStats.skill}</span>
+      {/* Combat Layout */}
+      <div className="grid grid-cols-2 gap-4">
+        {/* Player Column */}
+        <Card className="p-4 border-2 border-primary/50">
+          <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
+            <Shield className="w-4 h-4" />
+            Te
+          </h4>
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span>Ügyesség:</span>
+              <span className="font-bold">{playerStats.skill}</span>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Heart className="w-4 h-4 text-primary" />
+                <Progress
+                  value={(playerStats.health / playerStats.health) * 100}
+                  className="flex-1 h-2"
+                />
               </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Heart className="w-4 h-4 text-primary" />
-                  <Progress
-                    value={(playerStats.health / playerStats.health) * 100}
-                    className="flex-1 h-2"
-                  />
-                </div>
-                <div className="text-sm font-bold text-center">
-                  {playerStats.health}
-                </div>
+              <div className="text-sm font-bold text-center">
+                {playerStats.health}
               </div>
+            </div>
+            {combatRolls && (
               <div className="space-y-2 border-t pt-2 mt-2">
                 <div className="text-xs text-muted-foreground text-center">Dobások:</div>
                 {combatRolls.playerRolls.map((playerRoll) => {
@@ -224,108 +224,87 @@ const MultipleCombat = ({
                   );
                 })}
               </div>
-            </div>
-          </Card>
+            )}
+          </div>
+        </Card>
 
-          {/* Enemies Column */}
-          <Card className="p-4 border-2 border-destructive/50">
-            <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
-              <Sword className="w-4 h-4 text-destructive" />
-              Ellenségek
-            </h4>
-            <div className="space-y-2">
-              {combatRolls.enemyRolls.map((enemyRoll) => {
-                const enemy = enemies[enemyRoll.index];
-                return (
-                  <div key={enemyRoll.index} className={`p-2 rounded ${
-                    enemyRoll.index === selectedEnemyIndex ? 'bg-destructive/20' : 'bg-muted/50'
-                  }`}>
-                    <div className="text-xs text-muted-foreground mb-1">
-                      {enemy.name} {enemyRoll.index === selectedEnemyIndex ? '(támadott)' : ''}
+        {/* Enemies Column */}
+        <Card className="p-4 border-2 border-destructive/50">
+          <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
+            <Sword className="w-4 h-4 text-destructive" />
+            Ellenségek
+          </h4>
+          <div className="space-y-3">
+            {enemies.map((enemy, index) => (
+              <div
+                key={enemy.id}
+                className={`p-3 rounded-lg border-2 transition-all ${
+                  enemy.isAlive
+                    ? index === selectedEnemyIndex 
+                      ? "bg-destructive/20 border-destructive"
+                      : "bg-card border-destructive/30"
+                    : "bg-muted/30 border-muted opacity-50"
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      {enemy.isAlive ? (
+                        <Sword className="w-4 h-4 text-destructive" />
+                      ) : (
+                        <Skull className="w-4 h-4 text-muted-foreground" />
+                      )}
+                      <span className="font-bold text-sm">
+                        {enemy.name}
+                        {!enemy.isAlive && " (Legyőzve)"}
+                      </span>
                     </div>
-                    <div className="flex items-center justify-between">
+                    <Badge variant="outline" className="text-xs">
+                      Ü: {enemy.skill}
+                    </Badge>
+                  </div>
+
+                  {enemy.isAlive && (
+                    <>
                       <div className="flex items-center gap-2">
                         <Heart className="w-3 h-3 text-destructive" />
                         <Progress
                           value={(enemy.health / enemy.maxHealth) * 100}
-                          className="w-16 h-1"
+                          className="flex-1 h-1"
                         />
+                        <span className="text-xs font-bold whitespace-nowrap">
+                          {enemy.health}/{enemy.maxHealth}
+                        </span>
                       </div>
-                      <span className="text-xs">{enemy.health}/{enemy.maxHealth}</span>
-                    </div>
-                    <div className="text-center mt-1">
-                      <div className="font-bold text-lg text-destructive">{enemyRoll.roll}</div>
-                      <div className="text-xs text-muted-foreground">
-                        Támadóerő: {enemyRoll.strength}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-        </div>
-      )}
 
-      {/* Enemies Display */}
-      <div className="space-y-3">
-        <h4 className="font-semibold text-center">Ellenségek:</h4>
-        {enemies.map((enemy, index) => (
-          <div
-            key={enemy.id}
-            className={`p-4 rounded-lg border-2 transition-all ${
-              enemy.isAlive
-                ? "bg-card border-destructive/30 hover:border-destructive/60"
-                : "bg-muted/30 border-muted opacity-50"
-            }`}
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  {enemy.isAlive ? (
-                    <Sword className="w-5 h-5 text-destructive" />
-                  ) : (
-                    <Skull className="w-5 h-5 text-muted-foreground" />
+                      {combatRolls && combatRolls.enemyRolls.find(r => r.index === index) && (
+                        <div className="text-center py-1 bg-muted/50 rounded">
+                          <div className="font-bold text-lg text-destructive">
+                            {combatRolls.enemyRolls.find(r => r.index === index)?.roll}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            Támadóerő: {combatRolls.enemyRolls.find(r => r.index === index)?.strength}
+                          </div>
+                        </div>
+                      )}
+
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => attackEnemy(index)}
+                        disabled={isAttacking || !enemy.isAlive}
+                        className="w-full"
+                      >
+                        <Sword className="w-4 h-4 mr-2" />
+                        Támadás
+                      </Button>
+                    </>
                   )}
-                  <span className="font-bold">
-                    {enemy.name}
-                    {!enemy.isAlive && " (Legyőzve)"}
-                  </span>
                 </div>
-                <Badge variant="outline" className="text-xs">
-                  <Shield className="w-3 h-3 mr-1" />
-                  Ügyesség: {enemy.skill}
-                </Badge>
               </div>
-
-              {enemy.isAlive && (
-                <>
-                  <div className="flex items-center gap-2">
-                    <Heart className="w-4 h-4 text-destructive" />
-                    <Progress
-                      value={(enemy.health / enemy.maxHealth) * 100}
-                      className="flex-1 h-2"
-                    />
-                    <span className="text-sm font-bold whitespace-nowrap">
-                      {enemy.health}/{enemy.maxHealth}
-                    </span>
-                  </div>
-
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => attackEnemy(index)}
-                    disabled={isAttacking || !enemy.isAlive}
-                    className="w-full"
-                  >
-                    <Sword className="w-4 h-4 mr-2" />
-                    Támadás
-                  </Button>
-                </>
-              )}
-            </div>
+            ))}
           </div>
-        ))}
+        </Card>
       </div>
 
       <div className="text-center text-xs text-muted-foreground">

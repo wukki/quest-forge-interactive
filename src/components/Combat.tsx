@@ -116,9 +116,9 @@ const Combat = ({
         <p className="text-sm font-medium">{message}</p>
       </div>
 
-      {/* Combat Stats */}
+      {/* Combat Layout */}
       <div className="grid grid-cols-2 gap-4">
-        {/* Player */}
+        {/* Player Column */}
         <Card className="p-4 border-2 border-primary/50">
           <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
             <Shield className="w-4 h-4" />
@@ -153,7 +153,7 @@ const Combat = ({
           </div>
         </Card>
 
-        {/* Enemy */}
+        {/* Enemy Column */}
         <Card className="p-4 border-2 border-destructive/50">
           <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
             <Sword className="w-4 h-4 text-destructive" />
@@ -185,21 +185,19 @@ const Combat = ({
                 </div>
               </div>
             )}
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={attack}
+              disabled={isAttacking}
+              className="w-full mt-2"
+            >
+              <Sword className="w-4 h-4 mr-2" />
+              Támadás
+            </Button>
           </div>
         </Card>
       </div>
-
-      {/* Attack Button */}
-      <Button
-        variant="destructive"
-        size="lg"
-        onClick={attack}
-        disabled={isAttacking}
-        className="w-full"
-      >
-        <Dices className="w-5 h-5 mr-2" />
-        {isAttacking ? "Támadás folyamatban..." : "Támadás!"}
-      </Button>
 
       <div className="text-center text-xs text-muted-foreground">
         💡 A nagyobb támadóerő sebez 2 életerő pontot
