@@ -182,7 +182,7 @@ const MultipleCombat = ({
       </div>
 
       {/* Combat Layout */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Player Column */}
         <Card className="p-4 border-2 border-primary/50">
           <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
