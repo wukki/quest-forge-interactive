@@ -185,13 +185,13 @@ const GamePlay = () => {
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted/20">
       <Navbar />
 
-      <main className="flex-1 py-8 px-4">
+      <main className="flex-1 py-4 md:py-8 px-3 md:px-4">
         <div className="container mx-auto max-w-6xl">
-          <div className="grid lg:grid-cols-4 gap-6">
+          <div className="grid lg:grid-cols-4 gap-4 md:gap-6">
             
             {/* Character Panel */}
-            <div className="lg:col-span-1 space-y-4">
-              <Card className="p-4 sticky top-24">
+            <div className="lg:col-span-1 space-y-4 order-2 lg:order-1">
+              <Card className="p-3 md:p-4 lg:sticky lg:top-24">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-lg">Karakter</h3>
@@ -293,17 +293,17 @@ const GamePlay = () => {
             </div>
 
             {/* Story Content */}
-            <div className="lg:col-span-3">
-              <Card className="p-8">
+            <div className="lg:col-span-3 order-1 lg:order-2">
+              <Card className="p-4 md:p-6 lg:p-8">
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between mb-6">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => navigate(`/kalandok/${id}`)}
                     >
                       <ArrowLeft className="w-4 h-4" />
-                      Kilépés
+                      <span className="hidden sm:inline">Kilépés</span>
                     </Button>
                     <div className="flex items-center gap-2">
                       <BookOpen className="w-4 h-4 text-muted-foreground" />
@@ -368,7 +368,7 @@ const GamePlay = () => {
                   {/* Choices */}
                   {!combat && currentStory.choices && currentStory.choices.length > 0 && (
                     <div className="space-y-3 pt-6 border-t">
-                      <h3 className="font-semibold text-lg">Mit teszel?</h3>
+                      <h3 className="font-semibold text-base md:text-lg">Mit teszel?</h3>
                       {currentStory.choices.map((choice, index) => {
                         const hasRequiredItem = !choice.requiredItem || inventory.includes(choice.requiredItem);
                         
@@ -376,23 +376,25 @@ const GamePlay = () => {
                           <Button
                             key={choice.id}
                             variant="outline"
-                            className="w-full text-left h-auto p-4 justify-start"
+                            className="w-full text-left h-auto p-3 md:p-4 justify-start flex-col sm:flex-row items-start sm:items-center gap-2"
                             onClick={() => handleChoice(choice)}
                             disabled={!hasRequiredItem}
                           >
-                            <span className="font-semibold text-primary mr-3">
-                              {choice.id}.
-                            </span>
-                            <span className={!hasRequiredItem ? "opacity-50" : ""}>
-                              {choice.text}
-                              {!hasRequiredItem && (
-                                <span className="text-xs text-muted-foreground ml-2">
-                                  (Szükséges: {choice.requiredItem})
-                                </span>
-                              )}
-                            </span>
+                            <div className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
+                              <span className="font-semibold text-primary shrink-0">
+                                {choice.id}.
+                              </span>
+                              <span className={!hasRequiredItem ? "opacity-50" : ""}>
+                                {choice.text}
+                                {!hasRequiredItem && (
+                                  <span className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
+                                    (Szükséges: {choice.requiredItem})
+                                  </span>
+                                )}
+                              </span>
+                            </div>
                             {choice.test && (
-                              <Badge variant="secondary" className="ml-auto">
+                              <Badge variant="secondary" className="self-start sm:self-center sm:ml-auto">
                                 {choice.test.type} próba
                               </Badge>
                             )}

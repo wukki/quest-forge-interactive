@@ -164,27 +164,27 @@ const MultipleCombat = ({
   };
 
   return (
-    <Card className="p-6 space-y-6 border-2 border-destructive/50 shadow-2xl">
+    <Card className="p-4 md:p-6 space-y-4 md:space-y-6 border-2 border-destructive/50 shadow-2xl">
       <div className="text-center space-y-2">
         <div className="flex items-center justify-center gap-2">
-          <Skull className="w-6 h-6 text-destructive" />
-          <h3 className="text-2xl font-bold text-destructive">Többszörös Harc!</h3>
-          <Skull className="w-6 h-6 text-destructive" />
+          <Skull className="w-5 h-5 md:w-6 md:h-6 text-destructive" />
+          <h3 className="text-xl md:text-2xl font-bold text-destructive">Többszörös Harc!</h3>
+          <Skull className="w-5 h-5 md:w-6 md:h-6 text-destructive" />
         </div>
-        <Badge variant="destructive" className="text-sm">
+        <Badge variant="destructive" className="text-xs md:text-sm">
           Kör #{round}
         </Badge>
       </div>
 
       {/* Combat Message */}
-      <div className="p-4 bg-muted/50 rounded-lg text-center">
-        <p className="text-sm font-medium">{message}</p>
+      <div className="p-3 md:p-4 bg-muted/50 rounded-lg text-center">
+        <p className="text-xs md:text-sm font-medium">{message}</p>
       </div>
 
       {/* Combat Layout */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
         {/* Player Column */}
-        <Card className="p-4 border-2 border-primary/50">
+        <Card className="p-3 md:p-4 border-2 border-primary/50">
           <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
             <Shield className="w-4 h-4" />
             Te
@@ -229,7 +229,7 @@ const MultipleCombat = ({
         </Card>
 
         {/* Enemies Column */}
-        <Card className="p-4 border-2 border-destructive/50">
+        <div className="space-y-3 md:space-y-4">
           <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
             <Sword className="w-4 h-4 text-destructive" />
             Ellenségek
@@ -304,7 +304,7 @@ const MultipleCombat = ({
               </div>
             ))}
           </div>
-        </Card>
+        </div>
       </div>
 
       <div className="text-center text-xs text-muted-foreground">
