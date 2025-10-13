@@ -349,9 +349,21 @@ const AdminAdventureEdit = () => {
               </div>
 
               <div className="pt-4 border-t">
-                <p className="text-sm text-muted-foreground">
-                  A fejezetek, választások és harcok szerkesztése hamarosan elérhető lesz!
-                </p>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold">Fejezetek és választások</h3>
+                  <Button
+                    variant="outline"
+                    onClick={() => navigate(`/admin/kaland/${id}/fejezetek`)}
+                    disabled={isNew}
+                  >
+                    Fejezetek szerkesztése
+                  </Button>
+                </div>
+                {isNew && (
+                  <p className="text-sm text-muted-foreground">
+                    Mentsd el a kalandot, hogy szerkeszthesd a fejezeteket!
+                  </p>
+                )}
               </div>
             </div>
           </Card>
