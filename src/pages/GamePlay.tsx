@@ -127,6 +127,16 @@ const GamePlay = () => {
       
       if (!userInput || !expectedInputs.includes(userInput)) {
         toast.error("Helytelen válasz! Próbáld újra.");
+        // Navigate to failure section if it exists
+        if (choice.next_section_on_failure) {
+          setCurrentSection(choice.next_section_on_failure);
+          setInputAnswers(prev => {
+            const newAnswers = { ...prev };
+            delete newAnswers[choice.id];
+            return newAnswers;
+          });
+          setDiceResult(null);
+        }
         return;
       }
     }
@@ -141,21 +151,14 @@ const GamePlay = () => {
       return; // Don't allow selection
     }
 
-    // Handle consequences
-    if (choice.consequence === "courage") {
-      setInventory(prev => [...prev, "Ezüst amulett"]);
-    } else if (choice.consequence === "greed") {
-      setPlayerStats(prev => ({ ...prev, gold: prev.gold + 20 }));
-    } else if (choice.consequence === "path_cleared") {
-      // Continue story after combat victory
-    } else if (choice.consequence === "temple_treasure") {
-      setInventory(prev => [...prev, "Mágikus kard", "Tűzvédő tekercs"]);
-      setPlayerStats(prev => ({ ...prev, skill: prev.skill + 2 }));
-    } else if (choice.consequence === "goblin_bribe") {
-      setPlayerStats(prev => ({ ...prev, gold: prev.gold - 10 }));
-    } else if (choice.consequence === "goblins_defeated") {
-      setInventory(prev => [...prev, "Gyógyital", "Ezüst gyűrű"]);
-      setPlayerStats(prev => ({ ...prev, gold: prev.gold + 15 }));
+    // Apply stat consequences
+    if (choice.consequence_health || choice.consequence_skill || choice.consequence_luck) {
+      setPlayerStats(prev => ({
+        ...prev,
+        health: Math.max(0, Math.min(prev.health + (choice.consequence_health || 0), prev.maxHealth)),
+        skill: Math.max(0, prev.skill + (choice.consequence_skill || 0)),
+        luck: Math.max(0, Math.min(prev.luck + (choice.consequence_luck || 0), prev.maxLuck))
+      }));
     }
 
     // Handle tests (like skill checks)

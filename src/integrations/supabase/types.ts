@@ -71,7 +71,9 @@ export type Database = {
       choices: {
         Row: {
           choice_id: string
-          consequence: string | null
+          consequence_health: number | null
+          consequence_luck: number | null
+          consequence_skill: number | null
           created_at: string | null
           expected_input: string | null
           id: string
@@ -87,7 +89,9 @@ export type Database = {
         }
         Insert: {
           choice_id: string
-          consequence?: string | null
+          consequence_health?: number | null
+          consequence_luck?: number | null
+          consequence_skill?: number | null
           created_at?: string | null
           expected_input?: string | null
           id?: string
@@ -103,7 +107,9 @@ export type Database = {
         }
         Update: {
           choice_id?: string
-          consequence?: string | null
+          consequence_health?: number | null
+          consequence_luck?: number | null
+          consequence_skill?: number | null
           created_at?: string | null
           expected_input?: string | null
           id?: string
