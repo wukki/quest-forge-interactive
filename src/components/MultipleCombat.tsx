@@ -208,49 +208,54 @@ const MultipleCombat = ({
       {/* Combat Layout */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
         {/* Player Column */}
-        <Card className="p-3 md:p-4 border-2 border-primary/50">
-          <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
-            <Shield className="w-4 h-4" />
-            Te
-          </h4>
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span>Ügyesség:</span>
-              <span className="font-bold">{playerStats.skill}</span>
-            </div>
-            <div className="space-y-1">
+        <div className="space-y-3 md:space-y-4">
+          <div className="p-3 rounded-lg border-2 bg-card border-primary/50">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-primary" />
+                  <span className="font-bold text-sm">Te</span>
+                </div>
+              </div>
+              
+              <div className="flex justify-between text-sm">
+                <span>Ügyesség:</span>
+                <span className="font-bold">{playerStats.skill}</span>
+              </div>
+
               <div className="flex items-center gap-2">
-                <Heart className="w-4 h-4 text-primary" />
+                <Heart className="w-3 h-3 text-primary" />
                 <Progress
                   value={(playerStats.health / playerStats.health) * 100}
-                  className="flex-1 h-2"
+                  className="flex-1 h-1"
                 />
+                <span className="text-xs font-bold whitespace-nowrap">
+                  {playerStats.health}
+                </span>
               </div>
-              <div className="text-sm font-bold text-center">
-                {playerStats.health}
-              </div>
-            </div>
-            {combatRolls && (
-              <div className="space-y-2 border-t pt-2 mt-2">
-                <div className="text-xs text-muted-foreground text-center">Dobások:</div>
-                {combatRolls.playerRolls.map((playerRoll) => {
-                  const enemy = enemies[playerRoll.enemyIndex];
-                  return (
-                    <div key={playerRoll.enemyIndex} className={`text-center p-2 rounded ${
-                      playerRoll.enemyIndex === selectedEnemyIndex ? 'bg-primary/20' : 'bg-muted/50'
-                    }`}>
-                      <div className="text-xs text-muted-foreground">vs {enemy.name}</div>
-                      <div className="font-bold text-lg text-primary">{playerRoll.roll}</div>
-                      <div className="text-xs text-muted-foreground">
-                        Támadóerő: {playerRoll.strength}
+
+              {combatRolls && (
+                <div className="space-y-2 border-t pt-2 mt-2">
+                  <div className="text-xs text-muted-foreground text-center">Dobások:</div>
+                  {combatRolls.playerRolls.map((playerRoll) => {
+                    const enemy = enemies[playerRoll.enemyIndex];
+                    return (
+                      <div key={playerRoll.enemyIndex} className={`text-center p-2 rounded ${
+                        playerRoll.enemyIndex === selectedEnemyIndex ? 'bg-primary/20' : 'bg-muted/50'
+                      }`}>
+                        <div className="text-xs text-muted-foreground">vs {enemy.name}</div>
+                        <div className="font-bold text-lg text-primary">{playerRoll.roll}</div>
+                        <div className="text-xs text-muted-foreground">
+                          Támadóerő: {playerRoll.strength}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
-        </Card>
+        </div>
 
         {/* Enemies Column */}
         <div className="space-y-3 md:space-y-4">
