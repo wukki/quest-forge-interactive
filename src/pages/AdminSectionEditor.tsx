@@ -452,12 +452,15 @@ const AdminSectionEditor = () => {
       return;
     }
 
-    if (editingEnemy.id.startsWith("new_")) {
-      setSectionEnemies([...sectionEnemies, editingEnemy]);
-    } else {
+    const existingIndex = sectionEnemies.findIndex(e => e.id === editingEnemy.id);
+    if (existingIndex >= 0) {
+      // Frissítés
       setSectionEnemies(sectionEnemies.map(e =>
         e.id === editingEnemy.id ? editingEnemy : e
       ));
+    } else {
+      // Hozzáadás
+      setSectionEnemies([...sectionEnemies, editingEnemy]);
     }
 
     setIsEnemyDialogOpen(false);
@@ -504,12 +507,15 @@ const AdminSectionEditor = () => {
       return;
     }
 
-    if (editingChoice.id.startsWith("new_")) {
-      setSectionChoices([...sectionChoices, editingChoice]);
-    } else {
+    const existingIndex = sectionChoices.findIndex(c => c.id === editingChoice.id);
+    if (existingIndex >= 0) {
+      // Frissítés
       setSectionChoices(sectionChoices.map(c =>
         c.id === editingChoice.id ? editingChoice : c
       ));
+    } else {
+      // Hozzáadás
+      setSectionChoices([...sectionChoices, editingChoice]);
     }
 
     setIsChoiceDialogOpen(false);
@@ -551,12 +557,15 @@ const AdminSectionEditor = () => {
       }
     }
 
-    if (editingReward.id.startsWith("new_")) {
-      setSectionRewards([...sectionRewards, editingReward]);
-    } else {
+    const existingIndex = sectionRewards.findIndex(r => r.id === editingReward.id);
+    if (existingIndex >= 0) {
+      // Frissítés
       setSectionRewards(sectionRewards.map(r =>
         r.id === editingReward.id ? editingReward : r
       ));
+    } else {
+      // Hozzáadás
+      setSectionRewards([...sectionRewards, editingReward]);
     }
 
     setIsRewardDialogOpen(false);
