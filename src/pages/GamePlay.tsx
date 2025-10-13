@@ -12,6 +12,8 @@ import {
   Dices,
   BookOpen,
   Save,
+  Coins,
+  Apple,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import MultipleCombat from "@/components/MultipleCombat";
@@ -301,14 +303,20 @@ const GamePlay = () => {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-semibold">Élelmiszer</span>
+                      <div className="flex items-center gap-2">
+                        <Apple className="w-4 h-4 text-green-600 dark:text-green-400" />
+                        <span className="text-sm font-semibold">Élelmiszer</span>
+                      </div>
                       <span className="text-sm font-bold">{playerStats.provisions}</span>
                     </div>
 
                     {playerStats.gold > 0 && (
                       <div>
                         <div className="flex items-center justify-between">
-                          <span className="text-sm font-semibold">Arany</span>
+                          <div className="flex items-center gap-2">
+                            <Coins className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
+                            <span className="text-sm font-semibold">Arany</span>
+                          </div>
                           <span className="text-sm font-bold">{playerStats.gold}</span>
                         </div>
                       </div>
