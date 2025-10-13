@@ -9,6 +9,7 @@ import AdventureDetail from "./pages/AdventureDetail";
 import CharacterCreationPage from "./pages/CharacterCreationPage";
 import GamePlay from "./pages/GamePlay";
 import Auth from "./pages/Auth";
+import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 import AdminAdventureEdit from "./pages/AdminAdventureEdit";
 import AdminSectionEditor from "./pages/AdminSectionEditor";
@@ -29,6 +30,7 @@ const App = () => (
           <Route path="/kaland/:id/karakter" element={<CharacterCreationPage />} />
           <Route path="/jatek/:id" element={<GamePlay />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/profil" element={<Profile />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/kaland/:id" element={<AdminAdventureEdit />} />
           <Route path="/admin/kaland/:adventureId/fejezetek" element={<AdminSectionEditor />} />

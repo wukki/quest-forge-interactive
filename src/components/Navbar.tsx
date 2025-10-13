@@ -76,6 +76,16 @@ const Navbar = () => {
                 {link.label}
               </Link>
             ))}
+            {user && (
+              <Link
+                to="/profil"
+                className={`text-sm font-medium transition-colors hover:text-primary ${
+                  isActive("/profil") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                Profil
+              </Link>
+            )}
             {isAdmin && (
               <Link
                 to="/admin"
@@ -130,6 +140,17 @@ const Navbar = () => {
                 {link.label}
               </Link>
             ))}
+            {user && (
+              <Link
+                to="/profil"
+                className={`block text-sm font-medium transition-colors hover:text-primary ${
+                  isActive("/profil") ? "text-primary" : "text-foreground"
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                Profil
+              </Link>
+            )}
             {isAdmin && (
               <Link
                 to="/admin"
