@@ -63,18 +63,24 @@
       "5": {
         "text": "A meredek sziklaösvényt választod. Az út veszélyes, de gyorsabb. \n        Ahogy felmászol a sziklák között, hirtelen egy félelmetes morgást hallasz.\n\n        Egy Sziklakobold ugorja elő a sziklafalból! Zöld bőre csillog a napfényben, \n        hegyes fogai vicsorganak feléd. Kardját fenyegetően suhogtatja.\n\n        \"Nem mész tovább!\" - üvölti. \"Ez az én területem!\"\n\n        Harcolnod kell!",
         "choices": [],
-        "combat": {
-          "enemy": {
-            "name": "Sziklakobold",
-            "health": 6,
-            "skill": 6
-          },
+        "multipleCombat": {
+          "enemies": [
+            {
+              "name": "Sziklakobold",
+              "health": 6,
+              "skill": 6,
+              "rewards": {
+                "gold": 3,
+                "items": ["Gyógyital"]
+              }
+            }
+          ],
           "onVictory": 6,
           "onDefeat": 999
         }
       },
       "6": {
-        "text": "A harci lázad lassan alábbhagy. A Sziklakobold legyőzve fekszik előtted.\n\n        Ahogy átkutatod a területet, egy kis barlangot találsz, ahol a kobold lakott. \n        Bent találsz 3 aranyat és egy használható gyógyital üveget.\n\n        Az ösvény most már szabadon áll előtted. Folytatod az utad a Tűzhegy felé.",
+        "text": "A harci lázad lassan alábbhagy. A Sziklakobold legyőzve fekszik előtted.\n\n        Az ösvény most már szabadon áll előtted. Folytatod az utad a Tűzhegy felé.",
         "choices": [
           {
             "id": "A",
@@ -136,9 +142,33 @@
         "choices": [],
         "multipleCombat": {
           "enemies": [
-            { "name": "Goblin Rablóvezér #1", "health": 5, "skill": 5 },
-            { "name": "Goblin Rablóvezér #2", "health": 5, "skill": 5 },
-            { "name": "Goblin Rablóvezér #3", "health": 6, "skill": 6 }
+            { 
+              "name": "Goblin Rablóvezér #1", 
+              "health": 5, 
+              "skill": 5,
+              "rewards": {
+                "gold": 5,
+                "items": []
+              }
+            },
+            { 
+              "name": "Goblin Rablóvezér #2", 
+              "health": 5, 
+              "skill": 5,
+              "rewards": {
+                "gold": 5,
+                "items": ["Gyógyital"]
+              }
+            },
+            { 
+              "name": "Goblin Rablóvezér #3", 
+              "health": 6, 
+              "skill": 6,
+              "rewards": {
+                "gold": 5,
+                "items": ["Ezüst gyűrű"]
+              }
+            }
           ],
           "onVictory": 13,
           "onDefeat": 999
@@ -156,7 +186,7 @@
         ]
       },
       "13": {
-        "text": "A három goblin legyőzve fekszik előtted! Kemény harc volt.\n        \n        Átkutatod őket és találsz 15 aranyat, egy gyógyitalt és egy kis ezüst gyűrűt.\n        \n        A híd most szabadon áll előtted. Folytatod az utad a Tűzhegy tornya felé.",
+        "text": "A három goblin legyőzve fekszik előtted! Kemény harc volt.\n        \n        A híd most szabadon áll előtted. Folytatod az utad a Tűzhegy tornya felé.",
         "choices": [
           {
             "id": "A",

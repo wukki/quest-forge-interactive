@@ -14,7 +14,6 @@ import {
   Save,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import Combat from "@/components/Combat";
 import MultipleCombat from "@/components/MultipleCombat";
 import CharacterCreation from "@/components/CharacterCreation";
 import adventuresData from "@/data/adventures.json";
@@ -39,7 +38,6 @@ const GamePlay = () => {
   const [diceResult, setDiceResult] = useState<number | null>(null);
   const [isRolling, setIsRolling] = useState(false);
   const [gameState, setGameState] = useState<Record<string, any>>({});
-  const [combat, setCombat] = useState<any>(null);
   const [multipleCombat, setMultipleCombat] = useState<any>(null);
 
   const story = id ? storyData[parseInt(id) as keyof typeof storyData] : undefined;
@@ -74,10 +72,6 @@ const GamePlay = () => {
         setIsRolling(false);
       }
     }, 100);
-  };
-
-  const startCombat = (combatData: any) => {
-    setCombat(combatData);
   };
 
   const handleChoice = (choice: any) => {
@@ -123,9 +117,16 @@ const GamePlay = () => {
   // Check if current section has combat
   useEffect(() => {
     const storyWithCombat = currentStory as any;
-    if (storyWithCombat?.combat && !combat) {
-      startCombat(storyWithCombat.combat);
+    
+    // Convert single combat to multipleCombat format
+    if (storyWithCombat?.combat && !multipleCombat) {
+      setMultipleCombat({
+        enemies: [storyWithCombat.combat.enemy],
+        onVictory: storyWithCombat.combat.onVictory,
+        onDefeat: storyWithCombat.combat.onDefeat
+      });
     }
+    
     if (storyWithCombat?.multipleCombat && !multipleCombat) {
       setMultipleCombat(storyWithCombat.multipleCombat);
     }
@@ -321,7 +322,7 @@ const GamePlay = () => {
                     ))}
                   </div>
 
-                  {/* Multiple Combat Section */}
+                  {/* Combat Section - Using MultipleCombat for all battles */}
                   {multipleCombat && (
                     <div className="pt-6 border-t">
                       <MultipleCombat
@@ -338,35 +339,20 @@ const GamePlay = () => {
                         onPlayerDamage={(damage) => {
                           setPlayerStats(prev => ({ ...prev, health: prev.health - damage }));
                         }}
-                      />
-                    </div>
-                  )}
-
-                  {/* Combat Section */}
-                  {combat && (
-                    <div className="pt-6 border-t">
-                      <Combat
-                        enemy={combat.enemy}
-                        playerStats={playerStats}
-                        onVictory={() => {
-                          setInventory(prev => [...prev, "Gyógyital"]);
-                          setPlayerStats(prev => ({ ...prev, gold: prev.gold + 3 }));
-                          setCombat(null);
-                          setCurrentSection(combat.onVictory);
-                        }}
-                        onDefeat={() => {
-                          setCombat(null);
-                          setCurrentSection(combat.onDefeat);
-                        }}
-                        onPlayerDamage={(damage) => {
-                          setPlayerStats(prev => ({ ...prev, health: prev.health - damage }));
+                        onReward={(rewards) => {
+                          if (rewards.items.length > 0) {
+                            setInventory(prev => [...prev, ...rewards.items]);
+                          }
+                          if (rewards.gold > 0) {
+                            setPlayerStats(prev => ({ ...prev, gold: prev.gold + rewards.gold }));
+                          }
                         }}
                       />
                     </div>
                   )}
 
                   {/* Choices */}
-                  {!combat && currentStory.choices && currentStory.choices.length > 0 && (
+                  {!multipleCombat && currentStory.choices && currentStory.choices.length > 0 && (
                     <div className="space-y-3 pt-6 border-t">
                       <h3 className="font-semibold text-base md:text-lg">Mit teszel?</h3>
                       {currentStory.choices.map((choice, index) => {

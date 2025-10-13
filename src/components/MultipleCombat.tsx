@@ -19,6 +19,10 @@ interface MultipleCombatProps {
     name: string;
     health: number;
     skill: number;
+    rewards?: {
+      gold?: number;
+      items?: string[];
+    };
   }>;
   playerStats: {
     health: number;
@@ -27,6 +31,7 @@ interface MultipleCombatProps {
   onVictory: () => void;
   onDefeat: () => void;
   onPlayerDamage: (damage: number) => void;
+  onReward?: (rewards: { gold: number; items: string[] }) => void;
 }
 
 const MultipleCombat = ({ 
@@ -34,7 +39,8 @@ const MultipleCombat = ({
   playerStats, 
   onVictory, 
   onDefeat,
-  onPlayerDamage 
+  onPlayerDamage,
+  onReward
 }: MultipleCombatProps) => {
   const [enemies, setEnemies] = useState<Enemy[]>(
     initialEnemies.map((enemy, index) => ({
@@ -150,6 +156,24 @@ const MultipleCombat = ({
         const stillAlive = newEnemies.filter(e => e.isAlive);
         if (stillAlive.length === 0) {
           setMessage("🎉 Győzelem! Minden ellenséget legyőztél!");
+          
+          // Jutalmak összegyűjtése
+          if (onReward) {
+            let totalGold = 0;
+            let allItems: string[] = [];
+            
+            initialEnemies.forEach((enemy) => {
+              if (enemy.rewards) {
+                totalGold += enemy.rewards.gold || 0;
+                allItems = [...allItems, ...(enemy.rewards.items || [])];
+              }
+            });
+            
+            if (totalGold > 0 || allItems.length > 0) {
+              onReward({ gold: totalGold, items: allItems });
+            }
+          }
+          
           setTimeout(() => onVictory(), 2000);
         } else if (playerStats.health - damageToPlayer <= 0) {
           setMessage("💀 Vereség... Az életerőd elfogyott.");
