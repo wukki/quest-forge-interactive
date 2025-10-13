@@ -339,6 +339,9 @@ const GamePlay = () => {
                         onPlayerDamage={(damage) => {
                           setPlayerStats(prev => ({ ...prev, health: prev.health - damage }));
                         }}
+                        onLuckChange={(change) => {
+                          setPlayerStats(prev => ({ ...prev, luck: Math.max(0, prev.luck + change) }));
+                        }}
                         onReward={(rewards) => {
                           if (rewards.items.length > 0) {
                             setInventory(prev => [...prev, ...rewards.items]);
