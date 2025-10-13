@@ -24,7 +24,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/kalandok" element={<Adventures />} />
-          <Route path="/kalandok/:id" element={<AdventureDetail />} />
+          <Route path="/kaland/:id" element={<AdventureDetail />} />
           <Route path="/jatek/:id" element={<GamePlay />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin" element={<Admin />} />
