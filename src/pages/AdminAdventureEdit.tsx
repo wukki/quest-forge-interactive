@@ -19,6 +19,11 @@ const AdminAdventureEdit = () => {
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [stats, setStats] = useState({
+    totalSections: 0,
+    totalEnemies: 0,
+    totalChoices: 0,
+  });
   const [adventure, setAdventure] = useState({
     title: "",
     description: "",
@@ -83,8 +88,53 @@ const AdminAdventureEdit = () => {
         martial_arts: Array.isArray(data.martial_arts) ? data.martial_arts as any[] : [],
         categories: Array.isArray(data.categories) ? data.categories as string[] : [],
       });
+      await loadStats();
     }
     setLoading(false);
+  };
+
+  const loadStats = async () => {
+    if (!id || isNew) return;
+
+    try {
+      // Count sections
+      const { count: sectionsCount } = await supabase
+        .from("sections")
+        .select("*", { count: "exact", head: true })
+        .eq("adventure_id", id);
+
+      // Count enemies
+      const { count: enemiesCount } = await supabase
+        .from("enemies")
+        .select("*", { count: "exact", head: true })
+        .in("section_id", 
+          (await supabase
+            .from("sections")
+            .select("id")
+            .eq("adventure_id", id))
+            .data?.map(s => s.id) || []
+        );
+
+      // Count choices
+      const { count: choicesCount } = await supabase
+        .from("choices")
+        .select("*", { count: "exact", head: true })
+        .in("section_id", 
+          (await supabase
+            .from("sections")
+            .select("id")
+            .eq("adventure_id", id))
+            .data?.map(s => s.id) || []
+        );
+
+      setStats({
+        totalSections: sectionsCount || 0,
+        totalEnemies: enemiesCount || 0,
+        totalChoices: choicesCount || 0,
+      });
+    } catch (error) {
+      console.error("Error loading stats:", error);
+    }
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -367,6 +417,26 @@ const AdminAdventureEdit = () => {
               </div>
             </div>
           </Card>
+
+          {!isNew && (
+            <Card className="p-6 mt-6">
+              <h3 className="text-xl font-semibold mb-4">Statisztika</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="flex flex-col items-center p-4 bg-muted/50 rounded-lg">
+                  <div className="text-3xl font-bold text-primary">{stats.totalSections}</div>
+                  <div className="text-sm text-muted-foreground mt-1">Fejezet</div>
+                </div>
+                <div className="flex flex-col items-center p-4 bg-muted/50 rounded-lg">
+                  <div className="text-3xl font-bold text-primary">{stats.totalEnemies}</div>
+                  <div className="text-sm text-muted-foreground mt-1">Ellenség</div>
+                </div>
+                <div className="flex flex-col items-center p-4 bg-muted/50 rounded-lg">
+                  <div className="text-3xl font-bold text-primary">{stats.totalChoices}</div>
+                  <div className="text-sm text-muted-foreground mt-1">Választás</div>
+                </div>
+              </div>
+            </Card>
+          )}
         </div>
       </main>
     </div>
