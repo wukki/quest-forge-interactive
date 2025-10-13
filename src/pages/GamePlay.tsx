@@ -27,6 +27,7 @@ const GamePlay = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   
+  // All useState hooks
   const [adventure, setAdventure] = useState<any>(null);
   const [sections, setSections] = useState<any>({});
   const [loading, setLoading] = useState(true);
@@ -54,16 +55,49 @@ const GamePlay = () => {
 
   const currentStory = sections[currentSection];
 
-  // Kaland betöltése az adatbázisból
+  // All useEffect hooks
   useEffect(() => {
     loadAdventure();
   }, [id]);
 
+  useEffect(() => {
+    if (adventure && !characterCreated) {
+      setPlayerStats({
+        health: adventure.starting_health || 24,
+        maxHealth: adventure.starting_health || 24,
+        skill: adventure.starting_skill || 12,
+        luck: adventure.starting_luck || 10,
+        maxLuck: adventure.starting_luck || 10,
+        gold: adventure.starting_gold || 0,
+        provisions: adventure.starting_provisions || 10,
+        honor: adventure.starting_honor || 10
+      });
+      setInventory(adventure.starting_inventory || []);
+      setCharacterCreated(true);
+    }
+  }, [adventure, characterCreated]);
+
+  useEffect(() => {
+    if (!currentStory) return;
+    
+    if (currentStory.enemies && currentStory.enemies.length > 0) {
+      const combatInfo = currentStory.combat_info?.[0];
+      
+      setMultipleCombat({
+        enemies: currentStory.enemies,
+        onVictory: combatInfo?.on_victory || currentSection + 1,
+        onDefeat: combatInfo?.on_defeat || 1
+      });
+    } else {
+      setMultipleCombat(null);
+    }
+  }, [currentSection, currentStory]);
+
+  // All functions
   const loadAdventure = async () => {
     try {
       setLoading(true);
       
-      // Admin státusz ellenőrzése
       const { data: { user } } = await supabase.auth.getUser();
       let adminStatus = false;
       
@@ -78,7 +112,6 @@ const GamePlay = () => {
         adminStatus = !!roleData;
       }
 
-      // Kaland betöltése
       let adventureQuery = supabase
         .from("adventures")
         .select("*")
@@ -99,7 +132,6 @@ const GamePlay = () => {
 
       setAdventure(adventureData);
 
-      // Szekciók betöltése
       const { data: sectionsData, error: sectionsError } = await supabase
         .from("sections")
         .select(`
@@ -113,7 +145,6 @@ const GamePlay = () => {
 
       if (sectionsError) throw sectionsError;
 
-      // Szekciók átrendezése section_number alapján
       const sectionsMap: any = {};
       sectionsData?.forEach((section: any) => {
         sectionsMap[section.section_number] = section;
@@ -129,51 +160,13 @@ const GamePlay = () => {
     }
   };
 
-  // Karakter kezdő adatainak betöltése
-  useEffect(() => {
-    if (adventure && !characterCreated) {
-      setPlayerStats({
-        health: adventure.starting_health || 24,
-        maxHealth: adventure.starting_health || 24,
-        skill: adventure.starting_skill || 12,
-        luck: adventure.starting_luck || 10,
-        maxLuck: adventure.starting_luck || 10,
-        gold: adventure.starting_gold || 0,
-        provisions: adventure.starting_provisions || 10,
-        honor: adventure.starting_honor || 10
-      });
-      setInventory(adventure.starting_inventory || []);
-      setCharacterCreated(true);
-    }
-  }, [adventure, characterCreated]);
-
-  // Check if current section has combat
-  useEffect(() => {
-    if (!currentStory) return;
-    
-    // Ha van enemies tömb a szekcióban
-    if (currentStory.enemies && currentStory.enemies.length > 0) {
-      const combatInfo = currentStory.combat_info?.[0];
-      
-      setMultipleCombat({
-        enemies: currentStory.enemies,
-        onVictory: combatInfo?.on_victory || currentSection + 1,
-        onDefeat: combatInfo?.on_defeat || 1
-      });
-    } else {
-      setMultipleCombat(null);
-    }
-  }, [currentSection, currentStory]);
-
   const handleMartialArtSelection = (martialArt: any) => {
     setSelectedMartialArt(martialArt);
     
-    // Add bonus items to inventory
     if (martialArt.bonus?.inventory) {
       setInventory(prev => [...prev, ...martialArt.bonus.inventory]);
     }
     
-    // Set arrows if archery is selected
     if (martialArt.bonus?.arrows) {
       setArrows(martialArt.bonus.arrows);
     }
@@ -181,6 +174,139 @@ const GamePlay = () => {
     setMartialArtSelected(true);
   };
 
+  const rollDice = () => {
+    setIsRolling(true);
+    setDiceResult(null);
+
+    let count = 0;
+    const interval = setInterval(() => {
+      setDiceResult(Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2);
+      count++;
+      if (count > 10) {
+        clearInterval(interval);
+        const finalResult = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
+        setDiceResult(finalResult);
+        setIsRolling(false);
+      }
+    }, 100);
+  };
+
+  const handleChoice = (choice: any) => {
+    if (choice.input_required) {
+      const userInput = inputAnswers[choice.choice_id]?.trim().toLowerCase();
+      const expectedInputs = choice.expected_input
+        ?.split(',')
+        .map((s: string) => s.trim().toLowerCase()) || [];
+      
+      if (!userInput || !expectedInputs.includes(userInput)) {
+        toast.error("Helytelen válasz! Próbáld újra.");
+        if (choice.next_section_on_failure) {
+          setCurrentSection(choice.next_section_on_failure);
+          setInputAnswers(prev => {
+            const newAnswers = { ...prev };
+            delete newAnswers[choice.choice_id];
+            return newAnswers;
+          });
+          setDiceResult(null);
+        }
+        return;
+      }
+    }
+
+    if (choice.required_item && !inventory.includes(choice.required_item)) {
+      return;
+    }
+
+    if (choice.required_gold && playerStats.gold < choice.required_gold) {
+      return;
+    }
+
+    if (choice.test_type && choice.test_difficulty) {
+      const diceRoll = Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1;
+      let playerValue = 0;
+      
+      switch (choice.test_type.toLowerCase()) {
+        case 'ügyesség':
+          playerValue = playerStats.skill;
+          break;
+        case 'szerencse':
+          playerValue = playerStats.luck;
+          setPlayerStats(prev => ({ ...prev, luck: Math.max(0, prev.luck - 1) }));
+          break;
+        case 'kitartás':
+          playerValue = playerStats.health;
+          break;
+      }
+      
+      const success = (playerValue + diceRoll) >= choice.test_difficulty;
+      
+      if (success) {
+        toast.success(`Sikeres ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll})`);
+      } else {
+        toast.error(`Sikertelen ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll} < ${choice.test_difficulty})`);
+        if (choice.next_section_on_failure) {
+          setCurrentSection(choice.next_section_on_failure);
+          setDiceResult(null);
+          return;
+        }
+      }
+    }
+
+    if (choice.consequence_health || choice.consequence_skill || choice.consequence_luck || choice.consequence_honor) {
+      setPlayerStats(prev => ({
+        ...prev,
+        health: Math.max(0, Math.min(prev.health + (choice.consequence_health || 0), prev.maxHealth)),
+        skill: Math.max(0, prev.skill + (choice.consequence_skill || 0)),
+        luck: Math.max(0, Math.min(prev.luck + (choice.consequence_luck || 0), prev.maxLuck)),
+        honor: Math.max(0, prev.honor + (choice.consequence_honor || 0))
+      }));
+    }
+
+    setCurrentSection(choice.next_section);
+
+    setInputAnswers(prev => {
+      const newAnswers = { ...prev };
+      delete newAnswers[choice.choice_id];
+      return newAnswers;
+    });
+
+    setDiceResult(null);
+  };
+
+  const eatProvisions = () => {
+    if (playerStats.provisions > 0 && playerStats.health < playerStats.maxHealth) {
+      setPlayerStats(prev => ({
+        ...prev,
+        provisions: prev.provisions - 1,
+        health: Math.min(prev.health + 4, prev.maxHealth)
+      }));
+    }
+  };
+
+  const saveGame = () => {
+    const saveData = {
+      currentSection,
+      playerStats,
+      inventory,
+      gameState,
+      timestamp: new Date().toISOString()
+    };
+    localStorage.setItem(`adventure_${id}_save`, JSON.stringify(saveData));
+    alert("Játék mentve!");
+  };
+
+  const handleCharacterCreation = (newStats: {
+    health: number;
+    maxHealth: number;
+    skill: number;
+    luck: number;
+    maxLuck: number;
+  }) => {
+    setPlayerStats({ ...newStats, gold: 0, provisions: 10, honor: 10 });
+    setCharacterCreated(true);
+  };
+
+  // All early returns after hooks
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -204,168 +330,6 @@ const GamePlay = () => {
     );
   }
 
-  const rollDice = () => {
-    setIsRolling(true);
-    setDiceResult(null);
-
-    let count = 0;
-    const interval = setInterval(() => {
-      setDiceResult(Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2);
-      count++;
-      if (count > 10) {
-        clearInterval(interval);
-        const finalResult = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
-        setDiceResult(finalResult);
-        setIsRolling(false);
-      }
-    }, 100);
-  };
-
-  const handleChoice = (choice: any) => {
-    // Check if input is required and validate
-    if (choice.input_required) {
-      const userInput = inputAnswers[choice.choice_id]?.trim().toLowerCase();
-      const expectedInputs = choice.expected_input
-        ?.split(',')
-        .map((s: string) => s.trim().toLowerCase()) || [];
-      
-      if (!userInput || !expectedInputs.includes(userInput)) {
-        toast.error("Helytelen válasz! Próbáld újra.");
-        // Navigate to failure section if it exists
-        if (choice.next_section_on_failure) {
-          setCurrentSection(choice.next_section_on_failure);
-          setInputAnswers(prev => {
-            const newAnswers = { ...prev };
-            delete newAnswers[choice.choice_id];
-            return newAnswers;
-          });
-          setDiceResult(null);
-        }
-        return;
-      }
-    }
-
-    // Check if required item is present
-    if (choice.required_item && !inventory.includes(choice.required_item)) {
-      return; // Don't allow selection
-    }
-
-    // Check if required gold is present
-    if (choice.required_gold && playerStats.gold < choice.required_gold) {
-      return; // Don't allow selection
-    }
-
-    // Handle test (skill, luck, etc.)
-    if (choice.test_type && choice.test_difficulty) {
-      const diceRoll = Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1;
-      let playerValue = 0;
-      
-      switch (choice.test_type.toLowerCase()) {
-        case 'ügyesség':
-          playerValue = playerStats.skill;
-          break;
-        case 'szerencse':
-          playerValue = playerStats.luck;
-          // Reduce luck by 1 when testing luck
-          setPlayerStats(prev => ({ ...prev, luck: Math.max(0, prev.luck - 1) }));
-          break;
-        case 'kitartás':
-          playerValue = playerStats.health;
-          break;
-      }
-      
-      const success = (playerValue + diceRoll) >= choice.test_difficulty;
-      
-      if (success) {
-        toast.success(`Sikeres ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll})`);
-      } else {
-        toast.error(`Sikertelen ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll} < ${choice.test_difficulty})`);
-        if (choice.next_section_on_failure) {
-          setCurrentSection(choice.next_section_on_failure);
-          setDiceResult(null);
-          return;
-        }
-      }
-    }
-
-    // Apply stat consequences
-    if (choice.consequence_health || choice.consequence_skill || choice.consequence_luck || choice.consequence_honor) {
-      setPlayerStats(prev => ({
-        ...prev,
-        health: Math.max(0, Math.min(prev.health + (choice.consequence_health || 0), prev.maxHealth)),
-        skill: Math.max(0, prev.skill + (choice.consequence_skill || 0)),
-        luck: Math.max(0, Math.min(prev.luck + (choice.consequence_luck || 0), prev.maxLuck)),
-        honor: Math.max(0, prev.honor + (choice.consequence_honor || 0))
-      }));
-    }
-
-    // Navigate to next section
-    setCurrentSection(choice.next_section);
-
-    // Clear input answer for this choice
-    setInputAnswers(prev => {
-      const newAnswers = { ...prev };
-      delete newAnswers[choice.choice_id];
-      return newAnswers;
-    });
-
-    // Reset dice
-    setDiceResult(null);
-  };
-
-  const eatProvisions = () => {
-    if (playerStats.provisions > 0 && playerStats.health < playerStats.maxHealth) {
-      setPlayerStats(prev => ({
-        ...prev,
-        provisions: prev.provisions - 1,
-        health: Math.min(prev.health + 4, prev.maxHealth)
-      }));
-    }
-  };
-
-  // Check if current section has combat
-  useEffect(() => {
-    if (!currentStory) return;
-    
-    // Ha van enemies tömb a szekcióban
-    if (currentStory.enemies && currentStory.enemies.length > 0) {
-      const combatInfo = currentStory.combat_info?.[0];
-      
-      setMultipleCombat({
-        enemies: currentStory.enemies,
-        onVictory: combatInfo?.on_victory || currentSection + 1,
-        onDefeat: combatInfo?.on_defeat || 1
-      });
-    } else {
-      setMultipleCombat(null);
-    }
-  }, [currentSection, currentStory]);
-
-  const saveGame = () => {
-    const saveData = {
-      currentSection,
-      playerStats,
-      inventory,
-      gameState,
-      timestamp: new Date().toISOString()
-    };
-    localStorage.setItem(`adventure_${id}_save`, JSON.stringify(saveData));
-    // Show toast notification in a real app
-    alert("Játék mentve!");
-  };
-
-  const handleCharacterCreation = (newStats: {
-    health: number;
-    maxHealth: number;
-    skill: number;
-    luck: number;
-    maxLuck: number;
-  }) => {
-    setPlayerStats({ ...newStats, gold: 0, provisions: 10, honor: 10 });
-    setCharacterCreated(true);
-  };
-
-  // Show martial art selection if character created but martial art not selected
   if (characterCreated && !martialArtSelected && adventure?.martial_arts && adventure.martial_arts.length > 0) {
     return (
       <MartialArtSelection 
