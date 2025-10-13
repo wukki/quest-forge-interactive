@@ -1,6 +1,13 @@
 {
   "1": {
     "title": "A Tűzhegy Varázslója",
+    "startingStats": {
+      "skill": 9,
+      "health": 20,
+      "luck": 10,
+      "gold": 10,
+      "inventory": ["Kard", "Bőrvért"]
+    },
     "sections": {
       "1": {
         "text": "Régóta vágyakoztál már egy igazi kalandra, amikor egy reggel különös látogatót kapsz. \n        Egy idős férfi lép be házadba, ráncos arca és komor tekintete arról árulkodik, \n        hogy valami nagyon fontos ügyben jött.\n\n        \"Hős vagyok én?\" - kérdezed magadtól, miközben a falusi tanács küldötte elmondja, \n        mi a helyzet. A Tűzhegy varázslója újra aktív. Évek óta nem hallottunk felőle, \n        de most újra megjelentek a démonjai, és a közeli falvakat terrorizálják.\n\n        Az öregember egy térképet tesz eléd. \"Ez mutatja az utat a Tűzhegy tornyához. \n        Senki más nem meri megkísérelni... Te vagy az egyetlen reményünk.\"\n\n        Mit teszel?",

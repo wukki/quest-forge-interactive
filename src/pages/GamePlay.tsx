@@ -42,6 +42,22 @@ const GamePlay = () => {
 
   const story = id ? storyData[parseInt(id) as keyof typeof storyData] : undefined;
 
+  // Karakter kezdő adatainak betöltése a story-ból
+  useEffect(() => {
+    if (story?.startingStats && !characterCreated) {
+      setPlayerStats({
+        health: story.startingStats.health,
+        maxHealth: story.startingStats.health,
+        skill: story.startingStats.skill,
+        luck: story.startingStats.luck,
+        maxLuck: story.startingStats.luck,
+        gold: story.startingStats.gold
+      });
+      setInventory(story.startingStats.inventory || []);
+      setCharacterCreated(true);
+    }
+  }, [story, characterCreated]);
+
   if (!story) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -155,10 +171,6 @@ const GamePlay = () => {
     setPlayerStats({ ...newStats, gold: 0 });
     setCharacterCreated(true);
   };
-
-  if (!characterCreated) {
-    return <CharacterCreation onComplete={handleCharacterCreation} />;
-  }
 
   if (!currentStory) {
     return (
