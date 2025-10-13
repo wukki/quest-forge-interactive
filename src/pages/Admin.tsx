@@ -154,7 +154,11 @@ const Admin = () => {
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold">{adventure.title}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {adventure.description || "Nincs leírás"}
+                        {adventure.description 
+                          ? adventure.description.length > 100 
+                            ? `${adventure.description.substring(0, 100)}...` 
+                            : adventure.description
+                          : "Nincs leírás"}
                       </p>
                       <div className="mt-2 flex gap-2">
                         <span
