@@ -29,22 +29,50 @@ const AdventureDetail = () => {
   const [isStarting, setIsStarting] = useState(false);
   const [adventure, setAdventure] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    if (id) {
-      loadAdventure();
-    }
+    checkAdminAndLoadAdventure();
   }, [id]);
 
-  const loadAdventure = async () => {
+  const checkAdminAndLoadAdventure = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      let adminStatus = false;
+      
+      if (user) {
+        const { data: roleData } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .eq("role", "admin")
+          .maybeSingle();
+
+        adminStatus = !!roleData;
+        setIsAdmin(adminStatus);
+      }
+
+      await loadAdventure(adminStatus);
+    } catch (error) {
+      console.error("Error checking admin status:", error);
+      await loadAdventure(false);
+    }
+  };
+
+  const loadAdventure = async (adminStatus: boolean) => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      let query = supabase
         .from("adventures")
         .select("*")
-        .eq("id", id)
-        .eq("published", true)
-        .single();
+        .eq("id", id);
+
+      // Ha nem admin, csak publikált kalandokat
+      if (!adminStatus) {
+        query = query.eq("published", true);
+      }
+
+      const { data, error } = await query.maybeSingle();
 
       if (error) throw error;
 
