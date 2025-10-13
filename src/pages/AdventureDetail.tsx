@@ -4,18 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import {
-  ArrowLeft,
-  TrendingUp,
-  Play,
-  BookOpen,
-  Heart,
-  Shield,
-  Zap,
-  Coins,
-  Apple,
-  Scroll,
-} from "lucide-react";
+import { ArrowLeft, TrendingUp, Play, BookOpen, Heart, Shield, Zap, Coins, Apple, Scroll } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,9 +26,11 @@ const AdventureDetail = () => {
 
   const checkAdminAndLoadAdventure = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       let adminStatus = false;
-      
+
       if (user) {
         const { data: roleData } = await supabase
           .from("user_roles")
@@ -62,10 +53,7 @@ const AdventureDetail = () => {
   const loadAdventure = async (adminStatus: boolean) => {
     try {
       setLoading(true);
-      let query = supabase
-        .from("adventures")
-        .select("*")
-        .eq("id", id);
+      let query = supabase.from("adventures").select("*").eq("id", id);
 
       // Ha nem admin, csak publikált kalandokat
       if (!adminStatus) {
@@ -104,9 +92,7 @@ const AdventureDetail = () => {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">Kaland nem található</h1>
-          <Button onClick={() => navigate("/kalandok")}>
-            Vissza a kalandokhoz
-          </Button>
+          <Button onClick={() => navigate("/kalandok")}>Vissza a kalandokhoz</Button>
         </div>
       </div>
     );
@@ -138,12 +124,7 @@ const AdventureDetail = () => {
 
           <div className="relative z-10 container mx-auto px-4 h-full flex items-end pb-8">
             <div className="space-y-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate("/kalandok")}
-                className="mb-4"
-              >
+              <Button variant="outline" size="sm" onClick={() => navigate("/kalandok")} className="mb-4">
                 <ArrowLeft className="w-4 h-4" />
                 Vissza a kalandokhoz
               </Button>
@@ -155,13 +136,7 @@ const AdventureDetail = () => {
                   </Badge>
                 </div>
 
-                <h1 className="text-4xl md:text-6xl font-bold text-foreground">
-                  {adventure.title}
-                </h1>
-
-                <p className="text-xl text-muted-foreground max-w-2xl">
-                  {adventure.description}
-                </p>
+                <h1 className="text-4xl md:text-6xl font-bold text-foreground">{adventure.title}</h1>
               </div>
             </div>
           </div>
@@ -177,9 +152,7 @@ const AdventureDetail = () => {
                 <Card className="p-6">
                   <h2 className="text-2xl font-bold mb-4">A kalandról</h2>
                   <div className="prose prose-gray dark:prose-invert max-w-none">
-                    <p className="mb-4 text-muted-foreground leading-relaxed">
-                      {adventure.description}
-                    </p>
+                    <p className="mb-4 text-muted-foreground leading-relaxed">{adventure.description}</p>
                   </div>
                 </Card>
               </div>
