@@ -48,6 +48,12 @@ interface Choice {
   expected_input?: string;
 }
 
+interface Reward {
+  id: string;
+  type: 'gold' | 'item';
+  value: string;
+}
+
 const AdminSectionEditor = () => {
   const navigate = useNavigate();
   const { adventureId } = useParams();
@@ -63,6 +69,9 @@ const AdminSectionEditor = () => {
   const [sectionChoices, setSectionChoices] = useState<Choice[]>([]);
   const [editingChoice, setEditingChoice] = useState<Choice | null>(null);
   const [isChoiceDialogOpen, setIsChoiceDialogOpen] = useState(false);
+  const [sectionRewards, setSectionRewards] = useState<Reward[]>([]);
+  const [editingReward, setEditingReward] = useState<Reward | null>(null);
+  const [isRewardDialogOpen, setIsRewardDialogOpen] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -150,11 +159,35 @@ const AdminSectionEditor = () => {
     if (section.id !== "new") {
       await loadSectionEnemies(section.id);
       await loadSectionChoices(section.id);
+      loadSectionRewards(section);
     } else {
       setSectionEnemies([]);
       setSectionChoices([]);
+      setSectionRewards([]);
     }
     setIsDialogOpen(true);
+  };
+
+  const loadSectionRewards = (section: Section) => {
+    const rewards: Reward[] = [];
+    
+    if (section.reward_gold > 0) {
+      rewards.push({
+        id: 'gold',
+        type: 'gold',
+        value: section.reward_gold.toString()
+      });
+    }
+    
+    section.reward_items.forEach((item, index) => {
+      rewards.push({
+        id: `item_${index}`,
+        type: 'item',
+        value: item
+      });
+    });
+    
+    setSectionRewards(rewards);
   };
 
   const loadSectionEnemies = async (sectionId: string) => {
@@ -211,6 +244,10 @@ const AdminSectionEditor = () => {
     try {
       let savedSectionId = editingSection.id;
 
+      // Összegyűjtjük a jutalmakat
+      const goldReward = sectionRewards.find(r => r.type === 'gold');
+      const itemRewards = sectionRewards.filter(r => r.type === 'item').map(r => r.value);
+
       // 1. Mentjük a fejezetet
       if (editingSection.id === "new") {
         const { data, error } = await supabase
@@ -219,8 +256,8 @@ const AdminSectionEditor = () => {
             adventure_id: adventureId,
             section_number: editingSection.section_number,
             text: editingSection.text,
-            reward_gold: editingSection.reward_gold,
-            reward_items: editingSection.reward_items,
+            reward_gold: goldReward ? parseInt(goldReward.value) : 0,
+            reward_items: itemRewards,
           }])
           .select()
           .single();
@@ -234,8 +271,8 @@ const AdminSectionEditor = () => {
           .update({
             section_number: editingSection.section_number,
             text: editingSection.text,
-            reward_gold: editingSection.reward_gold,
-            reward_items: editingSection.reward_items,
+            reward_gold: goldReward ? parseInt(goldReward.value) : 0,
+            reward_items: itemRewards,
           })
           .eq("id", editingSection.id);
 
@@ -341,6 +378,7 @@ const AdminSectionEditor = () => {
       setEditingSection(null);
       setSectionEnemies([]);
       setSectionChoices([]);
+      setSectionRewards([]);
       loadSections();
     } catch (error) {
       console.error("Error saving section:", error);
@@ -453,6 +491,53 @@ const AdminSectionEditor = () => {
     setSectionChoices(sectionChoices.filter(c => c.id !== choiceId));
   };
 
+  const handleAddRewardToSection = () => {
+    setEditingReward({
+      id: `new_${Date.now()}`,
+      type: 'item',
+      value: '',
+    });
+    setIsRewardDialogOpen(true);
+  };
+
+  const handleEditRewardInSection = (reward: Reward) => {
+    setEditingReward(reward);
+    setIsRewardDialogOpen(true);
+  };
+
+  const handleSaveRewardToSection = () => {
+    if (!editingReward) return;
+
+    if (!editingReward.value.trim()) {
+      toast.error("Add meg a jutalom értékét!");
+      return;
+    }
+
+    // Ha arany típusú jutalom és már van arany, akkor frissítjük
+    if (editingReward.type === 'gold') {
+      const existingGold = sectionRewards.find(r => r.type === 'gold');
+      if (existingGold && existingGold.id !== editingReward.id) {
+        toast.error("Már van arany jutalom! Szerkeszd azt inkább.");
+        return;
+      }
+    }
+
+    if (editingReward.id.startsWith("new_")) {
+      setSectionRewards([...sectionRewards, editingReward]);
+    } else {
+      setSectionRewards(sectionRewards.map(r =>
+        r.id === editingReward.id ? editingReward : r
+      ));
+    }
+
+    setIsRewardDialogOpen(false);
+    setEditingReward(null);
+  };
+
+  const handleDeleteRewardFromSection = (rewardId: string) => {
+    setSectionRewards(sectionRewards.filter(r => r.id !== rewardId));
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -533,10 +618,11 @@ const AdminSectionEditor = () => {
           
           {editingSection && (
             <Tabs defaultValue="section" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="section">Fejezet adatai</TabsTrigger>
                 <TabsTrigger value="enemies">Ellenségek</TabsTrigger>
                 <TabsTrigger value="choices">Választások</TabsTrigger>
+                <TabsTrigger value="rewards">Jutalmak</TabsTrigger>
               </TabsList>
               
               <TabsContent value="section" className="space-y-4 mt-4">
@@ -564,35 +650,6 @@ const AdminSectionEditor = () => {
                     })}
                     placeholder="Fejezet szövege..."
                     rows={10}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="reward_gold">Jutalom arany</Label>
-                  <Input
-                    id="reward_gold"
-                    type="number"
-                    value={editingSection.reward_gold}
-                    onChange={(e) => setEditingSection({
-                      ...editingSection,
-                      reward_gold: parseInt(e.target.value) || 0
-                    })}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="reward_items">Jutalom tárgyak (vesszővel elválasztva)</Label>
-                  <Input
-                    id="reward_items"
-                    value={editingSection.reward_items.join(", ")}
-                    onChange={(e) => setEditingSection({
-                      ...editingSection,
-                      reward_items: e.target.value
-                        .split(",")
-                        .map(item => item.trim())
-                        .filter(item => item !== "")
-                    })}
-                    placeholder="Kard, Pajzs, Bájital"
                   />
                 </div>
               </TabsContent>
@@ -693,6 +750,57 @@ const AdminSectionEditor = () => {
                                 variant="destructive"
                                 size="sm"
                                 onClick={() => handleDeleteChoiceFromSection(choice.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+
+              <TabsContent value="rewards" className="space-y-4 mt-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-lg font-semibold">Jutalmak listája</h3>
+                  <Button onClick={handleAddRewardToSection}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Új jutalom
+                  </Button>
+                </div>
+                
+                {sectionRewards.length === 0 ? (
+                  <p className="text-muted-foreground text-center py-8">
+                    Még nincsenek jutalmak hozzáadva
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {sectionRewards.map((reward) => (
+                      <Card key={reward.id}>
+                        <CardContent className="p-4">
+                          <div className="flex justify-between items-start">
+                            <div className="space-y-1">
+                              <h4 className="font-semibold">
+                                {reward.type === 'gold' ? '💰 Arany' : '🎁 Tárgy'}
+                              </h4>
+                              <p className="text-sm text-muted-foreground">
+                                {reward.type === 'gold' ? `${reward.value} arany` : reward.value}
+                              </p>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleEditRewardInSection(reward)}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => handleDeleteRewardFromSection(reward.id)}
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
@@ -937,6 +1045,64 @@ const AdminSectionEditor = () => {
                   Mégse
                 </Button>
                 <Button onClick={handleSaveChoiceToSection}>
+                  <Save className="w-4 h-4 mr-2" />
+                  Mentés
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Jutalom szerkesztő Dialog */}
+      <Dialog open={isRewardDialogOpen} onOpenChange={setIsRewardDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingReward?.id.startsWith("new_") ? "Új jutalom" : "Jutalom szerkesztése"}
+            </DialogTitle>
+          </DialogHeader>
+
+          {editingReward && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="reward_type">Jutalom típusa</Label>
+                <select
+                  id="reward_type"
+                  value={editingReward.type}
+                  onChange={(e) => setEditingReward({
+                    ...editingReward,
+                    type: e.target.value as 'gold' | 'item',
+                    value: ''
+                  })}
+                  className="w-full p-2 border rounded-md"
+                >
+                  <option value="gold">Arany</option>
+                  <option value="item">Tárgy</option>
+                </select>
+              </div>
+
+              <div>
+                <Label htmlFor="reward_value">
+                  {editingReward.type === 'gold' ? 'Arany mennyisége' : 'Tárgy neve'}
+                </Label>
+                <Input
+                  id="reward_value"
+                  type={editingReward.type === 'gold' ? 'number' : 'text'}
+                  value={editingReward.value}
+                  onChange={(e) => setEditingReward({
+                    ...editingReward,
+                    value: e.target.value
+                  })}
+                  placeholder={editingReward.type === 'gold' ? 'pl. 50' : 'pl. Mágikus kard'}
+                />
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setIsRewardDialogOpen(false)}>
+                  Mégse
+                </Button>
+                <Button onClick={handleSaveRewardToSection}>
                   <Save className="w-4 h-4 mr-2" />
                   Mentés
                 </Button>
