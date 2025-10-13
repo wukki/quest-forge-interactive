@@ -33,6 +33,19 @@ interface Enemy {
   health: number;
 }
 
+interface Choice {
+  id: string;
+  section_id: string;
+  choice_id: string;
+  text: string;
+  next_section: number;
+  consequence: string;
+  test_type: string;
+  test_difficulty: number;
+  required_item: string;
+  required_gold: number;
+}
+
 const AdminSectionEditor = () => {
   const navigate = useNavigate();
   const { adventureId } = useParams();
@@ -45,6 +58,9 @@ const AdminSectionEditor = () => {
   const [sectionEnemies, setSectionEnemies] = useState<Enemy[]>([]);
   const [editingEnemy, setEditingEnemy] = useState<Enemy | null>(null);
   const [isEnemyDialogOpen, setIsEnemyDialogOpen] = useState(false);
+  const [sectionChoices, setSectionChoices] = useState<Choice[]>([]);
+  const [editingChoice, setEditingChoice] = useState<Choice | null>(null);
+  const [isChoiceDialogOpen, setIsChoiceDialogOpen] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -131,8 +147,10 @@ const AdminSectionEditor = () => {
     setEditingSection(section);
     if (section.id !== "new") {
       await loadSectionEnemies(section.id);
+      await loadSectionChoices(section.id);
     } else {
       setSectionEnemies([]);
+      setSectionChoices([]);
     }
     setIsDialogOpen(true);
   };
@@ -149,6 +167,32 @@ const AdminSectionEditor = () => {
     } catch (error) {
       console.error("Error loading enemies:", error);
       toast.error("Az ellenségek betöltése sikertelen");
+    }
+  };
+
+  const loadSectionChoices = async (sectionId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from("choices")
+        .select("*")
+        .eq("section_id", sectionId);
+
+      if (error) throw error;
+      setSectionChoices((data || []).map(c => ({
+        id: c.id,
+        section_id: c.section_id,
+        choice_id: c.choice_id,
+        text: c.text,
+        next_section: c.next_section,
+        consequence: c.consequence || "",
+        test_type: c.test_type || "",
+        test_difficulty: c.test_difficulty || 0,
+        required_item: c.required_item || "",
+        required_gold: c.required_gold || 0,
+      })));
+    } catch (error) {
+      console.error("Error loading choices:", error);
+      toast.error("A választások betöltése sikertelen");
     }
   };
 
@@ -241,9 +285,60 @@ const AdminSectionEditor = () => {
         }
       }
 
+      // 3. Mentjük a választásokat
+      if (savedSectionId !== "new") {
+        const { data: originalChoices } = await supabase
+          .from("choices")
+          .select("id")
+          .eq("section_id", savedSectionId);
+
+        const originalChoiceIds = (originalChoices || []).map(c => c.id);
+        const currentChoiceIds = sectionChoices.filter(c => !c.id.startsWith("new_")).map(c => c.id);
+
+        const toDeleteChoices = originalChoiceIds.filter(id => !currentChoiceIds.includes(id));
+        if (toDeleteChoices.length > 0) {
+          await supabase.from("choices").delete().in("id", toDeleteChoices);
+        }
+
+        const toInsertChoices = sectionChoices.filter(c => c.id.startsWith("new_"));
+        if (toInsertChoices.length > 0) {
+          await supabase.from("choices").insert(
+            toInsertChoices.map(c => ({
+              section_id: savedSectionId,
+              choice_id: c.choice_id,
+              text: c.text,
+              next_section: c.next_section,
+              consequence: c.consequence || null,
+              test_type: c.test_type || null,
+              test_difficulty: c.test_difficulty || null,
+              required_item: c.required_item || null,
+              required_gold: c.required_gold || null,
+            }))
+          );
+        }
+
+        const toUpdateChoices = sectionChoices.filter(c => !c.id.startsWith("new_"));
+        for (const choice of toUpdateChoices) {
+          await supabase
+            .from("choices")
+            .update({
+              choice_id: choice.choice_id,
+              text: choice.text,
+              next_section: choice.next_section,
+              consequence: choice.consequence || null,
+              test_type: choice.test_type || null,
+              test_difficulty: choice.test_difficulty || null,
+              required_item: choice.required_item || null,
+              required_gold: choice.required_gold || null,
+            })
+            .eq("id", choice.id);
+        }
+      }
+
       setIsDialogOpen(false);
       setEditingSection(null);
       setSectionEnemies([]);
+      setSectionChoices([]);
       loadSections();
     } catch (error) {
       console.error("Error saving section:", error);
@@ -309,6 +404,51 @@ const AdminSectionEditor = () => {
 
   const handleDeleteEnemyFromSection = (enemyId: string) => {
     setSectionEnemies(sectionEnemies.filter(e => e.id !== enemyId));
+  };
+
+  const handleAddChoiceToSection = () => {
+    setEditingChoice({
+      id: `new_${Date.now()}`,
+      section_id: editingSection?.id || "",
+      choice_id: `choice_${Date.now()}`,
+      text: "",
+      next_section: 1,
+      consequence: "",
+      test_type: "",
+      test_difficulty: 0,
+      required_item: "",
+      required_gold: 0,
+    });
+    setIsChoiceDialogOpen(true);
+  };
+
+  const handleEditChoiceInSection = (choice: Choice) => {
+    setEditingChoice(choice);
+    setIsChoiceDialogOpen(true);
+  };
+
+  const handleSaveChoiceToSection = () => {
+    if (!editingChoice) return;
+
+    if (!editingChoice.text.trim()) {
+      toast.error("Add meg a választás szövegét!");
+      return;
+    }
+
+    if (editingChoice.id.startsWith("new_")) {
+      setSectionChoices([...sectionChoices, editingChoice]);
+    } else {
+      setSectionChoices(sectionChoices.map(c =>
+        c.id === editingChoice.id ? editingChoice : c
+      ));
+    }
+
+    setIsChoiceDialogOpen(false);
+    setEditingChoice(null);
+  };
+
+  const handleDeleteChoiceFromSection = (choiceId: string) => {
+    setSectionChoices(sectionChoices.filter(c => c.id !== choiceId));
   };
 
   if (loading) {
@@ -391,9 +531,10 @@ const AdminSectionEditor = () => {
           
           {editingSection && (
             <Tabs defaultValue="section" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="section">Fejezet adatai</TabsTrigger>
                 <TabsTrigger value="enemies">Ellenségek</TabsTrigger>
+                <TabsTrigger value="choices">Választások</TabsTrigger>
               </TabsList>
               
               <TabsContent value="section" className="space-y-4 mt-4">
@@ -502,6 +643,65 @@ const AdminSectionEditor = () => {
                   </div>
                 )}
               </TabsContent>
+
+              <TabsContent value="choices" className="space-y-4 mt-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-lg font-semibold">Választások listája</h3>
+                  <Button onClick={handleAddChoiceToSection}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Új választás
+                  </Button>
+                </div>
+                
+                {sectionChoices.length === 0 ? (
+                  <p className="text-muted-foreground text-center py-8">
+                    Még nincsenek választások hozzáadva
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {sectionChoices.map((choice) => (
+                      <Card key={choice.id}>
+                        <CardContent className="p-4">
+                          <div className="flex justify-between items-start">
+                            <div className="space-y-1 flex-1">
+                              <h4 className="font-semibold">{choice.text}</h4>
+                              <p className="text-sm text-muted-foreground">
+                                Következő fejezet: #{choice.next_section}
+                              </p>
+                              {choice.consequence && (
+                                <p className="text-sm text-muted-foreground">
+                                  Következmény: {choice.consequence}
+                                </p>
+                              )}
+                              {choice.test_type && (
+                                <p className="text-sm text-muted-foreground">
+                                  Teszt: {choice.test_type} (nehézség: {choice.test_difficulty})
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleEditChoiceInSection(choice)}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => handleDeleteChoiceFromSection(choice.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
             </Tabs>
           )}
 
@@ -576,6 +776,126 @@ const AdminSectionEditor = () => {
                   Mégse
                 </Button>
                 <Button onClick={handleSaveEnemyToSection}>
+                  <Save className="w-4 h-4 mr-2" />
+                  Mentés
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Választás szerkesztő Dialog */}
+      <Dialog open={isChoiceDialogOpen} onOpenChange={setIsChoiceDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingChoice?.id.startsWith("new_") ? "Új választás" : "Választás szerkesztése"}
+            </DialogTitle>
+          </DialogHeader>
+
+          {editingChoice && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="choice_text">Választás szövege</Label>
+                <Textarea
+                  id="choice_text"
+                  value={editingChoice.text}
+                  onChange={(e) => setEditingChoice({
+                    ...editingChoice,
+                    text: e.target.value
+                  })}
+                  placeholder="pl. Bemész a barlangba"
+                  rows={3}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="next_section">Következő fejezet száma</Label>
+                <Input
+                  id="next_section"
+                  type="number"
+                  value={editingChoice.next_section}
+                  onChange={(e) => setEditingChoice({
+                    ...editingChoice,
+                    next_section: parseInt(e.target.value) || 1
+                  })}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="consequence">Következmény (opcionális)</Label>
+                <Textarea
+                  id="consequence"
+                  value={editingChoice.consequence}
+                  onChange={(e) => setEditingChoice({
+                    ...editingChoice,
+                    consequence: e.target.value
+                  })}
+                  placeholder="pl. Elveszítesz 2 életerőt"
+                  rows={2}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="test_type">Teszt típusa (opcionális)</Label>
+                  <Input
+                    id="test_type"
+                    value={editingChoice.test_type}
+                    onChange={(e) => setEditingChoice({
+                      ...editingChoice,
+                      test_type: e.target.value
+                    })}
+                    placeholder="pl. Ügyesség, Szerencse"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="test_difficulty">Teszt nehézsége</Label>
+                  <Input
+                    id="test_difficulty"
+                    type="number"
+                    value={editingChoice.test_difficulty}
+                    onChange={(e) => setEditingChoice({
+                      ...editingChoice,
+                      test_difficulty: parseInt(e.target.value) || 0
+                    })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="required_item">Szükséges tárgy (opcionális)</Label>
+                  <Input
+                    id="required_item"
+                    value={editingChoice.required_item}
+                    onChange={(e) => setEditingChoice({
+                      ...editingChoice,
+                      required_item: e.target.value
+                    })}
+                    placeholder="pl. Kulcs"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="required_gold">Szükséges arany</Label>
+                  <Input
+                    id="required_gold"
+                    type="number"
+                    value={editingChoice.required_gold}
+                    onChange={(e) => setEditingChoice({
+                      ...editingChoice,
+                      required_gold: parseInt(e.target.value) || 0
+                    })}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setIsChoiceDialogOpen(false)}>
+                  Mégse
+                </Button>
+                <Button onClick={handleSaveChoiceToSection}>
                   <Save className="w-4 h-4 mr-2" />
                   Mentés
                 </Button>
