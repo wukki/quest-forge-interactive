@@ -239,17 +239,11 @@ const MultipleCombat = ({
             }
           }, 1000);
         }, 1500);
-      } else if (!playerHitEnemy && !playerWasDamaged) {
-        // Győzelem/vereség ellenőrzése - de csak ha nincs SZERENCSE próba
+      } else {
+        // Normál támadás esetén nincs szerencse próba, csak győzelem/vereség ellenőrzés
         setTimeout(() => {
           checkVictoryDefeat(newEnemies, damageToPlayer);
         }, 1500);
-      } else if (playerWasDamaged && !withLuck) {
-        // SZERENCSE próba state beállítása védekezéshez (ha nem automatikus)
-        setLuckTestState({ type: 'player_damaged', enemyIndex: targetEnemyIndex, damage: 2 });
-      } else if (playerHitEnemy && !withLuck) {
-        // SZERENCSE próba state beállítása támadáshoz (ha nem automatikus)
-        setLuckTestState({ type: 'player_hit', enemyIndex: targetEnemyIndex, damage: 2 });
       }
     }, 800);
   };
