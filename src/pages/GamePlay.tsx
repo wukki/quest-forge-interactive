@@ -151,6 +151,39 @@ const GamePlay = () => {
       return; // Don't allow selection
     }
 
+    // Handle test (skill, luck, etc.)
+    if (choice.test_type && choice.test_difficulty) {
+      const diceRoll = Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1;
+      let playerValue = 0;
+      
+      switch (choice.test_type.toLowerCase()) {
+        case 'ügyesség':
+          playerValue = playerStats.skill;
+          break;
+        case 'szerencse':
+          playerValue = playerStats.luck;
+          // Reduce luck by 1 when testing luck
+          setPlayerStats(prev => ({ ...prev, luck: Math.max(0, prev.luck - 1) }));
+          break;
+        case 'kitartás':
+          playerValue = playerStats.health;
+          break;
+      }
+      
+      const success = (playerValue + diceRoll) >= choice.test_difficulty;
+      
+      if (success) {
+        toast.success(`Sikeres ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll})`);
+      } else {
+        toast.error(`Sikertelen ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll} < ${choice.test_difficulty})`);
+        if (choice.next_section_on_failure) {
+          setCurrentSection(choice.next_section_on_failure);
+          setDiceResult(null);
+          return;
+        }
+      }
+    }
+
     // Apply stat consequences
     if (choice.consequence_health || choice.consequence_skill || choice.consequence_luck) {
       setPlayerStats(prev => ({
@@ -161,13 +194,8 @@ const GamePlay = () => {
       }));
     }
 
-    // Handle tests (like skill checks)
-    if (choice.test) {
-      // For now, just proceed - in a full game you'd compare dice roll to difficulty
-      setCurrentSection(choice.nextSection);
-    } else {
-      setCurrentSection(choice.nextSection);
-    }
+    // Navigate to next section
+    setCurrentSection(choice.nextSection || choice.next_section);
 
     // Clear input answer for this choice
     setInputAnswers(prev => {

@@ -946,7 +946,7 @@ const AdminSectionEditor = () => {
                 />
               </div>
 
-              {!editingChoice.input_required && (
+              {!editingChoice.input_required && !editingChoice.test_type && (
                 <div>
                   <Label htmlFor="next_section">Következő fejezet száma</Label>
                   <Input
@@ -961,10 +961,12 @@ const AdminSectionEditor = () => {
                 </div>
               )}
 
-              {editingChoice.input_required && (
+              {(editingChoice.input_required || editingChoice.test_type) && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="next_section_success">Következő fejezet (helyes válasz)</Label>
+                    <Label htmlFor="next_section_success">
+                      Következő fejezet ({editingChoice.input_required ? 'helyes válasz' : 'sikeres próba'})
+                    </Label>
                     <Input
                       id="next_section_success"
                       type="number"
@@ -976,7 +978,9 @@ const AdminSectionEditor = () => {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="next_section_failure">Következő fejezet (rossz válasz)</Label>
+                    <Label htmlFor="next_section_failure">
+                      Következő fejezet ({editingChoice.input_required ? 'rossz válasz' : 'sikertelen próba'})
+                    </Label>
                     <Input
                       id="next_section_failure"
                       type="number"
