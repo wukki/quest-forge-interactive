@@ -21,14 +21,15 @@ import Navbar from "@/components/Navbar";
 import MultipleCombat from "@/components/MultipleCombat";
 import CharacterCreation from "@/components/CharacterCreation";
 import MartialArtSelection from "@/components/MartialArtSelection";
-import adventuresData from "@/data/adventures.json";
-
-const storyData = adventuresData as any;
+import { supabase } from "@/integrations/supabase/client";
 
 const GamePlay = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   
+  const [adventure, setAdventure] = useState<any>(null);
+  const [sections, setSections] = useState<any>({});
+  const [loading, setLoading] = useState(true);
   const [characterCreated, setCharacterCreated] = useState(false);
   const [martialArtSelected, setMartialArtSelected] = useState(false);
   const [selectedMartialArt, setSelectedMartialArt] = useState<any>(null);
@@ -51,25 +52,98 @@ const GamePlay = () => {
   const [multipleCombat, setMultipleCombat] = useState<any>(null);
   const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
 
-  const story = id ? storyData[parseInt(id) as keyof typeof storyData] : undefined;
-
-  // Karakter kezdő adatainak betöltése a story-ból
+  // Kaland betöltése az adatbázisból
   useEffect(() => {
-    if (story?.startingStats && !characterCreated) {
-      setPlayerStats({
-        health: story.startingStats.health,
-        maxHealth: story.startingStats.health,
-        skill: story.startingStats.skill,
-        luck: story.startingStats.luck,
-        maxLuck: story.startingStats.luck,
-        gold: story.startingStats.gold,
-        provisions: story.startingStats.provisions || 10,
-        honor: story.startingStats.honor || 10
+    loadAdventure();
+  }, [id]);
+
+  const loadAdventure = async () => {
+    try {
+      setLoading(true);
+      
+      // Admin státusz ellenőrzése
+      const { data: { user } } = await supabase.auth.getUser();
+      let adminStatus = false;
+      
+      if (user) {
+        const { data: roleData } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .eq("role", "admin")
+          .maybeSingle();
+        
+        adminStatus = !!roleData;
+      }
+
+      // Kaland betöltése
+      let adventureQuery = supabase
+        .from("adventures")
+        .select("*")
+        .eq("id", id);
+
+      if (!adminStatus) {
+        adventureQuery = adventureQuery.eq("published", true);
+      }
+
+      const { data: adventureData, error: adventureError } = await adventureQuery.maybeSingle();
+      
+      if (adventureError) throw adventureError;
+      if (!adventureData) {
+        setAdventure(null);
+        setLoading(false);
+        return;
+      }
+
+      setAdventure(adventureData);
+
+      // Szekciók betöltése
+      const { data: sectionsData, error: sectionsError } = await supabase
+        .from("sections")
+        .select(`
+          *,
+          choices(*),
+          enemies(*),
+          combat_info(*)
+        `)
+        .eq("adventure_id", id)
+        .order("section_number");
+
+      if (sectionsError) throw sectionsError;
+
+      // Szekciók átrendezése section_number alapján
+      const sectionsMap: any = {};
+      sectionsData?.forEach((section: any) => {
+        sectionsMap[section.section_number] = section;
       });
-      setInventory(story.startingStats.inventory || []);
+      
+      setSections(sectionsMap);
+      
+    } catch (error) {
+      console.error("Error loading adventure:", error);
+      setAdventure(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Karakter kezdő adatainak betöltése
+  useEffect(() => {
+    if (adventure && !characterCreated) {
+      setPlayerStats({
+        health: adventure.starting_health || 24,
+        maxHealth: adventure.starting_health || 24,
+        skill: adventure.starting_skill || 12,
+        luck: adventure.starting_luck || 10,
+        maxLuck: adventure.starting_luck || 10,
+        gold: adventure.starting_gold || 0,
+        provisions: adventure.starting_provisions || 10,
+        honor: adventure.starting_honor || 10
+      });
+      setInventory(adventure.starting_inventory || []);
       setCharacterCreated(true);
     }
-  }, [story, characterCreated]);
+  }, [adventure, characterCreated]);
 
   const handleMartialArtSelection = (martialArt: any) => {
     setSelectedMartialArt(martialArt);
@@ -87,7 +161,17 @@ const GamePlay = () => {
     setMartialArtSelected(true);
   };
 
-  if (!story) {
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-muted-foreground">Kaland betöltése...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!adventure) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -100,7 +184,7 @@ const GamePlay = () => {
     );
   }
 
-  const currentStory = story.sections[currentSection as keyof typeof story.sections];
+  const currentStory = sections[currentSection];
 
   const rollDice = () => {
     setIsRolling(true);
@@ -122,7 +206,7 @@ const GamePlay = () => {
   const handleChoice = (choice: any) => {
     // Check if input is required and validate
     if (choice.input_required) {
-      const userInput = inputAnswers[choice.id]?.trim().toLowerCase();
+      const userInput = inputAnswers[choice.choice_id]?.trim().toLowerCase();
       const expectedInputs = choice.expected_input
         ?.split(',')
         .map((s: string) => s.trim().toLowerCase()) || [];
@@ -134,7 +218,7 @@ const GamePlay = () => {
           setCurrentSection(choice.next_section_on_failure);
           setInputAnswers(prev => {
             const newAnswers = { ...prev };
-            delete newAnswers[choice.id];
+            delete newAnswers[choice.choice_id];
             return newAnswers;
           });
           setDiceResult(null);
@@ -144,12 +228,12 @@ const GamePlay = () => {
     }
 
     // Check if required item is present
-    if (choice.requiredItem && !inventory.includes(choice.requiredItem)) {
+    if (choice.required_item && !inventory.includes(choice.required_item)) {
       return; // Don't allow selection
     }
 
     // Check if required gold is present
-    if (choice.requiredGold && playerStats.gold < choice.requiredGold) {
+    if (choice.required_gold && playerStats.gold < choice.required_gold) {
       return; // Don't allow selection
     }
 
@@ -198,12 +282,12 @@ const GamePlay = () => {
     }
 
     // Navigate to next section
-    setCurrentSection(choice.nextSection || choice.next_section);
+    setCurrentSection(choice.next_section);
 
     // Clear input answer for this choice
     setInputAnswers(prev => {
       const newAnswers = { ...prev };
-      delete newAnswers[choice.id];
+      delete newAnswers[choice.choice_id];
       return newAnswers;
     });
 
@@ -223,21 +307,21 @@ const GamePlay = () => {
 
   // Check if current section has combat
   useEffect(() => {
-    const storyWithCombat = currentStory as any;
+    if (!currentStory) return;
     
-    // Convert single combat to multipleCombat format
-    if (storyWithCombat?.combat && !multipleCombat) {
+    // Ha van enemies tömb a szekcióban
+    if (currentStory.enemies && currentStory.enemies.length > 0) {
+      const combatInfo = currentStory.combat_info?.[0];
+      
       setMultipleCombat({
-        enemies: [storyWithCombat.combat.enemy],
-        onVictory: storyWithCombat.combat.onVictory,
-        onDefeat: storyWithCombat.combat.onDefeat
+        enemies: currentStory.enemies,
+        onVictory: combatInfo?.on_victory || currentSection + 1,
+        onDefeat: combatInfo?.on_defeat || 1
       });
+    } else {
+      setMultipleCombat(null);
     }
-    
-    if (storyWithCombat?.multipleCombat && !multipleCombat) {
-      setMultipleCombat(storyWithCombat.multipleCombat);
-    }
-  }, [currentSection]);
+  }, [currentSection, currentStory]);
 
   const saveGame = () => {
     const saveData = {
@@ -264,10 +348,10 @@ const GamePlay = () => {
   };
 
   // Show martial art selection if character created but martial art not selected
-  if (characterCreated && !martialArtSelected && story?.startingStats?.martialArts) {
+  if (characterCreated && !martialArtSelected && adventure?.martial_arts && adventure.martial_arts.length > 0) {
     return (
       <MartialArtSelection 
-        martialArts={story.startingStats.martialArts}
+        martialArts={adventure.martial_arts}
         onSelect={handleMartialArtSelection}
       />
     );
@@ -474,7 +558,7 @@ const GamePlay = () => {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => navigate(`/kalandok/${id}`)}
+                      onClick={() => navigate(`/kaland/${id}`)}
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span className="hidden sm:inline">Kilépés</span>
@@ -488,7 +572,7 @@ const GamePlay = () => {
                   </div>
 
                   <div className="prose prose-gray dark:prose-invert max-w-none">
-                    {currentStory.text.split('\n').map((paragraph, index) => (
+                    {currentStory?.text?.split('\n').map((paragraph: string, index: number) => (
                       <p key={index} className="mb-4 text-foreground leading-relaxed">
                         {paragraph.trim()}
                       </p>
@@ -534,30 +618,30 @@ const GamePlay = () => {
                   )}
 
                   {/* Choices */}
-                  {!multipleCombat && currentStory.choices && currentStory.choices.length > 0 && (
+                  {!multipleCombat && currentStory?.choices && currentStory.choices.length > 0 && (
                     <div className="space-y-3 pt-6 border-t">
                       <h3 className="font-semibold text-base md:text-lg">Mit teszel?</h3>
-                      {currentStory.choices.map((choice, index) => {
-                        const hasRequiredItem = !choice.requiredItem || inventory.includes(choice.requiredItem);
-                        const hasRequiredGold = !choice.requiredGold || playerStats.gold >= choice.requiredGold;
+                      {currentStory.choices.map((choice: any, index: number) => {
+                        const hasRequiredItem = !choice.required_item || inventory.includes(choice.required_item);
+                        const hasRequiredGold = !choice.required_gold || playerStats.gold >= choice.required_gold;
                         const isEnabled = hasRequiredItem && hasRequiredGold;
                         
                         if (choice.input_required) {
                           return (
-                            <div key={choice.id} className="border rounded-lg p-4 space-y-3">
+                            <div key={choice.choice_id} className="border rounded-lg p-4 space-y-3">
                               <div className="flex items-start gap-2">
                                 <span className="font-semibold text-primary shrink-0">
-                                  {choice.id}.
+                                  {choice.choice_id}.
                                 </span>
                                 <span className="flex-1">{choice.text}</span>
                               </div>
                               <div className="flex gap-2">
                                 <Input
                                   placeholder="Írd be a válaszod..."
-                                  value={inputAnswers[choice.id] || ""}
+                                  value={inputAnswers[choice.choice_id] || ""}
                                   onChange={(e) => setInputAnswers(prev => ({
                                     ...prev,
-                                    [choice.id]: e.target.value
+                                    [choice.choice_id]: e.target.value
                                   }))}
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
@@ -568,7 +652,7 @@ const GamePlay = () => {
                                 />
                                 <Button
                                   onClick={() => handleChoice(choice)}
-                                  disabled={!inputAnswers[choice.id]?.trim()}
+                                  disabled={!inputAnswers[choice.choice_id]?.trim()}
                                 >
                                   OK
                                 </Button>
@@ -579,7 +663,7 @@ const GamePlay = () => {
                         
                         return (
                           <Button
-                            key={choice.id}
+                            key={choice.choice_id}
                             variant={isEnabled ? "outline" : "ghost"}
                             className={`w-full text-left h-auto p-3 md:p-4 justify-start flex-col sm:flex-row items-start sm:items-center gap-2 ${
                               !isEnabled ? "opacity-50 cursor-not-allowed" : ""
@@ -589,25 +673,25 @@ const GamePlay = () => {
                           >
                             <div className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
                               <span className="font-semibold text-primary shrink-0">
-                                {choice.id}.
+                                {choice.choice_id}.
                               </span>
                               <span>
                                 {choice.text}
                                 {!hasRequiredItem && (
                                   <span className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
-                                    (Szükséges: {choice.requiredItem})
+                                    (Szükséges: {choice.required_item})
                                   </span>
                                 )}
                                 {!hasRequiredGold && (
                                   <span className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
-                                    (Szükséges arany: {choice.requiredGold})
+                                    (Szükséges arany: {choice.required_gold})
                                   </span>
                                 )}
                               </span>
                             </div>
-                            {choice.test && (
+                            {choice.test_type && (
                               <Badge variant="secondary" className="self-start sm:self-center sm:ml-auto">
-                                {choice.test.type} próba
+                                {choice.test_type} próba
                               </Badge>
                             )}
                           </Button>
