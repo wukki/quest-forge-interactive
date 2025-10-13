@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Loader2, ArrowLeft, Plus, Save, Trash2, Edit } from "lucide-react";
+import { Loader2, ArrowLeft, Plus, Save, Trash2, Edit, Swords } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import {
   Dialog,
@@ -23,6 +23,16 @@ interface Section {
   text: string;
 }
 
+interface Enemy {
+  id: string;
+  section_id: string;
+  name: string;
+  skill: number;
+  health: number;
+  reward_gold: number;
+  reward_items: string[];
+}
+
 const AdminSectionEditor = () => {
   const navigate = useNavigate();
   const { adventureId } = useParams();
@@ -32,6 +42,10 @@ const AdminSectionEditor = () => {
   const [editingSection, setEditingSection] = useState<Section | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [enemies, setEnemies] = useState<Enemy[]>([]);
+  const [editingEnemy, setEditingEnemy] = useState<Enemy | null>(null);
+  const [isEnemyDialogOpen, setIsEnemyDialogOpen] = useState(false);
+  const [currentSectionId, setCurrentSectionId] = useState<string | null>(null);
 
   useEffect(() => {
     checkAuth();
@@ -174,6 +188,118 @@ const AdminSectionEditor = () => {
     }
   };
 
+  const loadEnemies = async (sectionId: string) => {
+    const { data, error } = await supabase
+      .from("enemies")
+      .select("*")
+      .eq("section_id", sectionId);
+
+    if (error) {
+      toast.error("Hiba az ellenségek betöltésekor");
+      console.error(error);
+    } else {
+      setEnemies((data || []).map(e => ({
+        ...e,
+        reward_items: Array.isArray(e.reward_items) ? e.reward_items as string[] : []
+      })));
+    }
+  };
+
+  const handleManageEnemies = (sectionId: string) => {
+    setCurrentSectionId(sectionId);
+    loadEnemies(sectionId);
+  };
+
+  const handleNewEnemy = () => {
+    if (!currentSectionId) return;
+    
+    setEditingEnemy({
+      id: "new",
+      section_id: currentSectionId,
+      name: "",
+      skill: 6,
+      health: 10,
+      reward_gold: 0,
+      reward_items: [],
+    });
+    setIsEnemyDialogOpen(true);
+  };
+
+  const handleEditEnemy = (enemy: Enemy) => {
+    setEditingEnemy(enemy);
+    setIsEnemyDialogOpen(true);
+  };
+
+  const handleSaveEnemy = async () => {
+    if (!editingEnemy) return;
+
+    if (!editingEnemy.name.trim()) {
+      toast.error("Add meg az ellenség nevét!");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      if (editingEnemy.id === "new") {
+        const { error } = await supabase
+          .from("enemies")
+          .insert([{
+            section_id: editingEnemy.section_id,
+            name: editingEnemy.name,
+            skill: editingEnemy.skill,
+            health: editingEnemy.health,
+            reward_gold: editingEnemy.reward_gold,
+            reward_items: editingEnemy.reward_items,
+          }]);
+
+        if (error) throw error;
+        toast.success("Ellenség létrehozva!");
+      } else {
+        const { error } = await supabase
+          .from("enemies")
+          .update({
+            name: editingEnemy.name,
+            skill: editingEnemy.skill,
+            health: editingEnemy.health,
+            reward_gold: editingEnemy.reward_gold,
+            reward_items: editingEnemy.reward_items,
+          })
+          .eq("id", editingEnemy.id);
+
+        if (error) throw error;
+        toast.success("Ellenség frissítve!");
+      }
+
+      setIsEnemyDialogOpen(false);
+      setEditingEnemy(null);
+      if (currentSectionId) loadEnemies(currentSectionId);
+    } catch (error) {
+      console.error("Error saving enemy:", error);
+      toast.error("Hiba a mentés során");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteEnemy = async (id: string) => {
+    if (!confirm("Biztosan törölni szeretnéd ezt az ellenséget?")) return;
+
+    try {
+      const { error } = await supabase
+        .from("enemies")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+      toast.success("Ellenség törölve!");
+      if (currentSectionId) loadEnemies(currentSectionId);
+    } catch (error) {
+      console.error("Error deleting enemy:", error);
+      toast.error("Hiba a törlés során");
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -220,6 +346,15 @@ const AdminSectionEditor = () => {
                       <p className="text-muted-foreground line-clamp-3">{section.text}</p>
                     </div>
                     <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          handleManageEnemies(section.id);
+                        }}
+                      >
+                        <Swords className="w-4 h-4" />
+                      </Button>
                       <Button
                         variant="outline"
                         size="sm"
@@ -285,6 +420,163 @@ const AdminSectionEditor = () => {
                   Mégse
                 </Button>
                 <Button onClick={handleSaveSection} disabled={saving}>
+                  {saving ? (
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  ) : (
+                    <Save className="w-4 h-4 mr-2" />
+                  )}
+                  Mentés
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!currentSectionId && !isEnemyDialogOpen} onOpenChange={(open) => !open && setCurrentSectionId(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Ellenségek kezelése</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <Button onClick={handleNewEnemy}>
+              <Plus className="w-4 h-4 mr-2" />
+              Új ellenség
+            </Button>
+
+            {enemies.length === 0 ? (
+              <p className="text-muted-foreground text-center py-4">Még nincsenek ellenségek.</p>
+            ) : (
+              <div className="grid gap-3">
+                {enemies.map((enemy) => (
+                  <Card key={enemy.id} className="p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <h4 className="font-semibold">{enemy.name}</h4>
+                        <div className="text-sm text-muted-foreground mt-1">
+                          <span>Ügyesség: {enemy.skill}</span>
+                          <span className="mx-2">•</span>
+                          <span>Életerő: {enemy.health}</span>
+                          {enemy.reward_gold > 0 && (
+                            <>
+                              <span className="mx-2">•</span>
+                              <span>Arany: {enemy.reward_gold}</span>
+                            </>
+                          )}
+                          {enemy.reward_items.length > 0 && (
+                            <>
+                              <span className="mx-2">•</span>
+                              <span>Tárgyak: {enemy.reward_items.join(", ")}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEditEnemy(enemy)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDeleteEnemy(enemy.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isEnemyDialogOpen} onOpenChange={setIsEnemyDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingEnemy?.id === "new" ? "Új ellenség" : "Ellenség szerkesztése"}
+            </DialogTitle>
+          </DialogHeader>
+
+          {editingEnemy && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="enemy_name">Név</Label>
+                <Input
+                  id="enemy_name"
+                  value={editingEnemy.name}
+                  onChange={(e) => setEditingEnemy({
+                    ...editingEnemy,
+                    name: e.target.value
+                  })}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="skill">Ügyesség</Label>
+                  <Input
+                    id="skill"
+                    type="number"
+                    value={editingEnemy.skill}
+                    onChange={(e) => setEditingEnemy({
+                      ...editingEnemy,
+                      skill: parseInt(e.target.value) || 0
+                    })}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="health">Életerő</Label>
+                  <Input
+                    id="health"
+                    type="number"
+                    value={editingEnemy.health}
+                    onChange={(e) => setEditingEnemy({
+                      ...editingEnemy,
+                      health: parseInt(e.target.value) || 0
+                    })}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="reward_gold">Jutalom arany</Label>
+                <Input
+                  id="reward_gold"
+                  type="number"
+                  value={editingEnemy.reward_gold}
+                  onChange={(e) => setEditingEnemy({
+                    ...editingEnemy,
+                    reward_gold: parseInt(e.target.value) || 0
+                  })}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="reward_items">Jutalom tárgyak (vesszővel elválasztva)</Label>
+                <Input
+                  id="reward_items"
+                  value={editingEnemy.reward_items.join(", ")}
+                  onChange={(e) => setEditingEnemy({
+                    ...editingEnemy,
+                    reward_items: e.target.value.split(",").map(s => s.trim()).filter(s => s)
+                  })}
+                  placeholder="Kard, Pajzs, Bájital"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setIsEnemyDialogOpen(false)}>
+                  Mégse
+                </Button>
+                <Button onClick={handleSaveEnemy} disabled={saving}>
                   {saving ? (
                     <Loader2 className="w-4 h-4 animate-spin mr-2" />
                   ) : (
