@@ -1,13 +1,55 @@
-import { BookOpen, Menu, X } from "lucide-react";
+import { BookOpen, Menu, X, Shield, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import content from "@/data/content.json";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { navigation } = content;
+
+  useEffect(() => {
+    // Check auth state
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        checkAdminStatus(session.user.id);
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        checkAdminStatus(session.user.id);
+      } else {
+        setIsAdmin(false);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const checkAdminStatus = async (userId: string) => {
+    const { data } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    
+    setIsAdmin(!!data);
+  };
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    navigate("/");
+    setIsOpen(false);
+  };
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -34,11 +76,29 @@ const Navbar = () => {
                 {link.label}
               </Link>
             ))}
-            <Link to="/auth">
-              <Button variant="hero" size="sm">
-                {navigation.authButton}
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className={`text-sm font-medium transition-colors hover:text-primary flex items-center gap-1 ${
+                  isActive("/admin") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Shield className="w-4 h-4" />
+                Admin
+              </Link>
+            )}
+            {user ? (
+              <Button variant="outline" size="sm" onClick={handleSignOut}>
+                <LogOut className="w-4 h-4 mr-2" />
+                Kijelentkezés
               </Button>
-            </Link>
+            ) : (
+              <Link to="/auth">
+                <Button variant="hero" size="sm">
+                  {navigation.authButton}
+                </Button>
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -70,11 +130,30 @@ const Navbar = () => {
                 {link.label}
               </Link>
             ))}
-            <Link to="/auth" onClick={() => setIsOpen(false)}>
-              <Button variant="hero" size="sm" className="w-full">
-                {navigation.authButton}
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className={`flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary ${
+                  isActive("/admin") ? "text-primary" : "text-foreground"
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                <Shield className="w-4 h-4" />
+                Admin
+              </Link>
+            )}
+            {user ? (
+              <Button variant="outline" size="sm" className="w-full" onClick={handleSignOut}>
+                <LogOut className="w-4 h-4 mr-2" />
+                Kijelentkezés
               </Button>
-            </Link>
+            ) : (
+              <Link to="/auth" onClick={() => setIsOpen(false)}>
+                <Button variant="hero" size="sm" className="w-full">
+                  {navigation.authButton}
+                </Button>
+              </Link>
+            )}
           </div>
         )}
       </div>
