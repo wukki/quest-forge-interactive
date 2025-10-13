@@ -430,7 +430,7 @@ const AdminSectionEditor = () => {
 
   const handleAddEnemyToSection = () => {
     setEditingEnemy({
-      id: `new_${Date.now()}`,
+      id: `new_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       section_id: editingSection?.id || "",
       name: "",
       skill: 6,
@@ -469,10 +469,11 @@ const AdminSectionEditor = () => {
   };
 
   const handleAddChoiceToSection = () => {
+    const uniqueId = `new_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     setEditingChoice({
-      id: `new_${Date.now()}`,
+      id: uniqueId,
       section_id: editingSection?.id || "",
-      choice_id: `choice_${Date.now()}`,
+      choice_id: `choice_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       text: "",
       next_section: 1,
       next_section_on_failure: undefined,
@@ -521,7 +522,7 @@ const AdminSectionEditor = () => {
 
   const handleAddRewardToSection = () => {
     setEditingReward({
-      id: `new_${Date.now()}`,
+      id: `new_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       type: 'item',
       value: '',
     });
