@@ -31,6 +31,7 @@ interface Enemy {
   name: string;
   skill: number;
   health: number;
+  pre_combat_damage: number;
 }
 
 interface Choice {
@@ -435,6 +436,7 @@ const AdminSectionEditor = () => {
       name: "",
       skill: 6,
       health: 10,
+      pre_combat_damage: 0,
     });
     setIsEnemyDialogOpen(true);
   };
@@ -921,6 +923,19 @@ const AdminSectionEditor = () => {
                     })}
                   />
                 </div>
+              </div>
+
+              <div>
+                <Label htmlFor="pre_combat_damage">Harc előtti sebzés</Label>
+                <Input
+                  id="pre_combat_damage"
+                  type="number"
+                  value={editingEnemy.pre_combat_damage || 0}
+                  onChange={(e) => setEditingEnemy({
+                    ...editingEnemy,
+                    pre_combat_damage: parseInt(e.target.value) || 0
+                  })}
+                />
               </div>
 
               <div className="flex justify-end gap-2">

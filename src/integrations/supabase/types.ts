@@ -177,6 +177,7 @@ export type Database = {
           health: number
           id: string
           name: string
+          pre_combat_damage: number
           section_id: string
           skill: number
         }
@@ -185,6 +186,7 @@ export type Database = {
           health: number
           id?: string
           name: string
+          pre_combat_damage?: number
           section_id: string
           skill: number
         }
@@ -193,6 +195,7 @@ export type Database = {
           health?: number
           id?: string
           name?: string
+          pre_combat_damage?: number
           section_id?: string
           skill?: number
         }
