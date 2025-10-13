@@ -63,6 +63,7 @@ const MultipleCombat = ({
     enemyRolls: Array<{ index: number; roll: number; strength: number }>;
   } | null>(null);
   const [isAttacking, setIsAttacking] = useState(false);
+  const [autoUseLuck, setAutoUseLuck] = useState(false);
   const [luckTestState, setLuckTestState] = useState<{
     type: 'player_hit' | 'player_damaged';
     enemyIndex: number;
@@ -75,11 +76,12 @@ const MultipleCombat = ({
 
   const aliveEnemies = enemies.filter(e => e.isAlive);
 
-  const attackEnemy = (enemyIndex: number) => {
+  const attackEnemy = (enemyIndex: number, withLuck: boolean = false) => {
     if (isAttacking) return;
     
     setIsAttacking(true);
     setSelectedEnemyIndex(enemyIndex);
+    setAutoUseLuck(withLuck);
     
     // Minden élő ellenség dobása
     const enemyRolls = enemies
@@ -178,8 +180,13 @@ const MultipleCombat = ({
       setMessage(messages.join(" "));
       setRound(round + 1);
 
-      // Győzelem/vereség ellenőrzése - de csak ha nincs SZERENCSE próba
-      if (!playerHitEnemy && !playerWasDamaged) {
+      // Automatikus szerencse használat, ha szerencsés támadást választottunk ÉS a játékos sebzett
+      if (withLuck && playerHitEnemy && playerStats.luck > 0) {
+        setTimeout(() => {
+          testLuck();
+        }, 1500);
+      } else if (!playerHitEnemy && !playerWasDamaged) {
+        // Győzelem/vereség ellenőrzése - de csak ha nincs SZERENCSE próba
         setTimeout(() => {
           checkVictoryDefeat(newEnemies, damageToPlayer);
         }, 1500);
@@ -429,16 +436,30 @@ const MultipleCombat = ({
                         </div>
                       )}
 
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => attackEnemy(index)}
-                        disabled={isAttacking || !enemy.isAlive}
-                        className="w-full"
-                      >
-                        <Sword className="w-4 h-4 mr-2" />
-                        Támadás
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => attackEnemy(index, false)}
+                          disabled={isAttacking || !enemy.isAlive}
+                          className="flex-1"
+                        >
+                          <Sword className="w-4 h-4 mr-2" />
+                          Támadás
+                        </Button>
+                        
+                        <Button
+                          variant="default"
+                          size="sm"
+                          onClick={() => attackEnemy(index, true)}
+                          disabled={isAttacking || !enemy.isAlive || playerStats.luck <= 0}
+                          className="flex-1"
+                          title={playerStats.luck <= 0 ? "Nincs SZERENCSE pontod" : "Automatikus SZERENCSE próba támadáskor"}
+                        >
+                          <Shield className="w-4 h-4 mr-2" />
+                          Szerencsés
+                        </Button>
+                      </div>
                     </>
                   )}
                 </div>
@@ -448,8 +469,8 @@ const MultipleCombat = ({
         </div>
       </div>
 
-      {/* SZERENCSE próba panel */}
-      {luckTestState && (
+      {/* SZERENCSE próba panel - csak kézi próbához */}
+      {luckTestState && !autoUseLuck && (
         <div className="p-4 bg-primary/10 border-2 border-primary rounded-lg space-y-3">
           <div className="text-center">
             <h4 className="font-bold text-lg mb-2">
