@@ -25,6 +25,7 @@ export type Database = {
           published: boolean | null
           starting_gold: number
           starting_health: number
+          starting_honor: number
           starting_inventory: Json | null
           starting_luck: number
           starting_provisions: number
@@ -42,6 +43,7 @@ export type Database = {
           published?: boolean | null
           starting_gold?: number
           starting_health?: number
+          starting_honor?: number
           starting_inventory?: Json | null
           starting_luck?: number
           starting_provisions?: number
@@ -59,6 +61,7 @@ export type Database = {
           published?: boolean | null
           starting_gold?: number
           starting_health?: number
+          starting_honor?: number
           starting_inventory?: Json | null
           starting_luck?: number
           starting_provisions?: number
@@ -72,6 +75,7 @@ export type Database = {
         Row: {
           choice_id: string
           consequence_health: number | null
+          consequence_honor: number | null
           consequence_luck: number | null
           consequence_skill: number | null
           created_at: string | null
@@ -90,6 +94,7 @@ export type Database = {
         Insert: {
           choice_id: string
           consequence_health?: number | null
+          consequence_honor?: number | null
           consequence_luck?: number | null
           consequence_skill?: number | null
           created_at?: string | null
@@ -108,6 +113,7 @@ export type Database = {
         Update: {
           choice_id?: string
           consequence_health?: number | null
+          consequence_honor?: number | null
           consequence_luck?: number | null
           consequence_skill?: number | null
           created_at?: string | null

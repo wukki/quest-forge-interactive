@@ -41,7 +41,8 @@ const GamePlay = () => {
     luck: 10,
     maxLuck: 10,
     gold: 0,
-    provisions: 10
+    provisions: 10,
+    honor: 10
   });
   const [inventory, setInventory] = useState<string[]>([]);
   const [diceResult, setDiceResult] = useState<number | null>(null);
@@ -62,7 +63,8 @@ const GamePlay = () => {
         luck: story.startingStats.luck,
         maxLuck: story.startingStats.luck,
         gold: story.startingStats.gold,
-        provisions: story.startingStats.provisions || 10
+        provisions: story.startingStats.provisions || 10,
+        honor: story.startingStats.honor || 10
       });
       setInventory(story.startingStats.inventory || []);
       setCharacterCreated(true);
@@ -185,12 +187,13 @@ const GamePlay = () => {
     }
 
     // Apply stat consequences
-    if (choice.consequence_health || choice.consequence_skill || choice.consequence_luck) {
+    if (choice.consequence_health || choice.consequence_skill || choice.consequence_luck || choice.consequence_honor) {
       setPlayerStats(prev => ({
         ...prev,
         health: Math.max(0, Math.min(prev.health + (choice.consequence_health || 0), prev.maxHealth)),
         skill: Math.max(0, prev.skill + (choice.consequence_skill || 0)),
-        luck: Math.max(0, Math.min(prev.luck + (choice.consequence_luck || 0), prev.maxLuck))
+        luck: Math.max(0, Math.min(prev.luck + (choice.consequence_luck || 0), prev.maxLuck)),
+        honor: Math.max(0, prev.honor + (choice.consequence_honor || 0))
       }));
     }
 
@@ -256,7 +259,7 @@ const GamePlay = () => {
     luck: number;
     maxLuck: number;
   }) => {
-    setPlayerStats({ ...newStats, gold: 0, provisions: 10 });
+    setPlayerStats({ ...newStats, gold: 0, provisions: 10, honor: 10 });
     setCharacterCreated(true);
   };
 

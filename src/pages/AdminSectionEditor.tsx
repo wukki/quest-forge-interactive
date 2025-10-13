@@ -43,6 +43,7 @@ interface Choice {
   consequence_health: number;
   consequence_skill: number;
   consequence_luck: number;
+  consequence_honor: number;
   test_type: string;
   test_difficulty: number;
   required_item: string;
@@ -226,6 +227,7 @@ const AdminSectionEditor = () => {
         consequence_health: c.consequence_health || 0,
         consequence_skill: c.consequence_skill || 0,
         consequence_luck: c.consequence_luck || 0,
+        consequence_honor: c.consequence_honor || 0,
         test_type: c.test_type || "",
         test_difficulty: c.test_difficulty || 0,
         required_item: c.required_item || "",
@@ -359,6 +361,7 @@ const AdminSectionEditor = () => {
               consequence_health: c.consequence_health || 0,
               consequence_skill: c.consequence_skill || 0,
               consequence_luck: c.consequence_luck || 0,
+              consequence_honor: c.consequence_honor || 0,
               test_type: c.test_type || null,
               test_difficulty: c.test_difficulty || null,
               required_item: c.required_item || null,
@@ -381,6 +384,7 @@ const AdminSectionEditor = () => {
               consequence_health: choice.consequence_health || 0,
               consequence_skill: choice.consequence_skill || 0,
               consequence_luck: choice.consequence_luck || 0,
+              consequence_honor: choice.consequence_honor || 0,
               test_type: choice.test_type || null,
               test_difficulty: choice.test_difficulty || null,
               required_item: choice.required_item || null,
@@ -475,6 +479,7 @@ const AdminSectionEditor = () => {
       consequence_health: 0,
       consequence_skill: 0,
       consequence_luck: 0,
+      consequence_honor: 0,
       test_type: "",
       test_difficulty: 0,
       required_item: "",
@@ -750,12 +755,13 @@ const AdminSectionEditor = () => {
                               <p className="text-sm text-muted-foreground">
                                 Következő fejezet: #{choice.next_section}
                               </p>
-                              {(choice.consequence_health !== 0 || choice.consequence_skill !== 0 || choice.consequence_luck !== 0) && (
+                              {(choice.consequence_health !== 0 || choice.consequence_skill !== 0 || choice.consequence_luck !== 0 || choice.consequence_honor !== 0) && (
                                 <p className="text-sm text-muted-foreground">
                                   Következmények: 
                                   {choice.consequence_health !== 0 && ` Élet: ${choice.consequence_health > 0 ? '+' : ''}${choice.consequence_health}`}
                                   {choice.consequence_skill !== 0 && ` Ügyesség: ${choice.consequence_skill > 0 ? '+' : ''}${choice.consequence_skill}`}
                                   {choice.consequence_luck !== 0 && ` Szerencse: ${choice.consequence_luck > 0 ? '+' : ''}${choice.consequence_luck}`}
+                                  {choice.consequence_honor !== 0 && ` Becsület: ${choice.consequence_honor > 0 ? '+' : ''}${choice.consequence_honor}`}
                                 </p>
                               )}
                               {choice.test_type && (
@@ -996,7 +1002,7 @@ const AdminSectionEditor = () => {
 
               <div>
                 <Label>Következmények (opcionális)</Label>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="consequence_health">Életerő</Label>
                     <Input
@@ -1032,6 +1038,19 @@ const AdminSectionEditor = () => {
                       onChange={(e) => setEditingChoice({
                         ...editingChoice,
                         consequence_luck: parseInt(e.target.value) || 0
+                      })}
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="consequence_honor">Becsület</Label>
+                    <Input
+                      id="consequence_honor"
+                      type="number"
+                      value={editingChoice.consequence_honor}
+                      onChange={(e) => setEditingChoice({
+                        ...editingChoice,
+                        consequence_honor: parseInt(e.target.value) || 0
                       })}
                       placeholder="0"
                     />
