@@ -230,10 +230,6 @@ const MultipleCombat = ({
 
         {/* Enemies Column */}
         <div className="space-y-3 md:space-y-4">
-          <h4 className="font-semibold mb-3 text-center flex items-center justify-center gap-2">
-            <Sword className="w-4 h-4 text-destructive" />
-            Ellenségek
-          </h4>
           <div className="space-y-3">
             {enemies.map((enemy, index) => (
               <div
@@ -259,9 +255,11 @@ const MultipleCombat = ({
                         {!enemy.isAlive && " (Legyőzve)"}
                       </span>
                     </div>
-                    <Badge variant="outline" className="text-xs">
-                      Ü: {enemy.skill}
-                    </Badge>
+                  </div>
+                  
+                  <div className="flex justify-between text-sm">
+                    <span>Ügyesség:</span>
+                    <span className="font-bold">{enemy.skill}</span>
                   </div>
 
                   {enemy.isAlive && (

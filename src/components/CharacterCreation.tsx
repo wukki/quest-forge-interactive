@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dices, Heart, Shield, Zap } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 interface CharacterCreationProps {
   onComplete: (stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number }) => void;
@@ -77,8 +79,10 @@ const CharacterCreation = ({ onComplete }: CharacterCreationProps) => {
   const allStatsRolled = stats.skill !== null && stats.health !== null && stats.luck !== null;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-background to-muted/20 p-4">
-      <Card className="max-w-2xl w-full p-8 space-y-6">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted/20">
+      <Navbar />
+      <div className="flex-1 flex items-center justify-center p-4">
+        <Card className="max-w-2xl w-full p-8 space-y-6">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold">Karakteralkotás</h1>
           <p className="text-muted-foreground">
@@ -192,6 +196,8 @@ const CharacterCreation = ({ onComplete }: CharacterCreationProps) => {
           </Button>
         </div>
       </Card>
+      </div>
+      <Footer />
     </div>
   );
 };

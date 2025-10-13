@@ -371,24 +371,33 @@ const GamePlay = () => {
                       <h3 className="font-semibold text-base md:text-lg">Mit teszel?</h3>
                       {currentStory.choices.map((choice, index) => {
                         const hasRequiredItem = !choice.requiredItem || inventory.includes(choice.requiredItem);
+                        const hasRequiredGold = !choice.requiredGold || playerStats.gold >= choice.requiredGold;
+                        const isEnabled = hasRequiredItem && hasRequiredGold;
                         
                         return (
                           <Button
                             key={choice.id}
-                            variant="outline"
-                            className="w-full text-left h-auto p-3 md:p-4 justify-start flex-col sm:flex-row items-start sm:items-center gap-2"
+                            variant={isEnabled ? "outline" : "ghost"}
+                            className={`w-full text-left h-auto p-3 md:p-4 justify-start flex-col sm:flex-row items-start sm:items-center gap-2 ${
+                              !isEnabled ? "opacity-50 cursor-not-allowed" : ""
+                            }`}
                             onClick={() => handleChoice(choice)}
-                            disabled={!hasRequiredItem}
+                            disabled={!isEnabled}
                           >
                             <div className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
                               <span className="font-semibold text-primary shrink-0">
                                 {choice.id}.
                               </span>
-                              <span className={!hasRequiredItem ? "opacity-50" : ""}>
+                              <span>
                                 {choice.text}
                                 {!hasRequiredItem && (
                                   <span className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
                                     (Szükséges: {choice.requiredItem})
+                                  </span>
+                                )}
+                                {!hasRequiredGold && (
+                                  <span className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
+                                    (Szükséges arany: {choice.requiredGold})
                                   </span>
                                 )}
                               </span>
