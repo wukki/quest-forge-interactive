@@ -182,11 +182,19 @@ const MultipleCombat = ({
 
       // Automatikus szerencse használat, ha szerencsés támadást választottunk ÉS a játékos sebzett
       if (withLuck && playerHitEnemy && playerStats.luck > 0) {
+        // Az automatikus szerencse próba azonnal megtörténik
         setTimeout(() => {
-          testLuck();
+          if (luckTestState) {
+            testLuck();
+          }
         }, 1500);
       } else if (!playerHitEnemy && !playerWasDamaged) {
         // Győzelem/vereség ellenőrzése - de csak ha nincs SZERENCSE próba
+        setTimeout(() => {
+          checkVictoryDefeat(newEnemies, damageToPlayer);
+        }, 1500);
+      } else if (playerWasDamaged && !withLuck) {
+        // Ha sebeztek minket de nem szerencsés támadás volt, ellenőrizzük a győzelem/vereséget
         setTimeout(() => {
           checkVictoryDefeat(newEnemies, damageToPlayer);
         }, 1500);
@@ -285,8 +293,9 @@ const MultipleCombat = ({
       setTimeout(() => {
         setLuckTestResult(null);
         setLuckTestState(null);
+        setAutoUseLuck(false);
         checkVictoryDefeat(enemies, luckTestState.type === 'player_damaged' ? (luckTestState.damage + adjustedDamage) : 0);
-      }, 2000);
+      }, autoUseLuck ? 1000 : 2000);
     }, 1000);
   };
 
