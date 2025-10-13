@@ -8,6 +8,8 @@ import Adventures from "./pages/Adventures";
 import AdventureDetail from "./pages/AdventureDetail";
 import GamePlay from "./pages/GamePlay";
 import Auth from "./pages/Auth";
+import Admin from "./pages/Admin";
+import AdminAdventureEdit from "./pages/AdminAdventureEdit";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +26,8 @@ const App = () => (
           <Route path="/kalandok/:id" element={<AdventureDetail />} />
           <Route path="/jatek/:id" element={<GamePlay />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/kaland/:id" element={<AdminAdventureEdit />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
