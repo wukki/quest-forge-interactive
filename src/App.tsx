@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Adventures from "./pages/Adventures";
 import AdventureDetail from "./pages/AdventureDetail";
+import CharacterCreationPage from "./pages/CharacterCreationPage";
 import GamePlay from "./pages/GamePlay";
 import Auth from "./pages/Auth";
 import Admin from "./pages/Admin";
@@ -25,6 +26,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/kalandok" element={<Adventures />} />
           <Route path="/kaland/:id" element={<AdventureDetail />} />
+          <Route path="/kaland/:id/karakter" element={<CharacterCreationPage />} />
           <Route path="/jatek/:id" element={<GamePlay />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin" element={<Admin />} />

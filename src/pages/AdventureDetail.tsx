@@ -101,11 +101,37 @@ const AdventureDetail = () => {
   const categories = Array.isArray(adventure.categories) ? adventure.categories : [];
   const primaryCategory = categories[0] || "fantasy";
 
-  const handleStartAdventure = () => {
+  const handleStartAdventure = async () => {
     setIsStarting(true);
-    setTimeout(() => {
+    
+    // Ellenőrizzük, hogy be van-e jelentkezve a felhasználó
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (!user) {
+      toast({
+        title: "Bejelentkezés szükséges",
+        description: "A kaland indításához be kell jelentkezned!",
+        variant: "destructive",
+      });
+      navigate("/auth");
+      return;
+    }
+
+    // Ellenőrizzük, van-e már mentés
+    const { data: existingSave } = await supabase
+      .from("game_saves")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("adventure_id", id)
+      .maybeSingle();
+
+    if (existingSave) {
+      // Ha van mentés, irányítsunk a játékhoz
       navigate(`/jatek/${id}`);
-    }, 1000);
+    } else {
+      // Ha nincs mentés, karaktergenerálásra
+      navigate(`/kaland/${id}/karakter`);
+    }
   };
 
   return (

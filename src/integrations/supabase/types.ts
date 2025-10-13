@@ -209,6 +209,65 @@ export type Database = {
           },
         ]
       }
+      game_saves: {
+        Row: {
+          adventure_id: string
+          created_at: string | null
+          current_section: number
+          gold: number
+          health: number
+          honor: number
+          id: string
+          inventory: Json | null
+          luck: number
+          provisions: number
+          selected_martial_art: string | null
+          skill: number
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          adventure_id: string
+          created_at?: string | null
+          current_section?: number
+          gold?: number
+          health: number
+          honor?: number
+          id?: string
+          inventory?: Json | null
+          luck: number
+          provisions?: number
+          selected_martial_art?: string | null
+          skill: number
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          adventure_id?: string
+          created_at?: string | null
+          current_section?: number
+          gold?: number
+          health?: number
+          honor?: number
+          id?: string
+          inventory?: Json | null
+          luck?: number
+          provisions?: number
+          selected_martial_art?: string | null
+          skill?: number
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_saves_adventure_id_fkey"
+            columns: ["adventure_id"]
+            isOneToOne: false
+            referencedRelation: "adventures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sections: {
         Row: {
           adventure_id: string
