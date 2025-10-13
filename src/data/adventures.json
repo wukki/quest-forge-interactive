@@ -7,7 +7,47 @@
       "luck": 10,
       "gold": 10,
       "provisions": 10,
-      "inventory": ["Kard", "Bőrvért"]
+      "inventory": ["Katana", "Wakizasa", "Bőrvért"],
+      "martialArts": [
+        {
+          "id": "archery",
+          "name": "Kjudzsutszu (Íjászat)",
+          "description": "Szamurájíj és 12 nyílvessző: 3 fűzlevelű (2 sebzés), 3 bélfürkésző (3 sebzés), 3 páncéltörő (2 sebzés), 3 süvítő gömb (1 sebzés)",
+          "bonus": {
+            "inventory": ["Szamurájíj"],
+            "arrows": {
+              "willow": 3,
+              "piercing": 3,
+              "armor": 3,
+              "whistling": 3
+            }
+          }
+        },
+        {
+          "id": "quickdraw",
+          "name": "Dzsadzsutszu (Kardrántás)",
+          "description": "Harc első körében automatikus 3 ÉLETERŐ sebzés az ellenfélnek",
+          "bonus": {
+            "firstStrikeDamage": 3
+          }
+        },
+        {
+          "id": "acrobatics",
+          "name": "Karumidzsutszu (Ugrások)",
+          "description": "Fantasztikus ugrások és akrobatikus mutatványok végrehajtása",
+          "bonus": {
+            "specialMoves": true
+          }
+        },
+        {
+          "id": "dualwield",
+          "name": "Ni-To-Kendzsutszu (Két kard)",
+          "description": "Ha 9+ dobsz, dupla támadás ugyanabban a körben",
+          "bonus": {
+            "doubleAttackOn9Plus": true
+          }
+        }
+      ]
     },
     "sections": {
       "1": {

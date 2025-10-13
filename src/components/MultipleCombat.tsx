@@ -34,6 +34,18 @@ interface MultipleCombatProps {
   onPlayerDamage: (damage: number) => void;
   onLuckChange?: (change: number) => void;
   onReward?: (rewards: { gold: number; items: string[] }) => void;
+  martialArt?: {
+    id: string;
+    name: string;
+    bonus: any;
+  };
+  arrows?: {
+    willow: number;
+    piercing: number;
+    armor: number;
+    whistling: number;
+  };
+  onArrowsChange?: (arrows: any) => void;
 }
 
 const MultipleCombat = ({ 
@@ -43,7 +55,10 @@ const MultipleCombat = ({
   onDefeat,
   onPlayerDamage,
   onLuckChange,
-  onReward
+  onReward,
+  martialArt,
+  arrows,
+  onArrowsChange
 }: MultipleCombatProps) => {
   const [enemies, setEnemies] = useState<Enemy[]>(
     initialEnemies.map((enemy, index) => ({
@@ -73,6 +88,8 @@ const MultipleCombat = ({
     roll: number;
     success: boolean;
   } | null>(null);
+  const [isFirstRound, setIsFirstRound] = useState(true);
+  const [doubleAttackAvailable, setDoubleAttackAvailable] = useState(false);
 
   const aliveEnemies = enemies.filter(e => e.isAlive);
 

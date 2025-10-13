@@ -16,6 +16,7 @@ import {
 import Navbar from "@/components/Navbar";
 import MultipleCombat from "@/components/MultipleCombat";
 import CharacterCreation from "@/components/CharacterCreation";
+import MartialArtSelection from "@/components/MartialArtSelection";
 import adventuresData from "@/data/adventures.json";
 
 const storyData = adventuresData as any;
@@ -25,6 +26,9 @@ const GamePlay = () => {
   const navigate = useNavigate();
   
   const [characterCreated, setCharacterCreated] = useState(false);
+  const [martialArtSelected, setMartialArtSelected] = useState(false);
+  const [selectedMartialArt, setSelectedMartialArt] = useState<any>(null);
+  const [arrows, setArrows] = useState<any>(null);
   const [currentSection, setCurrentSection] = useState(1);
   const [playerStats, setPlayerStats] = useState({
     health: 24,
@@ -59,6 +63,22 @@ const GamePlay = () => {
       setCharacterCreated(true);
     }
   }, [story, characterCreated]);
+
+  const handleMartialArtSelection = (martialArt: any) => {
+    setSelectedMartialArt(martialArt);
+    
+    // Add bonus items to inventory
+    if (martialArt.bonus?.inventory) {
+      setInventory(prev => [...prev, ...martialArt.bonus.inventory]);
+    }
+    
+    // Set arrows if archery is selected
+    if (martialArt.bonus?.arrows) {
+      setArrows(martialArt.bonus.arrows);
+    }
+    
+    setMartialArtSelected(true);
+  };
 
   if (!story) {
     return (
@@ -184,6 +204,16 @@ const GamePlay = () => {
     setCharacterCreated(true);
   };
 
+  // Show martial art selection if character created but martial art not selected
+  if (characterCreated && !martialArtSelected && story?.startingStats?.martialArts) {
+    return (
+      <MartialArtSelection 
+        martialArts={story.startingStats.martialArts}
+        onSelect={handleMartialArtSelection}
+      />
+    );
+  }
+
   if (!currentStory) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -197,6 +227,7 @@ const GamePlay = () => {
             <Button variant="outline" onClick={() => {
               setCurrentSection(1);
               setCharacterCreated(false);
+              setMartialArtSelected(false);
             }}>
               Újrajátszás
             </Button>
@@ -284,9 +315,44 @@ const GamePlay = () => {
                     )}
                   </div>
 
+                  {/* Martial Art Display */}
+                  {selectedMartialArt && (
+                    <div className="border-t pt-4">
+                      <h4 className="font-semibold mb-2">Harci tudomány</h4>
+                      <Badge variant="secondary" className="text-xs">
+                        {selectedMartialArt.name}
+                      </Badge>
+                    </div>
+                  )}
+
+                  {/* Arrows Display (for archery) */}
+                  {arrows && (
+                    <div className="border-t pt-4">
+                      <h4 className="font-semibold mb-2">Nyílvesszők</h4>
+                      <div className="space-y-1 text-xs">
+                        <div className="flex justify-between">
+                          <span>Fűzlevelű (2 sebzés):</span>
+                          <span className="font-bold">{arrows.willow}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Bélfürkésző (3 sebzés):</span>
+                          <span className="font-bold">{arrows.piercing}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Páncéltörő (2 sebzés):</span>
+                          <span className="font-bold">{arrows.armor}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Süvítő gömb (1 sebzés):</span>
+                          <span className="font-bold">{arrows.whistling}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Inventory */}
                   {inventory.length > 0 && (
-                    <div>
+                    <div className="border-t pt-4">
                       <h4 className="font-semibold mb-2">Felszerelés</h4>
                       <div className="space-y-1">
                         {inventory.map((item, index) => (
@@ -370,6 +436,9 @@ const GamePlay = () => {
                       <MultipleCombat
                         enemies={multipleCombat.enemies}
                         playerStats={playerStats}
+                        martialArt={selectedMartialArt}
+                        arrows={arrows}
+                        onArrowsChange={setArrows}
                         onVictory={() => {
                           setMultipleCombat(null);
                           setCurrentSection(multipleCombat.onVictory);
