@@ -8,14 +8,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { LogIn, UserPlus } from "lucide-react";
+import { z } from "zod";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+const emailSchema = z.string().email("Érvénytelen email cím");
+
+const passwordSchema = z
+  .string()
+  .min(6, "A jelszónak legalább 6 karakter hosszúnak kell lennie")
+  .regex(/[A-Z]/, "A jelszónak tartalmaznia kell legalább egy nagybetűt")
+  .regex(/[0-9]/, "A jelszónak tartalmaznia kell legalább egy számot");
 
 const Auth = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   useEffect(() => {
     // Check if user is already logged in
@@ -31,6 +41,19 @@ const Auth = () => {
     setLoading(true);
 
     try {
+      // Validate email
+      emailSchema.parse(email);
+      
+      // Validate password
+      passwordSchema.parse(password);
+      
+      // Check if passwords match
+      if (password !== confirmPassword) {
+        toast.error("A jelszavak nem egyeznek");
+        setLoading(false);
+        return;
+      }
+
       const redirectUrl = `${window.location.origin}/`;
       
       const { error } = await supabase.auth.signUp({
@@ -55,7 +78,11 @@ const Auth = () => {
 
       navigate("/");
     } catch (error: any) {
-      toast.error(error.message || "Hiba történt a regisztráció során");
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors[0].message);
+      } else {
+        toast.error(error.message || "Hiba történt a regisztráció során");
+      }
     } finally {
       setLoading(false);
     }
@@ -66,6 +93,9 @@ const Auth = () => {
     setLoading(true);
 
     try {
+      // Validate email
+      emailSchema.parse(email);
+
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -76,7 +106,11 @@ const Auth = () => {
       toast.success("Sikeres bejelentkezés!");
       navigate("/");
     } catch (error: any) {
-      toast.error(error.message || "Hiba történt a bejelentkezés során");
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors[0].message);
+      } else {
+        toast.error(error.message || "Hiba történt a bejelentkezés során");
+      }
     } finally {
       setLoading(false);
     }
@@ -154,8 +188,19 @@ const Auth = () => {
                       minLength={6}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Legalább 6 karakter hosszú
+                      Legalább 6 karakter, 1 nagybetű és 1 szám
                     </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="register-confirm-password">Jelszó megerősítése</Label>
+                    <Input
+                      id="register-confirm-password"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      required
+                      minLength={6}
+                    />
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     <UserPlus className="w-4 h-4 mr-2" />
