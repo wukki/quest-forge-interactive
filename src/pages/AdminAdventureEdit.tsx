@@ -21,6 +21,8 @@ const AdminAdventureEdit = () => {
   const [adventure, setAdventure] = useState({
     title: "",
     description: "",
+    cover_image: "",
+    categories: [] as string[],
     starting_skill: 9,
     starting_health: 20,
     starting_luck: 10,
@@ -78,6 +80,7 @@ const AdminAdventureEdit = () => {
         ...data,
         starting_inventory: Array.isArray(data.starting_inventory) ? data.starting_inventory as string[] : [],
         martial_arts: Array.isArray(data.martial_arts) ? data.martial_arts as any[] : [],
+        categories: Array.isArray(data.categories) ? data.categories as string[] : [],
       });
     }
     setLoading(false);
@@ -171,6 +174,29 @@ const AdminAdventureEdit = () => {
                   onChange={(e) => setAdventure({ ...adventure, description: e.target.value })}
                   placeholder="Kaland leírása"
                   rows={3}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="cover_image">Borítókép URL</Label>
+                <Input
+                  id="cover_image"
+                  value={adventure.cover_image || ""}
+                  onChange={(e) => setAdventure({ ...adventure, cover_image: e.target.value })}
+                  placeholder="https://example.com/image.jpg"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="categories">Kategóriák (vesszővel elválasztva)</Label>
+                <Input
+                  id="categories"
+                  value={adventure.categories.join(", ")}
+                  onChange={(e) => setAdventure({ 
+                    ...adventure, 
+                    categories: e.target.value.split(",").map(c => c.trim()).filter(c => c.length > 0)
+                  })}
+                  placeholder="pl. Fantasy, Kaland, Horror"
                 />
               </div>
 

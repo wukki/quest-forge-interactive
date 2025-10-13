@@ -16,6 +16,8 @@ export type Database = {
     Tables: {
       adventures: {
         Row: {
+          categories: Json | null
+          cover_image: string | null
           created_at: string | null
           description: string | null
           id: string
@@ -31,6 +33,8 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          categories?: Json | null
+          cover_image?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -46,6 +50,8 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          categories?: Json | null
+          cover_image?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
