@@ -77,6 +77,7 @@ export type Database = {
           id: string
           input_required: boolean | null
           next_section: number
+          next_section_on_failure: number | null
           required_gold: number | null
           required_item: string | null
           section_id: string
@@ -92,6 +93,7 @@ export type Database = {
           id?: string
           input_required?: boolean | null
           next_section: number
+          next_section_on_failure?: number | null
           required_gold?: number | null
           required_item?: string | null
           section_id: string
@@ -107,6 +109,7 @@ export type Database = {
           id?: string
           input_required?: boolean | null
           next_section?: number
+          next_section_on_failure?: number | null
           required_gold?: number | null
           required_item?: string | null
           section_id?: string

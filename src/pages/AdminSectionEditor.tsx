@@ -39,6 +39,7 @@ interface Choice {
   choice_id: string;
   text: string;
   next_section: number;
+  next_section_on_failure?: number;
   consequence: string;
   test_type: string;
   test_difficulty: number;
@@ -219,11 +220,14 @@ const AdminSectionEditor = () => {
         choice_id: c.choice_id,
         text: c.text,
         next_section: c.next_section,
+        next_section_on_failure: c.next_section_on_failure,
         consequence: c.consequence || "",
         test_type: c.test_type || "",
         test_difficulty: c.test_difficulty || 0,
         required_item: c.required_item || "",
         required_gold: c.required_gold || 0,
+        input_required: c.input_required || false,
+        expected_input: c.expected_input || "",
       })));
     } catch (error) {
       console.error("Error loading choices:", error);
@@ -347,11 +351,14 @@ const AdminSectionEditor = () => {
               choice_id: c.choice_id,
               text: c.text,
               next_section: c.next_section,
+              next_section_on_failure: c.next_section_on_failure || null,
               consequence: c.consequence || null,
               test_type: c.test_type || null,
               test_difficulty: c.test_difficulty || null,
               required_item: c.required_item || null,
               required_gold: c.required_gold || null,
+              input_required: c.input_required || false,
+              expected_input: c.expected_input || null,
             }))
           );
         }
@@ -364,11 +371,14 @@ const AdminSectionEditor = () => {
               choice_id: choice.choice_id,
               text: choice.text,
               next_section: choice.next_section,
+              next_section_on_failure: choice.next_section_on_failure || null,
               consequence: choice.consequence || null,
               test_type: choice.test_type || null,
               test_difficulty: choice.test_difficulty || null,
               required_item: choice.required_item || null,
               required_gold: choice.required_gold || null,
+              input_required: choice.input_required || false,
+              expected_input: choice.expected_input || null,
             })
             .eq("id", choice.id);
         }
@@ -453,11 +463,14 @@ const AdminSectionEditor = () => {
       choice_id: `choice_${Date.now()}`,
       text: "",
       next_section: 1,
+      next_section_on_failure: undefined,
       consequence: "",
       test_type: "",
       test_difficulty: 0,
       required_item: "",
       required_gold: 0,
+      input_required: false,
+      expected_input: "",
     });
     setIsChoiceDialogOpen(true);
   };
@@ -920,18 +933,49 @@ const AdminSectionEditor = () => {
                 />
               </div>
 
-              <div>
-                <Label htmlFor="next_section">Következő fejezet száma</Label>
-                <Input
-                  id="next_section"
-                  type="number"
-                  value={editingChoice.next_section}
-                  onChange={(e) => setEditingChoice({
-                    ...editingChoice,
-                    next_section: parseInt(e.target.value) || 1
-                  })}
-                />
-              </div>
+              {!editingChoice.input_required && (
+                <div>
+                  <Label htmlFor="next_section">Következő fejezet száma</Label>
+                  <Input
+                    id="next_section"
+                    type="number"
+                    value={editingChoice.next_section}
+                    onChange={(e) => setEditingChoice({
+                      ...editingChoice,
+                      next_section: parseInt(e.target.value) || 1
+                    })}
+                  />
+                </div>
+              )}
+
+              {editingChoice.input_required && (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="next_section_success">Következő fejezet (helyes válasz)</Label>
+                    <Input
+                      id="next_section_success"
+                      type="number"
+                      value={editingChoice.next_section}
+                      onChange={(e) => setEditingChoice({
+                        ...editingChoice,
+                        next_section: parseInt(e.target.value) || 1
+                      })}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="next_section_failure">Következő fejezet (rossz válasz)</Label>
+                    <Input
+                      id="next_section_failure"
+                      type="number"
+                      value={editingChoice.next_section_on_failure || 1}
+                      onChange={(e) => setEditingChoice({
+                        ...editingChoice,
+                        next_section_on_failure: parseInt(e.target.value) || 1
+                      })}
+                    />
+                  </div>
+                </div>
+              )}
 
               <div>
                 <Label htmlFor="consequence">Következmény (opcionális)</Label>
@@ -950,15 +994,20 @@ const AdminSectionEditor = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="test_type">Teszt típusa (opcionális)</Label>
-                  <Input
+                  <select
                     id="test_type"
                     value={editingChoice.test_type}
                     onChange={(e) => setEditingChoice({
                       ...editingChoice,
                       test_type: e.target.value
                     })}
-                    placeholder="pl. Ügyesség, Szerencse"
-                  />
+                    className="w-full p-2 border rounded-md bg-background"
+                  >
+                    <option value="">Nincs teszt</option>
+                    <option value="Ügyesség">Ügyesség</option>
+                    <option value="Szerencse">Szerencse</option>
+                    <option value="Kitartás">Kitartás</option>
+                  </select>
                 </div>
                 <div>
                   <Label htmlFor="test_difficulty">Teszt nehézsége</Label>
