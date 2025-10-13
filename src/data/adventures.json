@@ -6,6 +6,7 @@
       "health": 20,
       "luck": 10,
       "gold": 10,
+      "provisions": 10,
       "inventory": ["Kard", "Bőrvért"]
     },
     "sections": {

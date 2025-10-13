@@ -32,7 +32,8 @@ const GamePlay = () => {
     skill: 12,
     luck: 10,
     maxLuck: 10,
-    gold: 0
+    gold: 0,
+    provisions: 10
   });
   const [inventory, setInventory] = useState<string[]>([]);
   const [diceResult, setDiceResult] = useState<number | null>(null);
@@ -51,7 +52,8 @@ const GamePlay = () => {
         skill: story.startingStats.skill,
         luck: story.startingStats.luck,
         maxLuck: story.startingStats.luck,
-        gold: story.startingStats.gold
+        gold: story.startingStats.gold,
+        provisions: story.startingStats.provisions || 10
       });
       setInventory(story.startingStats.inventory || []);
       setCharacterCreated(true);
@@ -130,6 +132,16 @@ const GamePlay = () => {
     setDiceResult(null);
   };
 
+  const eatProvisions = () => {
+    if (playerStats.provisions > 0 && playerStats.health < playerStats.maxHealth) {
+      setPlayerStats(prev => ({
+        ...prev,
+        provisions: prev.provisions - 1,
+        health: Math.min(prev.health + 4, prev.maxHealth)
+      }));
+    }
+  };
+
   // Check if current section has combat
   useEffect(() => {
     const storyWithCombat = currentStory as any;
@@ -168,7 +180,7 @@ const GamePlay = () => {
     luck: number;
     maxLuck: number;
   }) => {
-    setPlayerStats({ ...newStats, gold: 0 });
+    setPlayerStats({ ...newStats, gold: 0, provisions: 10 });
     setCharacterCreated(true);
   };
 
@@ -257,6 +269,11 @@ const GamePlay = () => {
                       />
                     </div>
 
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold">Élelmiszer</span>
+                      <span className="text-sm font-bold">{playerStats.provisions}</span>
+                    </div>
+
                     {playerStats.gold > 0 && (
                       <div>
                         <div className="flex items-center justify-between">
@@ -282,7 +299,7 @@ const GamePlay = () => {
                   )}
 
                   {/* Dice Roller */}
-                  <div className="border-t pt-4">
+                  <div className="border-t pt-4 space-y-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -294,11 +311,24 @@ const GamePlay = () => {
                       {isRolling ? "Dobás..." : "2D6 dobás"}
                     </Button>
                     {diceResult && (
-                      <div className="text-center mt-2">
+                      <div className="text-center">
                         <span className="text-lg font-bold text-primary">
                           Eredmény: {diceResult}
                         </span>
                       </div>
+                    )}
+                    
+                    {/* Eat Provisions Button */}
+                    {!multipleCombat && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={eatProvisions}
+                        disabled={playerStats.provisions === 0 || playerStats.health >= playerStats.maxHealth}
+                        className="w-full"
+                      >
+                        Pihenés és evés (+4 Életerő)
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -352,7 +382,10 @@ const GamePlay = () => {
                           setPlayerStats(prev => ({ ...prev, health: prev.health - damage }));
                         }}
                         onLuckChange={(change) => {
-                          setPlayerStats(prev => ({ ...prev, luck: Math.max(0, prev.luck + change) }));
+                          setPlayerStats(prev => ({ 
+                            ...prev, 
+                            luck: Math.max(0, Math.min(prev.luck + change, prev.maxLuck))
+                          }));
                         }}
                         onReward={(rewards) => {
                           if (rewards.items.length > 0) {
