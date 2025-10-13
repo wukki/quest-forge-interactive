@@ -52,6 +52,8 @@ const GamePlay = () => {
   const [multipleCombat, setMultipleCombat] = useState<any>(null);
   const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
 
+  const currentStory = sections[currentSection];
+
   // Kaland betöltése az adatbázisból
   useEffect(() => {
     loadAdventure();
@@ -145,6 +147,24 @@ const GamePlay = () => {
     }
   }, [adventure, characterCreated]);
 
+  // Check if current section has combat
+  useEffect(() => {
+    if (!currentStory) return;
+    
+    // Ha van enemies tömb a szekcióban
+    if (currentStory.enemies && currentStory.enemies.length > 0) {
+      const combatInfo = currentStory.combat_info?.[0];
+      
+      setMultipleCombat({
+        enemies: currentStory.enemies,
+        onVictory: combatInfo?.on_victory || currentSection + 1,
+        onDefeat: combatInfo?.on_defeat || 1
+      });
+    } else {
+      setMultipleCombat(null);
+    }
+  }, [currentSection, currentStory]);
+
   const handleMartialArtSelection = (martialArt: any) => {
     setSelectedMartialArt(martialArt);
     
@@ -183,8 +203,6 @@ const GamePlay = () => {
       </div>
     );
   }
-
-  const currentStory = sections[currentSection];
 
   const rollDice = () => {
     setIsRolling(true);
