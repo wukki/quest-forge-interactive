@@ -1,33 +1,21 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import {
-  ArrowLeft,
-  Heart,
-  Shield,
-  Zap,
-  Dices,
-  BookOpen,
-  Save,
-  Coins,
-  Apple,
-} from "lucide-react";
-import { toast } from "sonner";
+import {useEffect, useState} from "react";
+import {useNavigate, useParams} from "react-router-dom";
+import {Button} from "@/components/ui/button";
+import {Card} from "@/components/ui/card";
+import {Badge} from "@/components/ui/badge";
+import {Input} from "@/components/ui/input";
+import {ArrowLeft, BookOpen, Dices, Save,} from "lucide-react";
+import {toast} from "sonner";
 import Navbar from "@/components/Navbar";
 import CharacterSheet from "@/components/CharacterSheet";
 import MultipleCombat from "@/components/MultipleCombat";
-import CharacterCreation from "@/components/CharacterCreation";
 import MartialArtSelection from "@/components/MartialArtSelection";
-import { supabase } from "@/integrations/supabase/client";
+import {supabase} from "@/integrations/supabase/client";
 
 const GamePlay = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  
+
   // All useState hooks
   const [adventure, setAdventure] = useState<any>(null);
   const [sections, setSections] = useState<any>({});
@@ -80,10 +68,10 @@ const GamePlay = () => {
 
   useEffect(() => {
     if (!currentStory) return;
-    
+
     if (currentStory.enemies && currentStory.enemies.length > 0) {
       const combatInfo = currentStory.combat_info?.[0];
-      
+
       setMultipleCombat({
         enemies: currentStory.enemies,
         onVictory: combatInfo?.on_victory || currentSection + 1,
@@ -98,10 +86,10 @@ const GamePlay = () => {
   const loadAdventure = async () => {
     try {
       setLoading(true);
-      
+
       const { data: { user } } = await supabase.auth.getUser();
       let adminStatus = false;
-      
+
       if (user) {
         const { data: roleData } = await supabase
           .from("user_roles")
@@ -109,7 +97,7 @@ const GamePlay = () => {
           .eq("user_id", user.id)
           .eq("role", "admin")
           .maybeSingle();
-        
+
         adminStatus = !!roleData;
       }
 
@@ -123,7 +111,7 @@ const GamePlay = () => {
       }
 
       const { data: adventureData, error: adventureError } = await adventureQuery.maybeSingle();
-      
+
       if (adventureError) throw adventureError;
       if (!adventureData) {
         setAdventure(null);
@@ -150,9 +138,9 @@ const GamePlay = () => {
       sectionsData?.forEach((section: any) => {
         sectionsMap[section.section_number] = section;
       });
-      
+
       setSections(sectionsMap);
-      
+
     } catch (error) {
       console.error("Error loading adventure:", error);
       setAdventure(null);
@@ -163,15 +151,15 @@ const GamePlay = () => {
 
   const handleMartialArtSelection = (martialArt: any) => {
     setSelectedMartialArt(martialArt);
-    
+
     if (martialArt.bonus?.inventory) {
       setInventory(prev => [...prev, ...martialArt.bonus.inventory]);
     }
-    
+
     if (martialArt.bonus?.arrows) {
       setArrows(martialArt.bonus.arrows);
     }
-    
+
     setMartialArtSelected(true);
   };
 
@@ -198,7 +186,7 @@ const GamePlay = () => {
       const expectedInputs = choice.expected_input
         ?.split(',')
         .map((s: string) => s.trim().toLowerCase()) || [];
-      
+
       if (!userInput || !expectedInputs.includes(userInput)) {
         toast.error("Helytelen válasz! Próbáld újra.");
         if (choice.next_section_on_failure) {
@@ -225,7 +213,7 @@ const GamePlay = () => {
     if (choice.test_type && choice.test_difficulty) {
       const diceRoll = Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1;
       let playerValue = 0;
-      
+
       switch (choice.test_type.toLowerCase()) {
         case 'ügyesség':
           playerValue = playerStats.skill;
@@ -238,9 +226,9 @@ const GamePlay = () => {
           playerValue = playerStats.health;
           break;
       }
-      
+
       const success = (playerValue + diceRoll) >= choice.test_difficulty;
-      
+
       if (success) {
         toast.success(`Sikeres ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll})`);
       } else {
@@ -333,7 +321,7 @@ const GamePlay = () => {
 
   if (characterCreated && !martialArtSelected && adventure?.martial_arts && adventure.martial_arts.length > 0) {
     return (
-      <MartialArtSelection 
+      <MartialArtSelection
         martialArts={adventure.martial_arts}
         onSelect={handleMartialArtSelection}
       />
@@ -370,10 +358,10 @@ const GamePlay = () => {
       <main className="flex-1 py-4 md:py-8 px-3 md:px-4">
         <div className="container mx-auto max-w-6xl">
           <div className="grid lg:grid-cols-4 gap-4 md:gap-6">
-            
+
             {/* Character Panel - CharacterSheet komponens */}
             <div className="lg:col-span-1 space-y-4 order-2 lg:order-1">
-              <CharacterSheet 
+              <CharacterSheet
                 playerStats={playerStats}
                 inventory={inventory}
                 selectedMartialArt={selectedMartialArt?.name}
@@ -406,7 +394,7 @@ const GamePlay = () => {
                         </span>
                       </div>
                     )}
-                    
+
                     {/* Eat Provisions Button */}
                     {!multipleCombat && (
                       <Button
@@ -474,8 +462,8 @@ const GamePlay = () => {
                           setPlayerStats(prev => ({ ...prev, health: prev.health - damage }));
                         }}
                         onLuckChange={(change) => {
-                          setPlayerStats(prev => ({ 
-                            ...prev, 
+                          setPlayerStats(prev => ({
+                            ...prev,
                             luck: Math.max(0, Math.min(prev.luck + change, prev.maxLuck))
                           }));
                         }}
@@ -499,13 +487,13 @@ const GamePlay = () => {
                         const hasRequiredItem = !choice.required_item || inventory.includes(choice.required_item);
                         const hasRequiredGold = !choice.required_gold || playerStats.gold >= choice.required_gold;
                         const isEnabled = hasRequiredItem && hasRequiredGold;
-                        
+
                         if (choice.input_required) {
                           return (
                             <div key={choice.choice_id} className="border rounded-lg p-4 space-y-3">
                               <div className="flex items-start gap-2">
                                 <span className="font-semibold text-primary shrink-0">
-                                  {choice.choice_id}.
+                                {String.fromCharCode(65 + index)}.
                                 </span>
                                 <span className="flex-1">{choice.text}</span>
                               </div>
@@ -534,7 +522,7 @@ const GamePlay = () => {
                             </div>
                           );
                         }
-                        
+
                         return (
                           <Button
                             key={choice.choice_id}
@@ -547,7 +535,7 @@ const GamePlay = () => {
                           >
                             <div className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
                               <span className="font-semibold text-primary shrink-0">
-                                {choice.choice_id}.
+                                {String.fromCharCode(65 + index)}.
                               </span>
                               <span>
                                 {choice.text}
