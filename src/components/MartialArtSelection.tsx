@@ -3,7 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { MartialArtSelectionProps } from "@/types/martialArts";
+
+interface MartialArt {
+  id: string;
+  name: string;
+  description: string;
+  bonus: any;
+}
+
+interface MartialArtSelectionProps {
+  martialArts: MartialArt[];
+  onSelect: (martialArt: MartialArt) => void;
+}
 
 const MartialArtSelection = ({ martialArts, onSelect }: MartialArtSelectionProps) => {
   return (
