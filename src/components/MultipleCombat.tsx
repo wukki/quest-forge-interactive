@@ -117,6 +117,7 @@ const MultipleCombat = ({
       let messages: string[] = [];
       let playerHitEnemy = false;
       let playerWasDamaged = false;
+      let targetEnemyIndex = -1;
 
       // Minden élő ellenséggel való harc
       enemyRolls.forEach(enemyRoll => {
@@ -131,6 +132,7 @@ const MultipleCombat = ({
           if (playerRoll.strength > enemyRoll.strength) {
             // Játékos sebez
             playerHitEnemy = true;
+            targetEnemyIndex = enemyRoll.index;
             newEnemies[enemyRoll.index].health -= 2;
             if (newEnemies[enemyRoll.index].health <= 0) {
               newEnemies[enemyRoll.index].isAlive = false;
@@ -138,15 +140,12 @@ const MultipleCombat = ({
             } else {
               messages.push(`⚔️ Sebzést okoztál ${enemy.name}-nak! (${newEnemies[enemyRoll.index].health}/${newEnemies[enemyRoll.index].maxHealth} ÉP)`);
             }
-            // SZERENCSE próba lehetősége
-            setLuckTestState({ type: 'player_hit', enemyIndex: enemyRoll.index, damage: 2 });
           } else if (enemyRoll.strength > playerRoll.strength) {
             // Kiválasztott ellenség sebez
             playerWasDamaged = true;
+            targetEnemyIndex = enemyRoll.index;
             damageToPlayer += 2;
             messages.push(`🛡️ ${enemy.name} támadása talált!`);
-            // SZERENCSE próba lehetősége
-            setLuckTestState({ type: 'player_damaged', enemyIndex: enemyRoll.index, damage: 2 });
           } else {
             // Egyenlő
             messages.push(`🔄 Kivédted ${enemy.name} támadását!`);
@@ -182,11 +181,63 @@ const MultipleCombat = ({
 
       // Automatikus szerencse használat, ha szerencsés támadást választottunk ÉS a játékos sebzett
       if (withLuck && playerHitEnemy && playerStats.luck > 0) {
+        // SZERENCSE próba state beállítása
+        setLuckTestState({ type: 'player_hit', enemyIndex: targetEnemyIndex, damage: 2 });
+        
         // Az automatikus szerencse próba azonnal megtörténik
         setTimeout(() => {
-          if (luckTestState) {
-            testLuck();
+          // Automatikus szerencse tesztelés
+          const luckRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
+          const success = luckRoll <= playerStats.luck;
+          
+          setLuckTestResult({ roll: luckRoll, success });
+          
+          // SZERENCSE pont levonása
+          if (onLuckChange) {
+            onLuckChange(-1);
           }
+          
+          setTimeout(() => {
+            let extraMessage = "";
+            
+            if (success) {
+              // SZERENCSÉD volt: +2 további sebzés (összesen 4)
+              const updatedEnemies = [...newEnemies];
+              updatedEnemies[targetEnemyIndex].health -= 2;
+              setEnemies(updatedEnemies);
+              extraMessage = `🍀 SZERENCSÉD volt! Komoly sebet ejtettél! (+2 további sebzés)`;
+              
+              // Ellenőrizzük, hogy meghalt-e
+              if (updatedEnemies[targetEnemyIndex].health <= 0) {
+                updatedEnemies[targetEnemyIndex].isAlive = false;
+                extraMessage += ` ${updatedEnemies[targetEnemyIndex].name} legyőzve!`;
+              }
+              
+              setMessage(prev => prev + " " + extraMessage);
+              
+              setTimeout(() => {
+                setLuckTestResult(null);
+                setLuckTestState(null);
+                setAutoUseLuck(false);
+                checkVictoryDefeat(updatedEnemies, 0);
+              }, 1000);
+            } else {
+              // Balszerencse: vissza kell adni 1 pontot (összesen csak 1 sebzés)
+              const updatedEnemies = [...newEnemies];
+              updatedEnemies[targetEnemyIndex].health += 1;
+              setEnemies(updatedEnemies);
+              extraMessage = `😞 Balszerencse! Csak karcolás lett. (1 pont visszaadva)`;
+              
+              setMessage(prev => prev + " " + extraMessage);
+              
+              setTimeout(() => {
+                setLuckTestResult(null);
+                setLuckTestState(null);
+                setAutoUseLuck(false);
+                checkVictoryDefeat(updatedEnemies, 0);
+              }, 1000);
+            }
+          }, 1000);
         }, 1500);
       } else if (!playerHitEnemy && !playerWasDamaged) {
         // Győzelem/vereség ellenőrzése - de csak ha nincs SZERENCSE próba
@@ -194,10 +245,11 @@ const MultipleCombat = ({
           checkVictoryDefeat(newEnemies, damageToPlayer);
         }, 1500);
       } else if (playerWasDamaged && !withLuck) {
-        // Ha sebeztek minket de nem szerencsés támadás volt, ellenőrizzük a győzelem/vereséget
-        setTimeout(() => {
-          checkVictoryDefeat(newEnemies, damageToPlayer);
-        }, 1500);
+        // SZERENCSE próba state beállítása védekezéshez (ha nem automatikus)
+        setLuckTestState({ type: 'player_damaged', enemyIndex: targetEnemyIndex, damage: 2 });
+      } else if (playerHitEnemy && !withLuck) {
+        // SZERENCSE próba state beállítása támadáshoz (ha nem automatikus)
+        setLuckTestState({ type: 'player_hit', enemyIndex: targetEnemyIndex, damage: 2 });
       }
     }, 800);
   };
