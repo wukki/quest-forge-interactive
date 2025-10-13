@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -6,60 +6,70 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   ArrowLeft,
-  Clock,
   TrendingUp,
-  Star,
-  Users,
   Play,
   BookOpen,
   Heart,
   Shield,
   Zap,
+  Coins,
+  Apple,
+  Scroll,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import fantasyImg from "@/assets/adventure-fantasy-1.jpg";
-import wizardImg from "@/assets/fire-mountain-wizard.jpg";
-
-const adventureData = {
-  1: {
-    id: 1,
-    title: "A Tűzhegy Varázslója",
-    category: "fantasy",
-    image: fantasyImg,
-    heroImage: wizardImg,
-    difficulty: "Közepes",
-    duration: "45 perc",
-    rating: 4.8,
-    players: 12453,
-    description:
-      "Egyedül te állhatsz szemben a gonosz varázslóval, aki a Tűzhegy mélyén rejtőzik.",
-    longDescription: `A Tűzhegy egy ősi vulkán, melynek mélyén egy gonosz varázsló építette fel tornyát. 
-    Évek óta terrorral tartja rettegésben a közeli falvakat, és senki sem merte még felkeresni.
-    
-    Te vagy az egyetlen, aki kellő bátorsággal és ügyességgel rendelkezik ehhez a küldetéshez.
-    A falusiak utolsó reményként tekintenek rád - sikerülni fog legyőznöd a Tűzhegy Varázslóját?
-    
-    Ez a kaland tele van veszélyekkel, rejtélyekkel és nehéz döntésekkel. Minden lépésed számít,
-    és csak a legokosabb és legmerészebb kalandorok juthatnak el a végéig.`,
-    chapters: 156,
-    choices: 89,
-    endings: 12,
-    tags: ["Varázsló", "Vulkán", "Klasszikus", "KJK Original"],
-    initialStats: {
-      health: 24,
-      skill: 12,
-      luck: 10,
-    },
-  },
-};
 
 const AdventureDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [isStarting, setIsStarting] = useState(false);
+  const [adventure, setAdventure] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
-  const adventure = id ? adventureData[parseInt(id) as keyof typeof adventureData] : undefined;
+  useEffect(() => {
+    if (id) {
+      loadAdventure();
+    }
+  }, [id]);
+
+  const loadAdventure = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("adventures")
+        .select("*")
+        .eq("id", id)
+        .eq("published", true)
+        .single();
+
+      if (error) throw error;
+
+      setAdventure(data);
+    } catch (error) {
+      console.error("Error loading adventure:", error);
+      toast({
+        title: "Hiba",
+        description: "Nem sikerült betölteni a kalandot.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-muted-foreground">Kaland betöltése...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!adventure) {
     return (
@@ -74,20 +84,8 @@ const AdventureDetail = () => {
     );
   }
 
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case "Könnyű":
-        return "bg-green-500/10 text-green-600 dark:text-green-400";
-      case "Közepes":
-        return "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400";
-      case "Nehéz":
-        return "bg-orange-500/10 text-orange-600 dark:text-orange-400";
-      case "Nagyon Nehéz":
-        return "bg-red-500/10 text-red-600 dark:text-red-400";
-      default:
-        return "bg-muted text-muted-foreground";
-    }
-  };
+  const categories = Array.isArray(adventure.categories) ? adventure.categories : [];
+  const primaryCategory = categories[0] || "fantasy";
 
   const handleStartAdventure = () => {
     setIsStarting(true);
@@ -105,7 +103,7 @@ const AdventureDetail = () => {
         <section className="relative h-96 overflow-hidden">
           <div
             className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${adventure.heroImage})` }}
+            style={{ backgroundImage: `url(${adventure.cover_image || fantasyImg})` }}
           >
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/20" />
           </div>
@@ -125,14 +123,7 @@ const AdventureDetail = () => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <Badge variant="secondary" className="capitalize">
-                    {adventure.category}
-                  </Badge>
-                  <Badge
-                    variant="secondary"
-                    className={getDifficultyColor(adventure.difficulty)}
-                  >
-                    <TrendingUp className="w-3 h-3" />
-                    {adventure.difficulty}
+                    {primaryCategory}
                   </Badge>
                 </div>
 
@@ -158,69 +149,15 @@ const AdventureDetail = () => {
                 <Card className="p-6">
                   <h2 className="text-2xl font-bold mb-4">A kalandról</h2>
                   <div className="prose prose-gray dark:prose-invert max-w-none">
-                    {adventure.longDescription.split("\n").map((paragraph, index) => (
-                      <p key={index} className="mb-4 text-muted-foreground leading-relaxed">
-                        {paragraph.trim()}
-                      </p>
-                    ))}
-                  </div>
-                </Card>
-
-                {/* Stats Overview */}
-                <Card className="p-6">
-                  <h2 className="text-2xl font-bold mb-4">Kaland statisztikák</h2>
-                  <div className="grid md:grid-cols-3 gap-4">
-                    <div className="text-center p-4 rounded-lg bg-muted/50">
-                      <BookOpen className="w-8 h-8 mx-auto mb-2 text-primary" />
-                      <div className="text-2xl font-bold">{adventure.chapters}</div>
-                      <div className="text-sm text-muted-foreground">Fejezet</div>
-                    </div>
-                    <div className="text-center p-4 rounded-lg bg-muted/50">
-                      <Star className="w-8 h-8 mx-auto mb-2 text-accent" />
-                      <div className="text-2xl font-bold">{adventure.choices}</div>
-                      <div className="text-sm text-muted-foreground">Döntés</div>
-                    </div>
-                    <div className="text-center p-4 rounded-lg bg-muted/50">
-                      <TrendingUp className="w-8 h-8 mx-auto mb-2 text-primary" />
-                      <div className="text-2xl font-bold">{adventure.endings}</div>
-                      <div className="text-sm text-muted-foreground">Befejezés</div>
-                    </div>
+                    <p className="mb-4 text-muted-foreground leading-relaxed">
+                      {adventure.description}
+                    </p>
                   </div>
                 </Card>
               </div>
 
               {/* Sidebar */}
               <div className="space-y-6">
-                {/* Quick Info */}
-                <Card className="p-6">
-                  <h3 className="font-bold mb-4">Kaland információk</h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-sm">Időtartam</span>
-                      </div>
-                      <span className="font-semibold">{adventure.duration}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Star className="w-4 h-4 text-accent" />
-                        <span className="text-sm">Értékelés</span>
-                      </div>
-                      <span className="font-semibold">{adventure.rating}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-sm">Játékosok</span>
-                      </div>
-                      <span className="font-semibold">
-                        {adventure.players.toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                </Card>
-
                 {/* Starting Stats */}
                 <Card className="p-6">
                   <h3 className="font-bold mb-4">Kezdő statisztikák</h3>
@@ -231,7 +168,7 @@ const AdventureDetail = () => {
                           <Heart className="w-4 h-4 text-destructive" />
                           <span className="text-sm font-semibold">Életerő</span>
                         </div>
-                        <span className="text-sm font-bold">{adventure.initialStats.health}</span>
+                        <span className="text-sm font-bold">{adventure.starting_health || 20}</span>
                       </div>
                       <Progress value={100} className="h-2" />
                     </div>
@@ -241,7 +178,7 @@ const AdventureDetail = () => {
                           <Zap className="w-4 h-4 text-accent" />
                           <span className="text-sm font-semibold">Ügyesség</span>
                         </div>
-                        <span className="text-sm font-bold">{adventure.initialStats.skill}</span>
+                        <span className="text-sm font-bold">{adventure.starting_skill || 9}</span>
                       </div>
                       <Progress value={100} className="h-2" />
                     </div>
@@ -251,22 +188,38 @@ const AdventureDetail = () => {
                           <Shield className="w-4 h-4 text-primary" />
                           <span className="text-sm font-semibold">Szerencse</span>
                         </div>
-                        <span className="text-sm font-bold">{adventure.initialStats.luck}</span>
+                        <span className="text-sm font-bold">{adventure.starting_luck || 10}</span>
                       </div>
                       <Progress value={100} className="h-2" />
                     </div>
-                  </div>
-                </Card>
-
-                {/* Tags */}
-                <Card className="p-6">
-                  <h3 className="font-bold mb-4">Címkék</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {adventure.tags.map((tag, index) => (
-                      <Badge key={index} variant="outline" className="text-xs">
-                        {tag}
-                      </Badge>
-                    ))}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <Scroll className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-sm font-semibold">Becsület</span>
+                        </div>
+                        <span className="text-sm font-bold">{adventure.starting_honor || 10}</span>
+                      </div>
+                      <Progress value={100} className="h-2" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <Coins className="w-4 h-4 text-accent" />
+                          <span className="text-sm font-semibold">Arany</span>
+                        </div>
+                        <span className="text-sm font-bold">{adventure.starting_gold || 10}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <Apple className="w-4 h-4 text-green-600" />
+                          <span className="text-sm font-semibold">Élelem</span>
+                        </div>
+                        <span className="text-sm font-bold">{adventure.starting_provisions || 10}</span>
+                      </div>
+                    </div>
                   </div>
                 </Card>
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,8 @@ import {
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import content from "@/data/content.json";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 import fantasyImg from "@/assets/adventure-fantasy-1.jpg";
 import horrorImg from "@/assets/adventure-horror-1.jpg";
@@ -39,16 +40,52 @@ const imageMap: Record<string, string> = {
 };
 
 const Adventures = () => {
+  const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const { adventuresPage } = content;
-  
-  const categories = adventuresPage.categories;
-  const adventures = adventuresPage.adventures;
+  const [adventures, setAdventures] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const categories = [
+    { id: "all", name: "Összes", icon: "Star" },
+    { id: "fantasy", name: "Fantasy", icon: "Flame" },
+    { id: "horror", name: "Horror", icon: "Skull" },
+    { id: "scifi", name: "Sci-Fi", icon: "Rocket" },
+    { id: "historical", name: "Történelmi", icon: "Crown" },
+  ];
+
+  useEffect(() => {
+    loadAdventures();
+  }, []);
+
+  const loadAdventures = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("adventures")
+        .select("*")
+        .eq("published", true)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      setAdventures(data || []);
+    } catch (error) {
+      console.error("Error loading adventures:", error);
+      toast({
+        title: "Hiba",
+        description: "Nem sikerült betölteni a kalandokat.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredAdventures = adventures.filter((adventure) => {
+    const adventureCategories = Array.isArray(adventure.categories) ? adventure.categories : [];
     const matchesCategory =
-      selectedCategory === "all" || adventure.category === selectedCategory;
+      selectedCategory === "all" || adventureCategories.includes(selectedCategory);
     const matchesSearch = adventure.title
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
@@ -79,10 +116,10 @@ const Adventures = () => {
         <section className="py-20 px-4 bg-gradient-to-b from-muted/30 to-background">
           <div className="container mx-auto max-w-7xl text-center space-y-6">
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
-              {adventuresPage.title}
+              Kalandok
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              {adventuresPage.subtitle}
+              Fedezd fel a képzelet határát nem ismerő kalandokat
             </p>
 
             {/* Search */}
@@ -90,7 +127,7 @@ const Adventures = () => {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
-                  placeholder={adventuresPage.searchPlaceholder}
+                  placeholder="Keress kalandokat..."
                   className="pl-10 h-12"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -126,92 +163,85 @@ const Adventures = () => {
         {/* Adventures Grid */}
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-7xl">
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredAdventures.map((adventure, index) => (
-                <Card
-                  key={adventure.id}
-                  className="overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 group cursor-pointer"
-                  style={{
-                    animationDelay: `${index * 100}ms`,
-                  }}
-                >
-                  {/* Image */}
-                  <div className="relative h-64 overflow-hidden">
-                    <img
-                      src={imageMap[adventure.image]}
-                      alt={adventure.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
-                    
-                    {/* Rating Badge */}
-                    <div className="absolute top-4 right-4 bg-background/90 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-accent text-accent" />
-                      <span className="font-semibold text-sm">
-                        {adventure.rating}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-6 space-y-4">
-                    <div className="space-y-2">
-                      <h3 className="text-xl font-bold group-hover:text-primary transition-colors">
-                        {adventure.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {adventure.description}
-                      </p>
-                    </div>
-
-                    {/* Meta Info */}
-                    <div className="flex flex-wrap gap-2">
-                      <Badge
-                        variant="secondary"
-                        className={getDifficultyColor(adventure.difficulty)}
-                      >
-                        <TrendingUp className="w-3 h-3" />
-                        {adventure.difficulty}
-                      </Badge>
-                      <Badge variant="secondary">
-                        <Clock className="w-3 h-3" />
-                        {adventure.duration}
-                      </Badge>
-                    </div>
-
-                    {/* Players */}
-                    <div className="text-xs text-muted-foreground pt-2 border-t border-border">
-                      {adventure.players.toLocaleString()} játékos
-                    </div>
-
-                    {/* CTA */}
-                    <Link to={`/kalandok/${adventure.id}`}>
-                      <Button variant="hero" className="w-full">
-                        Kezdd el a kalandot
-                      </Button>
-                    </Link>
-                  </div>
-                </Card>
-              ))}
-            </div>
-
-            {/* No Results */}
-            {filteredAdventures.length === 0 && (
-              <div className="text-center py-16">
-                <p className="text-xl text-muted-foreground">
-                  {adventuresPage.noResults}
-                </p>
-                <Button
-                  variant="outline"
-                  className="mt-4"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setSelectedCategory("all");
-                  }}
-                >
-                  {adventuresPage.clearFilters}
-                </Button>
+            {loading ? (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">Kalandok betöltése...</p>
               </div>
+            ) : (
+              <>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {filteredAdventures.map((adventure, index) => {
+                    const adventureCategories = Array.isArray(adventure.categories) ? adventure.categories : [];
+                    const primaryCategory = adventureCategories[0] || "fantasy";
+                    const imageSrc = adventure.cover_image || imageMap["adventure-fantasy-1.jpg"];
+                    
+                    return (
+                      <Card
+                        key={adventure.id}
+                        className="overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 group cursor-pointer"
+                        style={{
+                          animationDelay: `${index * 100}ms`,
+                        }}
+                      >
+                        {/* Image */}
+                        <div className="relative h-64 overflow-hidden">
+                          <img
+                            src={imageSrc}
+                            alt={adventure.title}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
+                        </div>
+
+                        {/* Content */}
+                        <div className="p-6 space-y-4">
+                          <div className="space-y-2">
+                            <h3 className="text-xl font-bold group-hover:text-primary transition-colors">
+                              {adventure.title}
+                            </h3>
+                            <p className="text-sm text-muted-foreground line-clamp-2">
+                              {adventure.description}
+                            </p>
+                          </div>
+
+                          {/* Meta Info */}
+                          <div className="flex flex-wrap gap-2">
+                            <Badge variant="secondary" className="capitalize">
+                              {primaryCategory}
+                            </Badge>
+                          </div>
+
+                          {/* CTA */}
+                          <Link to={`/kaland/${adventure.id}`}>
+                            <Button variant="hero" className="w-full">
+                              Kezdd el a kalandot
+                            </Button>
+                          </Link>
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+
+                {/* No Results */}
+                {filteredAdventures.length === 0 && (
+                  <div className="text-center py-16">
+                    <p className="text-xl text-muted-foreground">
+                      Nem találtunk kalandot ezekkel a szűrőkkel.
+                    </p>
+                    <Button
+                      variant="outline"
+                      className="mt-4"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSelectedCategory("all");
+                      }}
+                    >
+                      Szűrők törlése
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </section>
