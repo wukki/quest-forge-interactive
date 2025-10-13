@@ -1,96 +1,84 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { z } from "zod";
+import { LogIn, UserPlus } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const loginSchema = z.object({
-  email: z.string().email("Érvénytelen email cím"),
-  password: z.string().min(6, "A jelszónak legalább 6 karakter hosszúnak kell lennie"),
-});
-
-const registerSchema = z.object({
-  username: z.string().min(3, "A felhasználónévnek legalább 3 karakter hosszúnak kell lennie"),
-  email: z.string().email("Érvénytelen email cím"),
-  password: z.string().min(6, "A jelszónak legalább 6 karakter hosszúnak kell lennie"),
-  confirmPassword: z.string(),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "A jelszavak nem egyeznek",
-  path: ["confirmPassword"],
-});
-
 const Auth = () => {
   const navigate = useNavigate();
-  const [loginData, setLoginData] = useState({ email: "", password: "" });
-  const [registerData, setRegisterData] = useState({
-    username: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
+  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    try {
-      loginSchema.parse(loginData);
-      
-      const users = JSON.parse(localStorage.getItem("users") || "[]");
-      const user = users.find(
-        (u: any) => u.email === loginData.email && u.password === loginData.password
-      );
-
-      if (user) {
-        localStorage.setItem("currentUser", JSON.stringify(user));
-        toast.success("Sikeres bejelentkezés!");
+  useEffect(() => {
+    // Check if user is already logged in
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
         navigate("/");
-      } else {
-        toast.error("Hibás email vagy jelszó");
       }
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        toast.error(error.errors[0].message);
-      }
+    });
+  }, [navigate]);
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const redirectUrl = `${window.location.origin}/`;
+      
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: redirectUrl,
+        },
+      });
+
+      if (error) throw error;
+
+      toast.success("Sikeres regisztráció! Bejelentkezés...");
+      
+      // Auto sign in after successful registration
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (signInError) throw signInError;
+
+      navigate("/");
+    } catch (error: any) {
+      toast.error(error.message || "Hiba történt a regisztráció során");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+    setLoading(true);
+
     try {
-      registerSchema.parse(registerData);
-      
-      const users = JSON.parse(localStorage.getItem("users") || "[]");
-      
-      if (users.find((u: any) => u.email === registerData.email)) {
-        toast.error("Ez az email cím már regisztrálva van");
-        return;
-      }
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-      const newUser = {
-        id: Date.now().toString(),
-        username: registerData.username,
-        email: registerData.email,
-        password: registerData.password,
-        createdAt: new Date().toISOString(),
-      };
+      if (error) throw error;
 
-      users.push(newUser);
-      localStorage.setItem("users", JSON.stringify(users));
-      localStorage.setItem("currentUser", JSON.stringify(newUser));
-      
-      toast.success("Sikeres regisztráció!");
+      toast.success("Sikeres bejelentkezés!");
       navigate("/");
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        toast.error(error.errors[0].message);
-      }
+    } catch (error: any) {
+      toast.error(error.message || "Hiba történt a bejelentkezés során");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -113,17 +101,15 @@ const Auth = () => {
               </TabsList>
               
               <TabsContent value="login">
-                <form onSubmit={handleLogin} className="space-y-4">
+                <form onSubmit={handleSignIn} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="login-email">Email</Label>
                     <Input
                       id="login-email"
                       type="email"
                       placeholder="pelda@email.com"
-                      value={loginData.email}
-                      onChange={(e) =>
-                        setLoginData({ ...loginData, email: e.target.value })
-                      }
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       required
                     />
                   </div>
@@ -132,44 +118,28 @@ const Auth = () => {
                     <Input
                       id="login-password"
                       type="password"
-                      value={loginData.password}
-                      onChange={(e) =>
-                        setLoginData({ ...loginData, password: e.target.value })
-                      }
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
                       required
                     />
                   </div>
-                  <Button type="submit" className="w-full">
-                    Bejelentkezés
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    <LogIn className="w-4 h-4 mr-2" />
+                    {loading ? "Bejelentkezés..." : "Bejelentkezés"}
                   </Button>
                 </form>
               </TabsContent>
               
               <TabsContent value="register">
-                <form onSubmit={handleRegister} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="register-username">Felhasználónév</Label>
-                    <Input
-                      id="register-username"
-                      type="text"
-                      placeholder="felhasznalonev"
-                      value={registerData.username}
-                      onChange={(e) =>
-                        setRegisterData({ ...registerData, username: e.target.value })
-                      }
-                      required
-                    />
-                  </div>
+                <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="register-email">Email</Label>
                     <Input
                       id="register-email"
                       type="email"
                       placeholder="pelda@email.com"
-                      value={registerData.email}
-                      onChange={(e) =>
-                        setRegisterData({ ...registerData, email: e.target.value })
-                      }
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       required
                     />
                   </div>
@@ -178,27 +148,18 @@ const Auth = () => {
                     <Input
                       id="register-password"
                       type="password"
-                      value={registerData.password}
-                      onChange={(e) =>
-                        setRegisterData({ ...registerData, password: e.target.value })
-                      }
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
                       required
+                      minLength={6}
                     />
+                    <p className="text-xs text-muted-foreground">
+                      Legalább 6 karakter hosszú
+                    </p>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-confirm">Jelszó megerősítése</Label>
-                    <Input
-                      id="register-confirm"
-                      type="password"
-                      value={registerData.confirmPassword}
-                      onChange={(e) =>
-                        setRegisterData({ ...registerData, confirmPassword: e.target.value })
-                      }
-                      required
-                    />
-                  </div>
-                  <Button type="submit" className="w-full">
-                    Regisztráció
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    {loading ? "Regisztráció..." : "Regisztráció"}
                   </Button>
                 </form>
               </TabsContent>

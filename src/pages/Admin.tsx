@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2, LogOut, Plus, Edit, Trash } from "lucide-react";
+import { Shield, Plus, LogOut, Edit } from "lucide-react";
 import Navbar from "@/components/Navbar";
 
 const Admin = () => {
@@ -22,7 +22,6 @@ const Admin = () => {
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session) {
-        toast.error("Kérlek jelentkezz be!");
         navigate("/auth");
         return;
       }
@@ -33,17 +32,10 @@ const Admin = () => {
         .select("role")
         .eq("user_id", session.user.id)
         .eq("role", "admin")
-        .maybeSingle();
+        .single();
 
-      if (error && error.code !== 'PGRST116') {
-        console.error("Error checking admin status:", error);
-        toast.error("Hiba történt az admin jogosultság ellenőrzésekor");
-        navigate("/");
-        return;
-      }
-
-      if (!roles) {
-        toast.error("Nincs jogosultságod az admin oldalhoz!");
+      if (error || !roles) {
+        toast.error("Nincs admin jogosultságod!");
         navigate("/");
         return;
       }
@@ -51,8 +43,7 @@ const Admin = () => {
       setIsAdmin(true);
       loadAdventures();
     } catch (error) {
-      console.error("Error:", error);
-      toast.error("Hiba történt");
+      console.error("Error checking admin status:", error);
       navigate("/");
     } finally {
       setLoading(false);
@@ -66,20 +57,36 @@ const Admin = () => {
       .order("created_at", { ascending: false });
 
     if (error) {
-      toast.error("Hiba a kalandok betöltésekor");
-      console.error(error);
-    } else {
-      setAdventures(data || []);
+      toast.error("Hiba történt a kalandok betöltésekor");
+      return;
     }
+
+    setAdventures(data || []);
   };
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    toast.success("Sikeres kijelentkezés!");
-    navigate("/auth");
+    navigate("/");
   };
 
-  const handleDelete = async (id: string) => {
+  const togglePublished = async (id: string, currentStatus: boolean) => {
+    const { error } = await supabase
+      .from("adventures")
+      .update({ published: !currentStatus })
+      .eq("id", id);
+
+    if (error) {
+      toast.error("Hiba történt a módosítás során");
+      return;
+    }
+
+    toast.success(
+      !currentStatus ? "Kaland publikálva!" : "Kaland visszavonva!"
+    );
+    loadAdventures();
+  };
+
+  const deleteAdventure = async (id: string) => {
     if (!confirm("Biztosan törölni szeretnéd ezt a kalandot?")) return;
 
     const { error } = await supabase
@@ -89,17 +96,17 @@ const Admin = () => {
 
     if (error) {
       toast.error("Hiba történt a törlés során");
-      console.error(error);
-    } else {
-      toast.success("Kaland sikeresen törölve!");
-      loadAdventures();
+      return;
     }
+
+    toast.success("Kaland törölve!");
+    loadAdventures();
   };
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin" />
+        <p>Betöltés...</p>
       </div>
     );
   }
@@ -112,75 +119,88 @@ const Admin = () => {
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted/20">
       <Navbar />
 
-      <main className="flex-1 py-8 px-4">
-        <div className="container mx-auto max-w-6xl">
-          <div className="flex items-center justify-between mb-8">
-            <h1 className="text-4xl font-bold">Admin Panel</h1>
-            <div className="flex gap-2">
-              <Button onClick={() => navigate("/admin/kaland/uj")}>
-                <Plus className="w-4 h-4 mr-2" />
-                Új kaland
-              </Button>
-              <Button variant="outline" onClick={handleSignOut}>
-                <LogOut className="w-4 h-4 mr-2" />
-                Kijelentkezés
-              </Button>
-            </div>
+      <main className="flex-1 container mx-auto px-4 py-8 max-w-6xl">
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-3">
+            <Shield className="w-8 h-8 text-primary" />
+            <h1 className="text-3xl font-bold">Admin Panel</h1>
           </div>
+          <div className="flex gap-2">
+            <Button onClick={() => navigate("/admin/kaland/uj")}>
+              <Plus className="w-4 h-4 mr-2" />
+              Új kaland
+            </Button>
+            <Button variant="outline" onClick={handleSignOut}>
+              <LogOut className="w-4 h-4 mr-2" />
+              Kijelentkezés
+            </Button>
+          </div>
+        </div>
 
-          <div className="grid gap-4">
-            {adventures.length === 0 ? (
-              <Card className="p-8 text-center">
-                <p className="text-muted-foreground">Még nincs kaland</p>
-                <Button 
-                  onClick={() => navigate("/admin/kaland/uj")} 
-                  className="mt-4"
-                >
-                  Első kaland létrehozása
-                </Button>
-              </Card>
-            ) : (
-              adventures.map((adventure) => (
+        <div className="space-y-4">
+          <h2 className="text-xl font-semibold">Kalandok kezelése</h2>
+          
+          {adventures.length === 0 ? (
+            <Card className="p-8 text-center">
+              <p className="text-muted-foreground">
+                Még nincsenek kalandok. Hozz létre egyet!
+              </p>
+            </Card>
+          ) : (
+            <div className="grid gap-4">
+              {adventures.map((adventure) => (
                 <Card key={adventure.id} className="p-6">
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-xl font-bold">{adventure.title}</h3>
-                        {adventure.published ? (
-                          <span className="text-xs px-2 py-1 bg-green-500/20 text-green-600 dark:text-green-400 rounded">
-                            Publikált
-                          </span>
-                        ) : (
-                          <span className="text-xs px-2 py-1 bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 rounded">
-                            Piszkozat
-                          </span>
-                        )}
+                      <h3 className="text-lg font-semibold">{adventure.title}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {adventure.description || "Nincs leírás"}
+                      </p>
+                      <div className="mt-2 flex gap-2">
+                        <span
+                          className={`text-xs px-2 py-1 rounded ${
+                            adventure.published
+                              ? "bg-green-500/20 text-green-700 dark:text-green-300"
+                              : "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300"
+                          }`}
+                        >
+                          {adventure.published ? "Publikált" : "Vázlat"}
+                        </span>
                       </div>
-                      {adventure.description && (
-                        <p className="text-muted-foreground">{adventure.description}</p>
-                      )}
                     </div>
-                    <div className="flex gap-2 ml-4">
+                    <div className="flex gap-2">
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => navigate(`/admin/kaland/${adventure.id}`)}
+                        onClick={() =>
+                          navigate(`/admin/kaland/${adventure.id}`)
+                        }
                       >
-                        <Edit className="w-4 h-4" />
+                        <Edit className="w-4 h-4 mr-2" />
+                        Szerkesztés
                       </Button>
                       <Button
-                        variant="outline"
+                        variant={adventure.published ? "secondary" : "default"}
                         size="sm"
-                        onClick={() => handleDelete(adventure.id)}
+                        onClick={() =>
+                          togglePublished(adventure.id, adventure.published)
+                        }
                       >
-                        <Trash className="w-4 h-4" />
+                        {adventure.published ? "Visszavonás" : "Publikálás"}
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => deleteAdventure(adventure.id)}
+                      >
+                        Törlés
                       </Button>
                     </div>
                   </div>
                 </Card>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </main>
     </div>
