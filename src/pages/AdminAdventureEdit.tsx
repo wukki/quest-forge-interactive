@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Loader2, ArrowLeft, Save } from "lucide-react";
+import { Loader2, ArrowLeft, Save, Upload, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 
 const AdminAdventureEdit = () => {
@@ -18,6 +18,7 @@ const AdminAdventureEdit = () => {
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [adventure, setAdventure] = useState({
     title: "",
     description: "",
@@ -84,6 +85,70 @@ const AdminAdventureEdit = () => {
       });
     }
     setLoading(false);
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error("Csak képfájlokat tölthetsz fel!");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("A fájl mérete maximum 5MB lehet!");
+      return;
+    }
+
+    setUploading(true);
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('adventure-covers')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('adventure-covers')
+        .getPublicUrl(filePath);
+
+      setAdventure({ ...adventure, cover_image: publicUrl });
+      toast.success("Borítókép feltöltve!");
+    } catch (error) {
+      console.error("Error uploading file:", error);
+      toast.error("Hiba a fájl feltöltésekor");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleRemoveCover = async () => {
+    if (!adventure.cover_image) return;
+
+    try {
+      // Extract file path from URL
+      const url = new URL(adventure.cover_image);
+      const pathParts = url.pathname.split('/');
+      const fileName = pathParts[pathParts.length - 1];
+
+      await supabase.storage
+        .from('adventure-covers')
+        .remove([fileName]);
+
+      setAdventure({ ...adventure, cover_image: "" });
+      toast.success("Borítókép törölve!");
+    } catch (error) {
+      console.error("Error removing cover:", error);
+      toast.error("Hiba a borítókép törlésekor");
+    }
   };
 
   const handleSave = async () => {
@@ -178,13 +243,39 @@ const AdminAdventureEdit = () => {
               </div>
 
               <div>
-                <Label htmlFor="cover_image">Borítókép URL</Label>
-                <Input
-                  id="cover_image"
-                  value={adventure.cover_image || ""}
-                  onChange={(e) => setAdventure({ ...adventure, cover_image: e.target.value })}
-                  placeholder="https://example.com/image.jpg"
-                />
+                <Label htmlFor="cover_image">Borítókép</Label>
+                <div className="space-y-4">
+                  {adventure.cover_image ? (
+                    <div className="relative inline-block">
+                      <img 
+                        src={adventure.cover_image} 
+                        alt="Borítókép előnézet" 
+                        className="max-w-xs rounded-lg border"
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-2 right-2"
+                        onClick={handleRemoveCover}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-4">
+                      <Input
+                        id="cover_image"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileUpload}
+                        disabled={uploading}
+                        className="max-w-xs"
+                      />
+                      {uploading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div>
