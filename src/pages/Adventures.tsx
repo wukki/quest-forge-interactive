@@ -62,6 +62,8 @@ const Adventures = () => {
   const checkAdminStatus = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
+      let adminStatus = false;
+      
       if (user) {
         const { data: roleData } = await supabase
           .from("user_roles")
@@ -70,16 +72,18 @@ const Adventures = () => {
           .eq("role", "admin")
           .maybeSingle();
 
-        setIsAdmin(!!roleData);
+        adminStatus = !!roleData;
+        setIsAdmin(adminStatus);
       }
+      
+      await loadAdventures(adminStatus);
     } catch (error) {
       console.error("Error checking admin status:", error);
-    } finally {
-      loadAdventures();
+      await loadAdventures(false);
     }
   };
 
-  const loadAdventures = async () => {
+  const loadAdventures = async (adminStatus: boolean) => {
     try {
       setLoading(true);
       let query = supabase
@@ -88,7 +92,7 @@ const Adventures = () => {
         .order("created_at", { ascending: false });
 
       // Ha nem admin, csak a publikált kalandokat mutassuk
-      if (!isAdmin) {
+      if (!adminStatus) {
         query = query.eq("published", true);
       }
 
