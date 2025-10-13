@@ -192,7 +192,9 @@ const MultipleCombat = ({
       <div className="text-center space-y-2">
         <div className="flex items-center justify-center gap-2">
           <Skull className="w-5 h-5 md:w-6 md:h-6 text-destructive" />
-          <h3 className="text-xl md:text-2xl font-bold text-destructive">Többszörös Harc!</h3>
+          <h3 className="text-xl md:text-2xl font-bold text-destructive">
+            {aliveEnemies.length > 1 ? "Többszörös Harc!" : "Harc!"}
+          </h3>
           <Skull className="w-5 h-5 md:w-6 md:h-6 text-destructive" />
         </div>
         <Badge variant="destructive" className="text-xs md:text-sm">
@@ -244,9 +246,9 @@ const MultipleCombat = ({
                         playerRoll.enemyIndex === selectedEnemyIndex ? 'bg-primary/20' : 'bg-muted/50'
                       }`}>
                         <div className="text-xs text-muted-foreground">vs {enemy.name}</div>
-                        <div className="font-bold text-lg text-primary">{playerRoll.roll}</div>
+                        <div className="font-bold text-2xl text-primary">{playerRoll.strength}</div>
                         <div className="text-xs text-muted-foreground">
-                          Támadóerő: {playerRoll.strength}
+                          Dobás: {playerRoll.roll}
                         </div>
                       </div>
                     );
@@ -306,11 +308,11 @@ const MultipleCombat = ({
 
                       {combatRolls && combatRolls.enemyRolls.find(r => r.index === index) && (
                         <div className="text-center py-1 bg-muted/50 rounded">
-                          <div className="font-bold text-lg text-destructive">
-                            {combatRolls.enemyRolls.find(r => r.index === index)?.roll}
+                          <div className="font-bold text-2xl text-destructive">
+                            {combatRolls.enemyRolls.find(r => r.index === index)?.strength}
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            Támadóerő: {combatRolls.enemyRolls.find(r => r.index === index)?.strength}
+                            Dobás: {combatRolls.enemyRolls.find(r => r.index === index)?.roll}
                           </div>
                         </div>
                       )}
