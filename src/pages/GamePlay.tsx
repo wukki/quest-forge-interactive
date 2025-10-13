@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
+import CharacterSheet from "@/components/CharacterSheet";
 import MultipleCombat from "@/components/MultipleCombat";
 import CharacterCreation from "@/components/CharacterCreation";
 import MartialArtSelection from "@/components/MartialArtSelection";
@@ -370,133 +371,24 @@ const GamePlay = () => {
         <div className="container mx-auto max-w-6xl">
           <div className="grid lg:grid-cols-4 gap-4 md:gap-6">
             
-            {/* Character Panel */}
+            {/* Character Panel - CharacterSheet komponens */}
             <div className="lg:col-span-1 space-y-4 order-2 lg:order-1">
-              <Card className="p-3 md:p-4 lg:sticky lg:top-24">
+              <CharacterSheet 
+                playerStats={playerStats}
+                inventory={inventory}
+                selectedMartialArt={selectedMartialArt?.name}
+              />
+              <Card className="p-3 md:p-4">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-lg">Karakter</h3>
+                    <h3 className="font-bold text-base">Kockadobó</h3>
                     <Button size="sm" variant="outline" onClick={saveGame}>
                       <Save className="w-4 h-4" />
                     </Button>
                   </div>
 
-                  {/* Stats */}
-                  <div className="space-y-3">
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <div className="flex items-center gap-2">
-                          <Heart className="w-4 h-4 text-destructive" />
-                          <span className="text-sm font-semibold">Életerő</span>
-                        </div>
-                        <span className="text-sm font-bold">
-                          {playerStats.health}/{playerStats.maxHealth}
-                        </span>
-                      </div>
-                      <Progress 
-                        value={(playerStats.health / playerStats.maxHealth) * 100} 
-                        className="h-2" 
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <div className="flex items-center gap-2">
-                          <Zap className="w-4 h-4 text-accent" />
-                          <span className="text-sm font-semibold">Ügyesség</span>
-                        </div>
-                        <span className="text-sm font-bold">{playerStats.skill}</span>
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <div className="flex items-center gap-2">
-                          <Shield className="w-4 h-4 text-primary" />
-                          <span className="text-sm font-semibold">Szerencse</span>
-                        </div>
-                        <span className="text-sm font-bold">
-                          {playerStats.luck}/{playerStats.maxLuck}
-                        </span>
-                      </div>
-                      <Progress 
-                        value={(playerStats.luck / playerStats.maxLuck) * 100} 
-                        className="h-2" 
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Apple className="w-4 h-4 text-green-600 dark:text-green-400" />
-                        <span className="text-sm font-semibold">Élelmiszer</span>
-                      </div>
-                      <span className="text-sm font-bold">{playerStats.provisions}</span>
-                    </div>
-
-                    {playerStats.gold > 0 && (
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Coins className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
-                            <span className="text-sm font-semibold">Arany</span>
-                          </div>
-                          <span className="text-sm font-bold">{playerStats.gold}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Martial Art Display */}
-                  {selectedMartialArt && (
-                    <div className="border-t pt-4">
-                      <h4 className="font-semibold mb-2">Harci tudomány</h4>
-                      <Badge variant="secondary" className="text-xs">
-                        {selectedMartialArt.name}
-                      </Badge>
-                    </div>
-                  )}
-
-                  {/* Arrows Display (for archery) */}
-                  {arrows && (
-                    <div className="border-t pt-4">
-                      <h4 className="font-semibold mb-2">Nyílvesszők</h4>
-                      <div className="space-y-1 text-xs">
-                        <div className="flex justify-between">
-                          <span>Fűzlevelű (2 sebzés):</span>
-                          <span className="font-bold">{arrows.willow}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Bélfürkésző (3 sebzés):</span>
-                          <span className="font-bold">{arrows.piercing}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Páncéltörő (2 sebzés):</span>
-                          <span className="font-bold">{arrows.armor}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Süvítő gömb (1 sebzés):</span>
-                          <span className="font-bold">{arrows.whistling}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Inventory */}
-                  {inventory.length > 0 && (
-                    <div className="border-t pt-4">
-                      <h4 className="font-semibold mb-2">Felszerelés</h4>
-                      <div className="space-y-1">
-                        {inventory.map((item, index) => (
-                          <Badge key={index} variant="outline" className="text-xs block">
-                            {item}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   {/* Dice Roller */}
-                  <div className="border-t pt-4 space-y-2">
+                  <div className="space-y-2">
                     <Button
                       variant="outline"
                       size="sm"
