@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   ArrowLeft,
   Heart,
@@ -15,6 +16,7 @@ import {
   Coins,
   Apple,
 } from "lucide-react";
+import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import MultipleCombat from "@/components/MultipleCombat";
 import CharacterCreation from "@/components/CharacterCreation";
@@ -46,6 +48,7 @@ const GamePlay = () => {
   const [isRolling, setIsRolling] = useState(false);
   const [gameState, setGameState] = useState<Record<string, any>>({});
   const [multipleCombat, setMultipleCombat] = useState<any>(null);
+  const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
 
   const story = id ? storyData[parseInt(id) as keyof typeof storyData] : undefined;
 
@@ -115,6 +118,19 @@ const GamePlay = () => {
   };
 
   const handleChoice = (choice: any) => {
+    // Check if input is required and validate
+    if (choice.input_required) {
+      const userInput = inputAnswers[choice.id]?.trim().toLowerCase();
+      const expectedInputs = choice.expected_input
+        ?.split(',')
+        .map((s: string) => s.trim().toLowerCase()) || [];
+      
+      if (!userInput || !expectedInputs.includes(userInput)) {
+        toast.error("Helytelen válasz! Próbáld újra.");
+        return;
+      }
+    }
+
     // Check if required item is present
     if (choice.requiredItem && !inventory.includes(choice.requiredItem)) {
       return; // Don't allow selection
@@ -149,6 +165,13 @@ const GamePlay = () => {
     } else {
       setCurrentSection(choice.nextSection);
     }
+
+    // Clear input answer for this choice
+    setInputAnswers(prev => {
+      const newAnswers = { ...prev };
+      delete newAnswers[choice.id];
+      return newAnswers;
+    });
 
     // Reset dice
     setDiceResult(null);
@@ -484,6 +507,41 @@ const GamePlay = () => {
                         const hasRequiredItem = !choice.requiredItem || inventory.includes(choice.requiredItem);
                         const hasRequiredGold = !choice.requiredGold || playerStats.gold >= choice.requiredGold;
                         const isEnabled = hasRequiredItem && hasRequiredGold;
+                        
+                        if (choice.input_required) {
+                          return (
+                            <div key={choice.id} className="border rounded-lg p-4 space-y-3">
+                              <div className="flex items-start gap-2">
+                                <span className="font-semibold text-primary shrink-0">
+                                  {choice.id}.
+                                </span>
+                                <span className="flex-1">{choice.text}</span>
+                              </div>
+                              <div className="flex gap-2">
+                                <Input
+                                  placeholder="Írd be a válaszod..."
+                                  value={inputAnswers[choice.id] || ""}
+                                  onChange={(e) => setInputAnswers(prev => ({
+                                    ...prev,
+                                    [choice.id]: e.target.value
+                                  }))}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      handleChoice(choice);
+                                    }
+                                  }}
+                                  className="flex-1"
+                                />
+                                <Button
+                                  onClick={() => handleChoice(choice)}
+                                  disabled={!inputAnswers[choice.id]?.trim()}
+                                >
+                                  OK
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        }
                         
                         return (
                           <Button

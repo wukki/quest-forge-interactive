@@ -73,7 +73,9 @@ export type Database = {
           choice_id: string
           consequence: string | null
           created_at: string | null
+          expected_input: string | null
           id: string
+          input_required: boolean | null
           next_section: number
           required_gold: number | null
           required_item: string | null
@@ -86,7 +88,9 @@ export type Database = {
           choice_id: string
           consequence?: string | null
           created_at?: string | null
+          expected_input?: string | null
           id?: string
+          input_required?: boolean | null
           next_section: number
           required_gold?: number | null
           required_item?: string | null
@@ -99,7 +103,9 @@ export type Database = {
           choice_id?: string
           consequence?: string | null
           created_at?: string | null
+          expected_input?: string | null
           id?: string
+          input_required?: boolean | null
           next_section?: number
           required_gold?: number | null
           required_item?: string | null

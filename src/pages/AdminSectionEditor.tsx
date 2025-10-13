@@ -44,6 +44,8 @@ interface Choice {
   test_difficulty: number;
   required_item: string;
   required_gold: number;
+  input_required?: boolean;
+  expected_input?: string;
 }
 
 const AdminSectionEditor = () => {
@@ -889,6 +891,45 @@ const AdminSectionEditor = () => {
                     })}
                   />
                 </div>
+              </div>
+
+              <div className="space-y-4 border-t pt-4 mt-4">
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="input-required"
+                    checked={editingChoice.input_required || false}
+                    onChange={(e) =>
+                      setEditingChoice({
+                        ...editingChoice,
+                        input_required: e.target.checked,
+                        expected_input: e.target.checked ? editingChoice.expected_input : undefined,
+                      })
+                    }
+                    className="rounded border-input"
+                  />
+                  <Label htmlFor="input-required">Input alapú választás (játékos írja be a választ)</Label>
+                </div>
+
+                {editingChoice.input_required && (
+                  <div>
+                    <Label htmlFor="expected_input">Várt válasz(ok)</Label>
+                    <Input
+                      id="expected_input"
+                      value={editingChoice.expected_input || ""}
+                      onChange={(e) =>
+                        setEditingChoice({
+                          ...editingChoice,
+                          expected_input: e.target.value,
+                        })
+                      }
+                      placeholder="pl: kard vagy kard,tőr,dárda (vesszővel elválasztva több opció)"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Több helyes választ vesszővel válassz el. A kis/nagybetű nem számít.
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div className="flex justify-end gap-2">
