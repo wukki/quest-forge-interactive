@@ -177,7 +177,7 @@ const AdminSectionEditor = () => {
     
     if (section.reward_gold > 0) {
       rewards.push({
-        id: 'gold',
+        id: `gold_${section.id}`,
         type: 'gold',
         value: section.reward_gold.toString()
       });
@@ -185,7 +185,7 @@ const AdminSectionEditor = () => {
     
     section.reward_items.forEach((item, index) => {
       rewards.push({
-        id: `item_${index}`,
+        id: `item_${section.id}_${index}`,
         type: 'item',
         value: item
       });
