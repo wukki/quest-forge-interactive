@@ -281,50 +281,51 @@ const AdminAdventureEdit = () => {
                 />
               </div>
 
-              <div>
-                <Label htmlFor="description">Leírás</Label>
-                <Textarea
-                  id="description"
-                  value={adventure.description || ""}
-                  onChange={(e) => setAdventure({ ...adventure, description: e.target.value })}
-                  placeholder="Kaland leírása"
-                  rows={3}
-                />
-              </div>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="description">Leírás</Label>
+                  <Textarea
+                    id="description"
+                    value={adventure.description || ""}
+                    onChange={(e) => setAdventure({ ...adventure, description: e.target.value })}
+                    placeholder="Kaland leírása"
+                    rows={8}
+                  />
+                </div>
 
-              <div>
-                <Label htmlFor="cover_image">Borítókép</Label>
-                <div className="space-y-4">
-                  {adventure.cover_image ? (
-                    <div className="relative inline-block">
-                      <img 
-                        src={adventure.cover_image} 
-                        alt="Borítókép előnézet" 
-                        className="max-w-xs rounded-lg border"
-                      />
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon"
-                        className="absolute top-2 right-2"
-                        onClick={handleRemoveCover}
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-4">
-                      <Input
-                        id="cover_image"
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileUpload}
-                        disabled={uploading}
-                        className="max-w-xs"
-                      />
-                      {uploading && <Loader2 className="w-4 h-4 animate-spin" />}
-                    </div>
-                  )}
+                <div>
+                  <Label htmlFor="cover_image">Borítókép</Label>
+                  <div className="space-y-4">
+                    {adventure.cover_image ? (
+                      <div className="relative inline-block">
+                        <img 
+                          src={adventure.cover_image} 
+                          alt="Borítókép előnézet" 
+                          className="w-full rounded-lg border"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute top-2 right-2"
+                          onClick={handleRemoveCover}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-4">
+                        <Input
+                          id="cover_image"
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileUpload}
+                          disabled={uploading}
+                        />
+                        {uploading && <Loader2 className="w-4 h-4 animate-spin" />}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
