@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Loader2, ArrowLeft, Save, Upload, X, Plus, Trash2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -326,7 +327,7 @@ const AdminAdventureEdit = () => {
                       </div>
                     )}
                   </div>
-                </div>
+                 </div>
               </div>
 
               <div>
@@ -340,244 +341,248 @@ const AdminAdventureEdit = () => {
                   })}
                   placeholder="pl. Fantasy, Kaland, Horror"
                 />
-                </div>
-
-              <div className="pt-4 border-t">
-                <h3 className="font-semibold mb-4">Alap felszerelés</h3>
-                <div className="space-y-2">
-                  {adventure.starting_inventory.map((item, index) => (
-                    <div key={index} className="flex gap-2">
-                      <Input
-                        value={item}
-                        onChange={(e) => {
-                          const newInventory = [...adventure.starting_inventory];
-                          newInventory[index] = e.target.value;
-                          setAdventure({ ...adventure, starting_inventory: newInventory });
-                        }}
-                        placeholder="Tárgy neve"
-                      />
-                      <Button
-                        variant="destructive"
-                        size="icon"
-                        onClick={() => {
-                          const newInventory = adventure.starting_inventory.filter((_, i) => i !== index);
-                          setAdventure({ ...adventure, starting_inventory: newInventory });
-                        }}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  ))}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setAdventure({ ...adventure, starting_inventory: [...adventure.starting_inventory, ""] })}
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    Tárgy hozzáadása
-                  </Button>
-                </div>
               </div>
 
               <div className="pt-4 border-t">
-                <h3 className="font-semibold mb-4">Különleges képességek</h3>
-                <div className="space-y-4">
-                  {adventure.martial_arts.map((ability, index) => (
-                    <Card key={index} className="p-4">
-                      <div className="space-y-3">
-                        <div className="flex gap-2">
-                          <div className="flex-1">
-                            <Label>Név</Label>
-                            <Input
-                              value={ability.name || ""}
-                              onChange={(e) => {
-                                const newAbilities = [...adventure.martial_arts];
-                                newAbilities[index] = { ...newAbilities[index], name: e.target.value };
-                                setAdventure({ ...adventure, martial_arts: newAbilities });
-                              }}
-                              placeholder="Képesség neve"
-                            />
-                          </div>
+                <Tabs defaultValue="character" className="w-full">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="character">Karakter adatai</TabsTrigger>
+                    <TabsTrigger value="inventory">Alap felszerelés</TabsTrigger>
+                    <TabsTrigger value="abilities">Különleges képességek</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="character" className="mt-6">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                      <div>
+                        <Label htmlFor="skill">Ügyesség</Label>
+                        <Input
+                          id="skill"
+                          type="number"
+                          value={adventure.starting_skill}
+                          onChange={(e) => setAdventure({ ...adventure, starting_skill: parseInt(e.target.value) })}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="health">Életerő</Label>
+                        <Input
+                          id="health"
+                          type="number"
+                          value={adventure.starting_health}
+                          onChange={(e) => setAdventure({ ...adventure, starting_health: parseInt(e.target.value) })}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="luck">Szerencse</Label>
+                        <Input
+                          id="luck"
+                          type="number"
+                          value={adventure.starting_luck}
+                          onChange={(e) => setAdventure({ ...adventure, starting_luck: parseInt(e.target.value) })}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="gold">Arany</Label>
+                        <Input
+                          id="gold"
+                          type="number"
+                          value={adventure.starting_gold}
+                          onChange={(e) => setAdventure({ ...adventure, starting_gold: parseInt(e.target.value) })}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="provisions">Élelmiszer</Label>
+                        <Input
+                          id="provisions"
+                          type="number"
+                          value={adventure.starting_provisions}
+                          onChange={(e) => setAdventure({ ...adventure, starting_provisions: parseInt(e.target.value) })}
+                        />
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="inventory" className="mt-6">
+                    <div className="space-y-2">
+                      {adventure.starting_inventory.map((item, index) => (
+                        <div key={index} className="flex gap-2">
+                          <Input
+                            value={item}
+                            onChange={(e) => {
+                              const newInventory = [...adventure.starting_inventory];
+                              newInventory[index] = e.target.value;
+                              setAdventure({ ...adventure, starting_inventory: newInventory });
+                            }}
+                            placeholder="Tárgy neve"
+                          />
                           <Button
                             variant="destructive"
                             size="icon"
-                            className="mt-6"
                             onClick={() => {
-                              const newAbilities = adventure.martial_arts.filter((_, i) => i !== index);
-                              setAdventure({ ...adventure, martial_arts: newAbilities });
+                              const newInventory = adventure.starting_inventory.filter((_, i) => i !== index);
+                              setAdventure({ ...adventure, starting_inventory: newInventory });
                             }}
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
-                        <div>
-                          <Label>Leírás</Label>
-                          <Textarea
-                            value={ability.description || ""}
-                            onChange={(e) => {
-                              const newAbilities = [...adventure.martial_arts];
-                              newAbilities[index] = { ...newAbilities[index], description: e.target.value };
-                              setAdventure({ ...adventure, martial_arts: newAbilities });
-                            }}
-                            placeholder="Képesség leírása"
-                            rows={2}
-                          />
-                        </div>
-                        <div className="grid grid-cols-3 gap-2">
-                          <div>
-                            <Label>Skill bónusz</Label>
-                            <Input
-                              type="number"
-                              value={ability.skillBonus || 0}
-                              onChange={(e) => {
-                                const newAbilities = [...adventure.martial_arts];
-                                newAbilities[index] = { ...newAbilities[index], skillBonus: parseInt(e.target.value) || 0 };
-                                setAdventure({ ...adventure, martial_arts: newAbilities });
-                              }}
-                            />
-                          </div>
-                          <div>
-                            <Label>Luck bónusz</Label>
-                            <Input
-                              type="number"
-                              value={ability.luckBonus || 0}
-                              onChange={(e) => {
-                                const newAbilities = [...adventure.martial_arts];
-                                newAbilities[index] = { ...newAbilities[index], luckBonus: parseInt(e.target.value) || 0 };
-                                setAdventure({ ...adventure, martial_arts: newAbilities });
-                              }}
-                            />
-                          </div>
-                          <div>
-                            <Label>Health bónusz</Label>
-                            <Input
-                              type="number"
-                              value={ability.healthBonus || 0}
-                              onChange={(e) => {
-                                const newAbilities = [...adventure.martial_arts];
-                                newAbilities[index] = { ...newAbilities[index], healthBonus: parseInt(e.target.value) || 0 };
-                                setAdventure({ ...adventure, martial_arts: newAbilities });
-                              }}
-                            />
-                          </div>
-                        </div>
-                        <div>
-                          <Label>Adott tárgyak</Label>
-                          <div className="space-y-2">
-                            {(ability.items || []).map((item: string, itemIndex: number) => (
-                              <div key={itemIndex} className="flex gap-2">
+                      ))}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAdventure({ ...adventure, starting_inventory: [...adventure.starting_inventory, ""] })}
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Tárgy hozzáadása
+                      </Button>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="abilities" className="mt-6">
+                    <div className="space-y-4">
+                      {adventure.martial_arts.map((ability, index) => (
+                        <Card key={index} className="p-4">
+                          <div className="space-y-3">
+                            <div className="flex gap-2">
+                              <div className="flex-1">
+                                <Label>Név</Label>
                                 <Input
-                                  value={item}
+                                  value={ability.name || ""}
                                   onChange={(e) => {
                                     const newAbilities = [...adventure.martial_arts];
-                                    const newItems = [...(newAbilities[index].items || [])];
-                                    newItems[itemIndex] = e.target.value;
-                                    newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                    newAbilities[index] = { ...newAbilities[index], name: e.target.value };
                                     setAdventure({ ...adventure, martial_arts: newAbilities });
                                   }}
-                                  placeholder="Tárgy neve"
+                                  placeholder="Képesség neve"
                                 />
+                              </div>
+                              <Button
+                                variant="destructive"
+                                size="icon"
+                                className="mt-6"
+                                onClick={() => {
+                                  const newAbilities = adventure.martial_arts.filter((_, i) => i !== index);
+                                  setAdventure({ ...adventure, martial_arts: newAbilities });
+                                }}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            <div>
+                              <Label>Leírás</Label>
+                              <Textarea
+                                value={ability.description || ""}
+                                onChange={(e) => {
+                                  const newAbilities = [...adventure.martial_arts];
+                                  newAbilities[index] = { ...newAbilities[index], description: e.target.value };
+                                  setAdventure({ ...adventure, martial_arts: newAbilities });
+                                }}
+                                placeholder="Képesség leírása"
+                                rows={2}
+                              />
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                              <div>
+                                <Label>Skill bónusz</Label>
+                                <Input
+                                  type="number"
+                                  value={ability.skillBonus || 0}
+                                  onChange={(e) => {
+                                    const newAbilities = [...adventure.martial_arts];
+                                    newAbilities[index] = { ...newAbilities[index], skillBonus: parseInt(e.target.value) || 0 };
+                                    setAdventure({ ...adventure, martial_arts: newAbilities });
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <Label>Luck bónusz</Label>
+                                <Input
+                                  type="number"
+                                  value={ability.luckBonus || 0}
+                                  onChange={(e) => {
+                                    const newAbilities = [...adventure.martial_arts];
+                                    newAbilities[index] = { ...newAbilities[index], luckBonus: parseInt(e.target.value) || 0 };
+                                    setAdventure({ ...adventure, martial_arts: newAbilities });
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <Label>Health bónusz</Label>
+                                <Input
+                                  type="number"
+                                  value={ability.healthBonus || 0}
+                                  onChange={(e) => {
+                                    const newAbilities = [...adventure.martial_arts];
+                                    newAbilities[index] = { ...newAbilities[index], healthBonus: parseInt(e.target.value) || 0 };
+                                    setAdventure({ ...adventure, martial_arts: newAbilities });
+                                  }}
+                                />
+                              </div>
+                            </div>
+                            <div>
+                              <Label>Adott tárgyak</Label>
+                              <div className="space-y-2">
+                                {(ability.items || []).map((item: string, itemIndex: number) => (
+                                  <div key={itemIndex} className="flex gap-2">
+                                    <Input
+                                      value={item}
+                                      onChange={(e) => {
+                                        const newAbilities = [...adventure.martial_arts];
+                                        const newItems = [...(newAbilities[index].items || [])];
+                                        newItems[itemIndex] = e.target.value;
+                                        newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                        setAdventure({ ...adventure, martial_arts: newAbilities });
+                                      }}
+                                      placeholder="Tárgy neve"
+                                    />
+                                    <Button
+                                      variant="destructive"
+                                      size="icon"
+                                      onClick={() => {
+                                        const newAbilities = [...adventure.martial_arts];
+                                        const newItems = (newAbilities[index].items || []).filter((_: any, i: number) => i !== itemIndex);
+                                        newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                        setAdventure({ ...adventure, martial_arts: newAbilities });
+                                      }}
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                  </div>
+                                ))}
                                 <Button
-                                  variant="destructive"
-                                  size="icon"
+                                  variant="outline"
+                                  size="sm"
                                   onClick={() => {
                                     const newAbilities = [...adventure.martial_arts];
-                                    const newItems = (newAbilities[index].items || []).filter((_: any, i: number) => i !== itemIndex);
-                                    newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                    newAbilities[index] = { 
+                                      ...newAbilities[index], 
+                                      items: [...(newAbilities[index].items || []), ""] 
+                                    };
                                     setAdventure({ ...adventure, martial_arts: newAbilities });
                                   }}
                                 >
-                                  <Trash2 className="w-4 h-4" />
+                                  <Plus className="w-4 h-4 mr-2" />
+                                  Tárgy hozzáadása
                                 </Button>
                               </div>
-                            ))}
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                const newAbilities = [...adventure.martial_arts];
-                                newAbilities[index] = { 
-                                  ...newAbilities[index], 
-                                  items: [...(newAbilities[index].items || []), ""] 
-                                };
-                                setAdventure({ ...adventure, martial_arts: newAbilities });
-                              }}
-                            >
-                              <Plus className="w-4 h-4 mr-2" />
-                              Tárgy hozzáadása
-                            </Button>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setAdventure({ 
-                      ...adventure, 
-                      martial_arts: [...adventure.martial_arts, { name: "", description: "", skillBonus: 0, luckBonus: 0, healthBonus: 0, items: [] }] 
-                    })}
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    Képesség hozzáadása
-                  </Button>
-                </div>
+                        </Card>
+                      ))}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAdventure({ 
+                          ...adventure, 
+                          martial_arts: [...adventure.martial_arts, { name: "", description: "", skillBonus: 0, luckBonus: 0, healthBonus: 0, items: [] }] 
+                        })}
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Képesség hozzáadása
+                      </Button>
+                    </div>
+                  </TabsContent>
+                </Tabs>
               </div>
-
-                <div className="pt-4 border-t">
-                    <div className="flex items-center justify-between mb-4">
-                        <h3 className="font-semibold">Karakter adatai</h3>
-                    </div>
-
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        <div>
-                            <Label htmlFor="skill">Ügyesség</Label>
-                            <Input
-                                id="skill"
-                                type="number"
-                                value={adventure.starting_skill}
-                                onChange={(e) => setAdventure({ ...adventure, starting_skill: parseInt(e.target.value) })}
-                            />
-                        </div>
-                        <div>
-                            <Label htmlFor="health">Életerő</Label>
-                            <Input
-                                id="health"
-                                type="number"
-                                value={adventure.starting_health}
-                                onChange={(e) => setAdventure({ ...adventure, starting_health: parseInt(e.target.value) })}
-                            />
-                        </div>
-                        <div>
-                            <Label htmlFor="luck">Szerencse</Label>
-                            <Input
-                                id="luck"
-                                type="number"
-                                value={adventure.starting_luck}
-                                onChange={(e) => setAdventure({ ...adventure, starting_luck: parseInt(e.target.value) })}
-                            />
-                        </div>
-                        <div>
-                            <Label htmlFor="gold">Arany</Label>
-                            <Input
-                                id="gold"
-                                type="number"
-                                value={adventure.starting_gold}
-                                onChange={(e) => setAdventure({ ...adventure, starting_gold: parseInt(e.target.value) })}
-                            />
-                        </div>
-                        <div>
-                            <Label htmlFor="provisions">Élelmiszer</Label>
-                            <Input
-                                id="provisions"
-                                type="number"
-                                value={adventure.starting_provisions}
-                                onChange={(e) => setAdventure({ ...adventure, starting_provisions: parseInt(e.target.value) })}
-                            />
-                        </div>
-                    </div>
-                </div>
 
               <div className="flex items-center justify-between">
                 <Label htmlFor="published">Publikált</Label>
