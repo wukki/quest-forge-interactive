@@ -171,14 +171,11 @@ const GamePlay = () => {
           const martialArtsData = adventureData.martial_arts as any;
           if (saveData.selected_martial_art && Array.isArray(martialArtsData)) {
             const martialArt = martialArtsData.find(
-              (ma: any) => ma.id === saveData.selected_martial_art
+              (ma: any) => ma.name === saveData.selected_martial_art
             );
             if (martialArt) {
               setSelectedMartialArt(martialArt);
               setMartialArtSelected(true);
-              if (martialArt.bonus?.arrows) {
-                setArrows(martialArt.bonus.arrows);
-              }
             }
           } else if (!Array.isArray(martialArtsData) || martialArtsData.length === 0) {
             setMartialArtSelected(true);
@@ -199,12 +196,21 @@ const GamePlay = () => {
   const handleMartialArtSelection = (martialArt: any) => {
     setSelectedMartialArt(martialArt);
 
-    if (martialArt.bonus?.inventory) {
-      setInventory(prev => [...prev, ...martialArt.bonus.inventory]);
+    // Apply stat bonuses
+    if (martialArt.skillBonus || martialArt.luckBonus || martialArt.healthBonus) {
+      setPlayerStats(prev => ({
+        ...prev,
+        skill: prev.skill + (martialArt.skillBonus || 0),
+        luck: prev.luck + (martialArt.luckBonus || 0),
+        maxLuck: prev.maxLuck + (martialArt.luckBonus || 0),
+        health: prev.health + (martialArt.healthBonus || 0),
+        maxHealth: prev.maxHealth + (martialArt.healthBonus || 0),
+      }));
     }
 
-    if (martialArt.bonus?.arrows) {
-      setArrows(martialArt.bonus.arrows);
+    // Add items to inventory
+    if (martialArt.items && Array.isArray(martialArt.items)) {
+      setInventory(prev => [...prev, ...martialArt.items]);
     }
 
     setMartialArtSelected(true);
@@ -327,7 +333,7 @@ const GamePlay = () => {
             provisions: playerStats.provisions,
             honor: playerStats.honor + (choice.consequence_honor || 0),
             inventory: inventory,
-            selected_martial_art: selectedMartialArt?.id || null,
+            selected_martial_art: selectedMartialArt?.name || null,
           }, {
             onConflict: 'user_id,adventure_id'
           });
@@ -365,7 +371,7 @@ const GamePlay = () => {
           provisions: playerStats.provisions,
           honor: playerStats.honor,
           inventory: inventory,
-          selected_martial_art: selectedMartialArt?.id || null,
+          selected_martial_art: selectedMartialArt?.name || null,
         }, {
           onConflict: 'user_id,adventure_id'
         });

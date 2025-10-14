@@ -5,10 +5,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 interface MartialArt {
-  id: string;
+  id?: string;
   name: string;
   description: string;
-  bonus: any;
+  skillBonus?: number;
+  luckBonus?: number;
+  healthBonus?: number;
+  items?: string[];
 }
 
 interface MartialArtSelectionProps {
@@ -55,24 +58,24 @@ const MartialArtSelection = ({ martialArts, onSelect }: MartialArtSelectionProps
 
                       {/* Bonus indicators */}
                       <div className="flex flex-wrap gap-2">
-                        {art.bonus.firstStrikeDamage && (
+                        {art.skillBonus && art.skillBonus > 0 && (
                           <Badge variant="secondary">
-                            Első csapás: +{art.bonus.firstStrikeDamage} sebzés
+                            Ügyesség: +{art.skillBonus}
                           </Badge>
                         )}
-                        {art.bonus.doubleAttackOn9Plus && (
+                        {art.luckBonus && art.luckBonus > 0 && (
                           <Badge variant="secondary">
-                            Dupla támadás 9+ dobásnál
+                            Szerencse: +{art.luckBonus}
                           </Badge>
                         )}
-                        {art.bonus.specialMoves && (
+                        {art.healthBonus && art.healthBonus > 0 && (
                           <Badge variant="secondary">
-                            Különleges mozdulatok
+                            Életerő: +{art.healthBonus}
                           </Badge>
                         )}
-                        {art.bonus.arrows && (
+                        {art.items && art.items.length > 0 && (
                           <Badge variant="secondary">
-                            12 nyílvessző + Íj
+                            Tárgyak: {art.items.join(", ")}
                           </Badge>
                         )}
                       </div>
