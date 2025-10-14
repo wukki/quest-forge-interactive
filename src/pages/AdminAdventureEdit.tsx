@@ -284,7 +284,7 @@ const AdminAdventureEdit = () => {
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <Label htmlFor="description">Leírás</Label>
-                  <Textarea
+                  <Textarea className="min-h-96"
                     id="description"
                     value={adventure.description || ""}
                     onChange={(e) => setAdventure({ ...adventure, description: e.target.value })}
@@ -301,7 +301,7 @@ const AdminAdventureEdit = () => {
                         <img 
                           src={adventure.cover_image} 
                           alt="Borítókép előnézet" 
-                          className="w-full rounded-lg border"
+                          className="w-full rounded-lg border max-h-96"
                         />
                         <Button
                           type="button"
@@ -341,54 +341,59 @@ const AdminAdventureEdit = () => {
                   placeholder="pl. Fantasy, Kaland, Horror"
                 />
               </div>
+                <div className="pt-4 border-t">
+                    <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold">Karakter adatai</h3>
+                    </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="skill">Ügyesség</Label>
-                  <Input
-                    id="skill"
-                    type="number"
-                    value={adventure.starting_skill}
-                    onChange={(e) => setAdventure({ ...adventure, starting_skill: parseInt(e.target.value) })}
-                  />
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div>
+                            <Label htmlFor="skill">Ügyesség</Label>
+                            <Input
+                                id="skill"
+                                type="number"
+                                value={adventure.starting_skill}
+                                onChange={(e) => setAdventure({ ...adventure, starting_skill: parseInt(e.target.value) })}
+                            />
+                        </div>
+                        <div>
+                            <Label htmlFor="health">Életerő</Label>
+                            <Input
+                                id="health"
+                                type="number"
+                                value={adventure.starting_health}
+                                onChange={(e) => setAdventure({ ...adventure, starting_health: parseInt(e.target.value) })}
+                            />
+                        </div>
+                        <div>
+                            <Label htmlFor="luck">Szerencse</Label>
+                            <Input
+                                id="luck"
+                                type="number"
+                                value={adventure.starting_luck}
+                                onChange={(e) => setAdventure({ ...adventure, starting_luck: parseInt(e.target.value) })}
+                            />
+                        </div>
+                        <div>
+                            <Label htmlFor="gold">Arany</Label>
+                            <Input
+                                id="gold"
+                                type="number"
+                                value={adventure.starting_gold}
+                                onChange={(e) => setAdventure({ ...adventure, starting_gold: parseInt(e.target.value) })}
+                            />
+                        </div>
+                        <div>
+                            <Label htmlFor="provisions">Élelmiszer</Label>
+                            <Input
+                                id="provisions"
+                                type="number"
+                                value={adventure.starting_provisions}
+                                onChange={(e) => setAdventure({ ...adventure, starting_provisions: parseInt(e.target.value) })}
+                            />
+                        </div>
+                    </div>
                 </div>
-                <div>
-                  <Label htmlFor="health">Életerő</Label>
-                  <Input
-                    id="health"
-                    type="number"
-                    value={adventure.starting_health}
-                    onChange={(e) => setAdventure({ ...adventure, starting_health: parseInt(e.target.value) })}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="luck">Szerencse</Label>
-                  <Input
-                    id="luck"
-                    type="number"
-                    value={adventure.starting_luck}
-                    onChange={(e) => setAdventure({ ...adventure, starting_luck: parseInt(e.target.value) })}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="gold">Arany</Label>
-                  <Input
-                    id="gold"
-                    type="number"
-                    value={adventure.starting_gold}
-                    onChange={(e) => setAdventure({ ...adventure, starting_gold: parseInt(e.target.value) })}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="provisions">Élelmiszer</Label>
-                  <Input
-                    id="provisions"
-                    type="number"
-                    value={adventure.starting_provisions}
-                    onChange={(e) => setAdventure({ ...adventure, starting_provisions: parseInt(e.target.value) })}
-                  />
-                </div>
-              </div>
 
               <div className="flex items-center justify-between">
                 <Label htmlFor="published">Publikált</Label>
