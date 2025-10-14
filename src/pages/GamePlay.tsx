@@ -213,8 +213,8 @@ const GamePlay = () => {
       setInventory(prev => [...prev, ...martialArt.items]);
     }
 
+    // Set martial art as selected - this will trigger the component to show the game
     setMartialArtSelected(true);
-    setCurrentSection(1);
   };
 
   const rollDice = () => {
