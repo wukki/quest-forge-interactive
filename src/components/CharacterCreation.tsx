@@ -267,28 +267,33 @@ const CharacterCreation = ({ martialArts = [], onComplete }: CharacterCreationPr
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap gap-2">
-                        {art.skillBonus && art.skillBonus > 0 && (
-                          <Badge variant="secondary">
-                            Ügyesség: +{art.skillBonus}
-                          </Badge>
-                        )}
-                        {art.luckBonus && art.luckBonus > 0 && (
-                          <Badge variant="secondary">
-                            Szerencse: +{art.luckBonus}
-                          </Badge>
-                        )}
-                        {art.healthBonus && art.healthBonus > 0 && (
-                          <Badge variant="secondary">
-                            Életerő: +{art.healthBonus}
-                          </Badge>
-                        )}
-                        {art.items && art.items.length > 0 && (
-                          <Badge variant="secondary">
-                            Tárgyak: {art.items.join(", ")}
-                          </Badge>
-                        )}
-                      </div>
+                      {(art.skillBonus && art.skillBonus > 0) || 
+                       (art.luckBonus && art.luckBonus > 0) || 
+                       (art.healthBonus && art.healthBonus > 0) || 
+                       (art.items && art.items.length > 0) ? (
+                        <div className="flex flex-wrap gap-2">
+                          {art.skillBonus && art.skillBonus > 0 && (
+                            <Badge variant="secondary">
+                              Ügyesség: +{art.skillBonus}
+                            </Badge>
+                          )}
+                          {art.luckBonus && art.luckBonus > 0 && (
+                            <Badge variant="secondary">
+                              Szerencse: +{art.luckBonus}
+                            </Badge>
+                          )}
+                          {art.healthBonus && art.healthBonus > 0 && (
+                            <Badge variant="secondary">
+                              Életerő: +{art.healthBonus}
+                            </Badge>
+                          )}
+                          {art.items && art.items.length > 0 && (
+                            <Badge variant="secondary">
+                              Tárgyak: {art.items.join(", ")}
+                            </Badge>
+                          )}
+                        </div>
+                      ) : null}
 
                       <Button 
                         variant="destructive" 
