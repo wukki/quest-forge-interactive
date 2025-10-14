@@ -6,6 +6,22 @@ import { Dices, Heart, Shield, Zap } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
+interface InventoryItem {
+  name: string;
+  quantity: number;
+  type: 'weapon' | 'tool' | 'food';
+  modifiers?: {
+    damage?: number;
+    reusable?: boolean;
+    maxSkill?: number;
+    maxHealth?: number;
+    maxLuck?: number;
+    currentSkill?: number;
+    currentHealth?: number;
+    currentLuck?: number;
+  };
+}
+
 interface MartialArt {
   id?: string;
   name: string;
@@ -13,7 +29,7 @@ interface MartialArt {
   skillBonus?: number;
   luckBonus?: number;
   healthBonus?: number;
-  items?: string[];
+  items?: InventoryItem[];
 }
 
 interface CharacterCreationProps {
@@ -267,33 +283,46 @@ const CharacterCreation = ({ martialArts = [], onComplete }: CharacterCreationPr
                         </p>
                       </div>
 
-                      {(art.skillBonus && art.skillBonus > 0) || 
-                       (art.luckBonus && art.luckBonus > 0) || 
-                       (art.healthBonus && art.healthBonus > 0) || 
-                       (art.items && art.items.length > 0) ? (
-                        <div className="flex flex-wrap gap-2">
-                          {art.skillBonus && art.skillBonus > 0 && (
-                            <Badge variant="secondary">
-                              Ügyesség: +{art.skillBonus}
-                            </Badge>
-                          )}
-                          {art.luckBonus && art.luckBonus > 0 && (
-                            <Badge variant="secondary">
-                              Szerencse: +{art.luckBonus}
-                            </Badge>
-                          )}
-                          {art.healthBonus && art.healthBonus > 0 && (
-                            <Badge variant="secondary">
-                              Életerő: +{art.healthBonus}
-                            </Badge>
-                          )}
+                      {((art.skillBonus && art.skillBonus > 0) || 
+                        (art.luckBonus && art.luckBonus > 0) || 
+                        (art.healthBonus && art.healthBonus > 0) || 
+                        (art.items && art.items.length > 0)) && (
+                        <div className="space-y-2">
+                          {(art.skillBonus && art.skillBonus > 0) || 
+                           (art.luckBonus && art.luckBonus > 0) || 
+                           (art.healthBonus && art.healthBonus > 0) ? (
+                            <div className="flex flex-wrap gap-2">
+                              {art.skillBonus && art.skillBonus > 0 && (
+                                <Badge variant="secondary">
+                                  Ügyesség: +{art.skillBonus}
+                                </Badge>
+                              )}
+                              {art.luckBonus && art.luckBonus > 0 && (
+                                <Badge variant="secondary">
+                                  Szerencse: +{art.luckBonus}
+                                </Badge>
+                              )}
+                              {art.healthBonus && art.healthBonus > 0 && (
+                                <Badge variant="secondary">
+                                  Életerő: +{art.healthBonus}
+                                </Badge>
+                              )}
+                            </div>
+                          ) : null}
                           {art.items && art.items.length > 0 && (
-                            <Badge variant="secondary">
-                              Tárgyak: {art.items.join(", ")}
-                            </Badge>
+                            <div className="space-y-1">
+                              {art.items.map((item, idx) => (
+                                <div key={idx} className="text-sm">
+                                  {item.quantity} x {item.name}
+                                  {item.type === 'weapon' && item.modifiers?.damage !== undefined && (
+                                    <span className="text-muted-foreground"> (S: {item.modifiers.damage})</span>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
                           )}
                         </div>
-                      ) : null}
+                      )}
 
                       <Button 
                         variant="destructive" 
