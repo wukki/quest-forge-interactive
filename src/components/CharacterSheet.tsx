@@ -1,7 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { Heart, Shield, Zap, Coins, Apple, Scroll, Package, Sparkles } from "lucide-react";
+import { Apple, Coins, Heart, Package, Scroll, Shield, Sparkles, Zap } from "lucide-react";
 
 interface InventoryItem {
   name: string;
@@ -45,8 +44,8 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
   const healthPercent = (playerStats.health / playerStats.maxHealth) * 100;
   const luckPercent = (playerStats.luck / playerStats.maxLuck) * 100;
 
-  const martialArtName = typeof selectedMartialArt === 'string' 
-    ? selectedMartialArt 
+  const martialArtName = typeof selectedMartialArt === 'string'
+    ? selectedMartialArt
     : selectedMartialArt?.name;
 
   const martialArtDetails = typeof selectedMartialArt === 'object' && selectedMartialArt !== null
@@ -60,43 +59,6 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
         <div>
           <h3 className="text-xl font-bold mb-2">Karakterlap</h3>
         </div>
-
-        {/* Martial Art */}
-        {martialArtName && (
-          <div className="border-b pb-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <h4 className="font-semibold text-sm">Különleges képesség</h4>
-            </div>
-            <Badge variant="secondary" className="text-sm mb-2">
-              {martialArtName}
-            </Badge>
-            {martialArtDetails?.description && (
-              <p className="text-xs text-muted-foreground mt-2">
-                {martialArtDetails.description}
-              </p>
-            )}
-            {martialArtDetails && (martialArtDetails.skillBonus || martialArtDetails.luckBonus || martialArtDetails.healthBonus) && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {martialArtDetails.skillBonus && martialArtDetails.skillBonus > 0 && (
-                  <Badge variant="outline" className="text-xs">
-                    Ügyesség +{martialArtDetails.skillBonus}
-                  </Badge>
-                )}
-                {martialArtDetails.luckBonus && martialArtDetails.luckBonus > 0 && (
-                  <Badge variant="outline" className="text-xs">
-                    Szerencse +{martialArtDetails.luckBonus}
-                  </Badge>
-                )}
-                {martialArtDetails.healthBonus && martialArtDetails.healthBonus > 0 && (
-                  <Badge variant="outline" className="text-xs">
-                    Életerő +{martialArtDetails.healthBonus}
-                  </Badge>
-                )}
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Stats */}
         <div className="space-y-4">
@@ -148,6 +110,19 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
             <Progress value={100} className="h-2" />
           </div>
         </div>
+
+        {/* Martial Art */}
+        {martialArtName && (
+          <div className="border-t pt-4 space-y-3">
+            <h4 className="font-semibold text-sm mb-3">Különleges képesség</h4>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span className="text-sm">{martialArtName}</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Resources */}
         <div className="border-t pt-4 space-y-3">
