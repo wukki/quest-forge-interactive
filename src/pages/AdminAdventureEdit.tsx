@@ -462,19 +462,51 @@ const AdminAdventureEdit = () => {
                           </div>
                         </div>
                         <div>
-                          <Label>Adott tárgyak (vesszővel elválasztva)</Label>
-                          <Input
-                            value={(ability.items || []).join(", ")}
-                            onChange={(e) => {
-                              const newAbilities = [...adventure.martial_arts];
-                              newAbilities[index] = { 
-                                ...newAbilities[index], 
-                                items: e.target.value.split(",").map(i => i.trim()).filter(i => i.length > 0) 
-                              };
-                              setAdventure({ ...adventure, martial_arts: newAbilities });
-                            }}
-                            placeholder="pl. Varázsló pálca, Mágikus könyv"
-                          />
+                          <Label>Adott tárgyak</Label>
+                          <div className="space-y-2">
+                            {(ability.items || []).map((item: string, itemIndex: number) => (
+                              <div key={itemIndex} className="flex gap-2">
+                                <Input
+                                  value={item}
+                                  onChange={(e) => {
+                                    const newAbilities = [...adventure.martial_arts];
+                                    const newItems = [...(newAbilities[index].items || [])];
+                                    newItems[itemIndex] = e.target.value;
+                                    newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                    setAdventure({ ...adventure, martial_arts: newAbilities });
+                                  }}
+                                  placeholder="Tárgy neve"
+                                />
+                                <Button
+                                  variant="destructive"
+                                  size="icon"
+                                  onClick={() => {
+                                    const newAbilities = [...adventure.martial_arts];
+                                    const newItems = (newAbilities[index].items || []).filter((_: any, i: number) => i !== itemIndex);
+                                    newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                    setAdventure({ ...adventure, martial_arts: newAbilities });
+                                  }}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            ))}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                const newAbilities = [...adventure.martial_arts];
+                                newAbilities[index] = { 
+                                  ...newAbilities[index], 
+                                  items: [...(newAbilities[index].items || []), ""] 
+                                };
+                                setAdventure({ ...adventure, martial_arts: newAbilities });
+                              }}
+                            >
+                              <Plus className="w-4 h-4 mr-2" />
+                              Tárgy hozzáadása
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </Card>
