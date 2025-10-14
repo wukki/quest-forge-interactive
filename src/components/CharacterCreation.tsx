@@ -34,15 +34,13 @@ interface MartialArt {
 
 interface CharacterCreationProps {
   martialArts?: MartialArt[];
-  startingInventory?: any[];
   onComplete: (
     stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number },
-    selectedMartialArt?: MartialArt,
-    inventory?: any[]
+    selectedMartialArt?: MartialArt
   ) => void;
 }
 
-const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplete }: CharacterCreationProps) => {
+const CharacterCreation = ({ martialArts = [], onComplete }: CharacterCreationProps) => {
   const [stats, setStats] = useState<{
     skill: number | null;
     health: number | null;
@@ -109,7 +107,7 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
       return;
     }
 
-    // Különben fejezzük be a karakteralkotást - csak starting inventory
+    // Különben fejezzük be a karakteralkotást
     onComplete(
       {
         skill: stats.skill,
@@ -118,8 +116,7 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
         luck: stats.luck,
         maxLuck: stats.luck,
       },
-      selectedMartialArt,
-      startingInventory
+      selectedMartialArt
     );
   };
 
@@ -128,12 +125,6 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
     
     if (!stats.skill || !stats.health || !stats.luck) return;
     
-    // Combine starting inventory with martial art items
-    const combinedInventory = [...startingInventory];
-    if (art.items && art.items.length > 0) {
-      combinedInventory.push(...art.items);
-    }
-    
     onComplete(
       {
         skill: stats.skill,
@@ -142,8 +133,7 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
         luck: stats.luck,
         maxLuck: stats.luck,
       },
-      art,
-      combinedInventory
+      art
     );
   };
 
