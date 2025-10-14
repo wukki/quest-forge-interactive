@@ -34,7 +34,7 @@ const GamePlay = () => {
     provisions: 10,
     honor: 10
   });
-  const [inventory, setInventory] = useState<string[]>([]);
+  const [inventory, setInventory] = useState<any[]>([]);
   const [diceResult, setDiceResult] = useState<number | null>(null);
   const [isRolling, setIsRolling] = useState(false);
   const [gameState, setGameState] = useState<Record<string, any>>({});
@@ -209,7 +209,13 @@ const GamePlay = () => {
 
     // Add items to inventory
     if (martialArt.items && Array.isArray(martialArt.items)) {
-      setInventory(prev => [...prev, ...martialArt.items]);
+      const itemsToAdd = martialArt.items.map((item: any) => {
+        // If it's already a string, keep it as is
+        if (typeof item === 'string') return item;
+        // If it's an InventoryItem object, keep it as is
+        return item;
+      });
+      setInventory(prev => [...prev, ...itemsToAdd]);
     }
 
     setMartialArtSelected(true);

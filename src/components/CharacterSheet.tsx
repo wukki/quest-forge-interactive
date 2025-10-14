@@ -3,6 +3,22 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Shield, Zap, Coins, Apple, Scroll, Package, Sparkles } from "lucide-react";
 
+interface InventoryItem {
+  name: string;
+  quantity: number;
+  type: 'weapon' | 'tool' | 'food';
+  modifiers?: {
+    damage?: number;
+    reusable?: boolean;
+    maxSkill?: number;
+    maxHealth?: number;
+    maxLuck?: number;
+    currentSkill?: number;
+    currentHealth?: number;
+    currentLuck?: number;
+  };
+}
+
 interface CharacterSheetProps {
   playerStats: {
     health: number;
@@ -14,13 +30,14 @@ interface CharacterSheetProps {
     provisions: number;
     honor: number;
   };
-  inventory: string[];
+  inventory: (string | InventoryItem)[];
   selectedMartialArt?: {
     name: string;
     description?: string;
     skillBonus?: number;
     luckBonus?: number;
     healthBonus?: number;
+    items?: InventoryItem[];
   } | string | null;
 }
 
@@ -159,14 +176,29 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
               Felszerelés ({inventory.length})
             </h4>
             <div className="space-y-2 max-h-40 overflow-y-auto">
-              {inventory.map((item, index) => (
-                <div
-                  key={index}
-                  className="p-2 rounded-md bg-muted/50 text-sm"
-                >
-                  {item}
-                </div>
-              ))}
+              {inventory.map((item, index) => {
+                if (typeof item === 'string') {
+                  return (
+                    <div
+                      key={index}
+                      className="p-2 rounded-md bg-muted/50 text-sm"
+                    >
+                      {item}
+                    </div>
+                  );
+                }
+                return (
+                  <div
+                    key={index}
+                    className="p-2 rounded-md bg-muted/50 text-sm"
+                  >
+                    {item.quantity} x {item.name}
+                    {item.type === 'weapon' && item.modifiers?.damage !== undefined && (
+                      <span className="text-muted-foreground"> (S: {item.modifiers.damage})</span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
