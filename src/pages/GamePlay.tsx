@@ -194,10 +194,6 @@ const GamePlay = () => {
   };
 
   const handleMartialArtSelection = (martialArt: any) => {
-    console.log('=== handleMartialArtSelection called ===');
-    console.log('Selected martial art:', martialArt);
-    console.log('Current martialArtSelected state:', martialArtSelected);
-    
     setSelectedMartialArt(martialArt);
 
     // Apply stat bonuses
@@ -217,7 +213,6 @@ const GamePlay = () => {
       setInventory(prev => [...prev, ...martialArt.items]);
     }
 
-    console.log('Setting martialArtSelected to true');
     setMartialArtSelected(true);
   };
 
@@ -423,13 +418,7 @@ const GamePlay = () => {
     );
   }
 
-  console.log('=== Render check ===');
-  console.log('characterCreated:', characterCreated);
-  console.log('martialArtSelected:', martialArtSelected);
-  console.log('adventure?.martial_arts:', adventure?.martial_arts);
-  
   if (characterCreated && !martialArtSelected && adventure?.martial_arts && adventure.martial_arts.length > 0) {
-    console.log('Showing MartialArtSelection');
     return (
       <MartialArtSelection
         martialArts={adventure.martial_arts}
