@@ -463,7 +463,7 @@ const GamePlay = () => {
               <CharacterSheet
                 playerStats={playerStats}
                 inventory={inventory}
-                selectedMartialArt={selectedMartialArt?.name}
+                selectedMartialArt={selectedMartialArt}
               />
               <Card className="p-3 md:p-4">
                 <div className="space-y-4">
