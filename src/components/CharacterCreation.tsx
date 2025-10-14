@@ -1,15 +1,30 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Dices, Heart, Shield, Zap } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-interface CharacterCreationProps {
-  onComplete: (stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number }) => void;
+interface MartialArt {
+  id?: string;
+  name: string;
+  description: string;
+  skillBonus?: number;
+  luckBonus?: number;
+  healthBonus?: number;
+  items?: string[];
 }
 
-const CharacterCreation = ({ onComplete }: CharacterCreationProps) => {
+interface CharacterCreationProps {
+  martialArts?: MartialArt[];
+  onComplete: (
+    stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number },
+    selectedMartialArt?: MartialArt
+  ) => void;
+}
+
+const CharacterCreation = ({ martialArts = [], onComplete }: CharacterCreationProps) => {
   const [stats, setStats] = useState<{
     skill: number | null;
     health: number | null;
@@ -29,6 +44,9 @@ const CharacterCreation = ({ onComplete }: CharacterCreationProps) => {
     health: false,
     luck: false,
   });
+
+  const [showMartialArts, setShowMartialArts] = useState(false);
+  const [selectedMartialArt, setSelectedMartialArt] = useState<MartialArt | undefined>();
 
   const rollDice = (count: number): number => {
     let total = 0;
@@ -65,15 +83,42 @@ const CharacterCreation = ({ onComplete }: CharacterCreationProps) => {
   const rollLuck = () => animateRoll("luck", 1, 6);
 
   const handleStart = () => {
-    if (stats.skill && stats.health && stats.luck) {
-      onComplete({
+    if (!stats.skill || !stats.health || !stats.luck) return;
+
+    // Ha van martial arts és még nem választott, mutassuk azt
+    if (martialArts.length > 0 && !selectedMartialArt) {
+      setShowMartialArts(true);
+      return;
+    }
+
+    // Különben fejezzük be a karakteralkotást
+    onComplete(
+      {
         skill: stats.skill,
         health: stats.health,
         maxHealth: stats.health,
         luck: stats.luck,
         maxLuck: stats.luck,
-      });
-    }
+      },
+      selectedMartialArt
+    );
+  };
+
+  const handleMartialArtSelect = (art: MartialArt) => {
+    setSelectedMartialArt(art);
+    
+    if (!stats.skill || !stats.health || !stats.luck) return;
+    
+    onComplete(
+      {
+        skill: stats.skill,
+        health: stats.health,
+        maxHealth: stats.health,
+        luck: stats.luck,
+        maxLuck: stats.luck,
+      },
+      art
+    );
   };
 
   const allStatsRolled = stats.skill !== null && stats.health !== null && stats.luck !== null;
@@ -83,12 +128,14 @@ const CharacterCreation = ({ onComplete }: CharacterCreationProps) => {
       <Navbar />
       <div className="flex-1 flex items-center justify-center p-4">
         <Card className="max-w-2xl w-full p-8 space-y-6">
-        <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold">Karakteralkotás</h1>
-          <p className="text-muted-foreground">
-            Dobj a kockákkal a karakter tulajdonságainak meghatározásához
-          </p>
-        </div>
+          {!showMartialArts ? (
+            <>
+              <div className="text-center space-y-2">
+                <h1 className="text-3xl font-bold">Karakteralkotás</h1>
+                <p className="text-muted-foreground">
+                  Dobj a kockákkal a karakter tulajdonságainak meghatározásához
+                </p>
+              </div>
 
         <div className="space-y-6">
           {/* Ügyesség */}
@@ -173,29 +220,91 @@ const CharacterCreation = ({ onComplete }: CharacterCreationProps) => {
           </div>
         </div>
 
-        <div className="border-t pt-6 space-y-4">
-          <div className="bg-muted p-4 rounded-lg space-y-2 text-sm">
-            <p className="font-semibold">Fontos tudnivalók:</p>
-            <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-              <li>Az ÜGYESSÉG mutatja kardvívó tudásodat és harckészségedet</li>
-              <li>Az ÉLETERŐ jelzi kondíciódat, akaratod és eltökéltségedet</li>
-              <li>A SZERENCSE mutatja, mennyire vagy szerencsés</li>
-              <li>A pontjaid folyamatosan változhatnak a kaland során</li>
-              <li>Soha nem léphetik túl a kezdeti értéket</li>
-            </ul>
-          </div>
+              <div className="border-t pt-6 space-y-4">
+                <div className="bg-muted p-4 rounded-lg space-y-2 text-sm">
+                  <p className="font-semibold">Fontos tudnivalók:</p>
+                  <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                    <li>Az ÜGYESSÉG mutatja kardvívó tudásodat és harckészségedet</li>
+                    <li>Az ÉLETERŐ jelzi kondíciódat, akaratod és eltökéltségedet</li>
+                    <li>A SZERENCSE mutatja, mennyire vagy szerencsés</li>
+                    <li>A pontjaid folyamatosan változhatnak a kaland során</li>
+                    <li>Soha nem léphetik túl a kezdeti értéket</li>
+                  </ul>
+                </div>
 
-          <Button
-            variant="hero"
-            size="xl"
-            onClick={handleStart}
-            disabled={!allStatsRolled}
-            className="w-full"
-          >
-            Kaland kezdése
-          </Button>
-        </div>
-      </Card>
+                <Button
+                  variant="hero"
+                  size="xl"
+                  onClick={handleStart}
+                  disabled={!allStatsRolled}
+                  className="w-full"
+                >
+                  {martialArts.length > 0 ? "Tovább a képesség választáshoz" : "Kaland kezdése"}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-center space-y-2">
+                <h1 className="text-3xl font-bold">Válassz Harci Tudományt</h1>
+                <p className="text-muted-foreground">
+                  Mint szamuráj, egy különleges harci tudományban vagy jártas. 
+                  Válaszd ki, melyik művészethez értesz legjobban!
+                </p>
+              </div>
+
+              <div className="grid gap-4">
+                {martialArts.map((art, index) => (
+                  <Card 
+                    key={index} 
+                    className="p-6 hover:border-primary transition-colors"
+                  >
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="font-bold text-lg mb-2">{art.name}</h3>
+                        <p className="text-sm text-muted-foreground leading-relaxed">
+                          {art.description}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {art.skillBonus && art.skillBonus > 0 && (
+                          <Badge variant="secondary">
+                            Ügyesség: +{art.skillBonus}
+                          </Badge>
+                        )}
+                        {art.luckBonus && art.luckBonus > 0 && (
+                          <Badge variant="secondary">
+                            Szerencse: +{art.luckBonus}
+                          </Badge>
+                        )}
+                        {art.healthBonus && art.healthBonus > 0 && (
+                          <Badge variant="secondary">
+                            Életerő: +{art.healthBonus}
+                          </Badge>
+                        )}
+                        {art.items && art.items.length > 0 && (
+                          <Badge variant="secondary">
+                            Tárgyak: {art.items.join(", ")}
+                          </Badge>
+                        )}
+                      </div>
+
+                      <Button 
+                        variant="destructive" 
+                        size="lg"
+                        className="w-full"
+                        onClick={() => handleMartialArtSelect(art)}
+                      >
+                        Választ
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </>
+          )}
+        </Card>
       </div>
       <Footer />
     </div>

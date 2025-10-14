@@ -9,7 +9,6 @@ import {toast} from "sonner";
 import Navbar from "@/components/Navbar";
 import CharacterSheet from "@/components/CharacterSheet";
 import MultipleCombat from "@/components/MultipleCombat";
-import MartialArtSelection from "@/components/MartialArtSelection";
 import {supabase} from "@/integrations/supabase/client";
 
 const GamePlay = () => {
@@ -418,14 +417,7 @@ const GamePlay = () => {
     );
   }
 
-  if (characterCreated && !martialArtSelected && adventure?.martial_arts && adventure.martial_arts.length > 0) {
-    return (
-      <MartialArtSelection
-        martialArts={adventure.martial_arts}
-        onSelect={handleMartialArtSelection}
-      />
-    );
-  }
+  // Martial art selection is now handled in CharacterCreation component
 
   if (!currentStory) {
     return (
