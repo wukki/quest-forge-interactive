@@ -41,7 +41,8 @@ const CharacterCreationPage = () => {
 
   const handleCharacterComplete = async (
     stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number },
-    selectedMartialArt?: any
+    selectedMartialArt?: any,
+    inventory?: any[]
   ) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -68,8 +69,8 @@ const CharacterCreationPage = () => {
           honor: adventure?.starting_honor || 10,
           gold: adventure?.starting_gold || 10,
           provisions: adventure?.starting_provisions || 10,
-          inventory: adventure?.starting_inventory || [],
-          selected_martial_art: selectedMartialArt?.id || null,
+          inventory: inventory || [],
+          selected_martial_art: selectedMartialArt?.name || null,
           current_section: 1,
         });
 
@@ -102,6 +103,7 @@ const CharacterCreationPage = () => {
   return (
     <CharacterCreation 
       martialArts={adventure?.martial_arts || []}
+      startingInventory={adventure?.starting_inventory || []}
       onComplete={handleCharacterComplete}
     />
   );
