@@ -345,9 +345,10 @@ const AdminAdventureEdit = () => {
 
               <div className="pt-4 border-t">
                 <Tabs defaultValue="character" className="w-full">
-                  <TabsList className="grid w-full grid-cols-3">
+                  <TabsList className="grid w-full grid-cols-4">
                     <TabsTrigger value="character">Karakter adatai</TabsTrigger>
                     <TabsTrigger value="inventory">Alap felszerelés</TabsTrigger>
+                    <TabsTrigger value="resources">Erőforrások</TabsTrigger>
                     <TabsTrigger value="abilities">Különleges képességek</TabsTrigger>
                   </TabsList>
 
@@ -378,24 +379,6 @@ const AdminAdventureEdit = () => {
                           type="number"
                           value={adventure.starting_luck}
                           onChange={(e) => setAdventure({ ...adventure, starting_luck: parseInt(e.target.value) })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="gold">Arany</Label>
-                        <Input
-                          id="gold"
-                          type="number"
-                          value={adventure.starting_gold}
-                          onChange={(e) => setAdventure({ ...adventure, starting_gold: parseInt(e.target.value) })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="provisions">Élelmiszer</Label>
-                        <Input
-                          id="provisions"
-                          type="number"
-                          value={adventure.starting_provisions}
-                          onChange={(e) => setAdventure({ ...adventure, starting_provisions: parseInt(e.target.value) })}
                         />
                       </div>
                     </div>
@@ -434,6 +417,29 @@ const AdminAdventureEdit = () => {
                         <Plus className="w-4 h-4 mr-2" />
                         Tárgy hozzáadása
                       </Button>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="resources" className="mt-6">
+                    <div className="grid grid-cols-2 gap-4 max-w-md">
+                      <div>
+                        <Label htmlFor="gold">Arany</Label>
+                        <Input
+                          id="gold"
+                          type="number"
+                          value={adventure.starting_gold}
+                          onChange={(e) => setAdventure({ ...adventure, starting_gold: parseInt(e.target.value) })}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="provisions">Élelmiszer</Label>
+                        <Input
+                          id="provisions"
+                          type="number"
+                          value={adventure.starting_provisions}
+                          onChange={(e) => setAdventure({ ...adventure, starting_provisions: parseInt(e.target.value) })}
+                        />
+                      </div>
                     </div>
                   </TabsContent>
 
