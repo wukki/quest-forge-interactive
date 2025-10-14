@@ -260,6 +260,34 @@ const GamePlay = () => {
     });
 
     setDiceResult(null);
+
+    // Auto-save after choice
+    setTimeout(async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+
+        await supabase
+          .from("game_saves")
+          .upsert({
+            user_id: user.id,
+            adventure_id: id,
+            current_section: choice.next_section,
+            health: playerStats.health + (choice.consequence_health || 0),
+            skill: playerStats.skill + (choice.consequence_skill || 0),
+            luck: playerStats.luck + (choice.consequence_luck || 0),
+            gold: playerStats.gold,
+            provisions: playerStats.provisions,
+            honor: playerStats.honor + (choice.consequence_honor || 0),
+            inventory: inventory,
+            selected_martial_art: selectedMartialArt?.id || null,
+          }, {
+            onConflict: 'user_id,adventure_id'
+          });
+      } catch (error) {
+        console.error("Error auto-saving game:", error);
+      }
+    }, 100);
   };
 
   const eatProvisions = () => {
@@ -272,16 +300,34 @@ const GamePlay = () => {
     }
   };
 
-  const saveGame = () => {
-    const saveData = {
-      currentSection,
-      playerStats,
-      inventory,
-      gameState,
-      timestamp: new Date().toISOString()
-    };
-    localStorage.setItem(`adventure_${id}_save`, JSON.stringify(saveData));
-    alert("Játék mentve!");
+  const saveGame = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      await supabase
+        .from("game_saves")
+        .upsert({
+          user_id: user.id,
+          adventure_id: id,
+          current_section: currentSection,
+          health: playerStats.health,
+          skill: playerStats.skill,
+          luck: playerStats.luck,
+          gold: playerStats.gold,
+          provisions: playerStats.provisions,
+          honor: playerStats.honor,
+          inventory: inventory,
+          selected_martial_art: selectedMartialArt?.id || null,
+        }, {
+          onConflict: 'user_id,adventure_id'
+        });
+
+      toast.success("Játék mentve!");
+    } catch (error) {
+      console.error("Error saving game:", error);
+      toast.error("Hiba történt a mentés során");
+    }
   };
 
   const handleCharacterCreation = (newStats: {
