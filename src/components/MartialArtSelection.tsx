@@ -39,21 +39,15 @@ const MartialArtSelection = ({ martialArts, onSelect }: MartialArtSelectionProps
               <div className="grid gap-4">
                 {martialArts.map((art) => (
                   <Card 
-                    key={art.id} 
-                    className="p-6 hover:border-primary transition-colors cursor-pointer"
-                    onClick={() => onSelect(art)}
+                    key={art.name} 
+                    className="p-6 hover:border-primary transition-colors"
                   >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <h3 className="font-bold text-lg mb-2">{art.name}</h3>
-                          <p className="text-sm text-muted-foreground leading-relaxed">
-                            {art.description}
-                          </p>
-                        </div>
-                        <Button variant="outline" size="sm">
-                          Választ
-                        </Button>
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="font-bold text-lg mb-2">{art.name}</h3>
+                        <p className="text-sm text-muted-foreground leading-relaxed">
+                          {art.description}
+                        </p>
                       </div>
 
                       {/* Bonus indicators */}
@@ -79,6 +73,15 @@ const MartialArtSelection = ({ martialArts, onSelect }: MartialArtSelectionProps
                           </Badge>
                         )}
                       </div>
+
+                      <Button 
+                        variant="destructive" 
+                        size="lg"
+                        className="w-full"
+                        onClick={() => onSelect(art)}
+                      >
+                        Választ
+                      </Button>
                     </div>
                   </Card>
                 ))}
