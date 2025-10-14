@@ -141,6 +141,53 @@ const GamePlay = () => {
 
       setSections(sectionsMap);
 
+      // Load saved game if user is logged in
+      if (user) {
+        const { data: saveData, error: saveError } = await supabase
+          .from("game_saves")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("adventure_id", id)
+          .maybeSingle();
+
+        if (!saveError && saveData) {
+          // Restore game state from save
+          setCurrentSection(saveData.current_section);
+          setPlayerStats({
+            health: saveData.health,
+            maxHealth: adventureData.starting_health || 24,
+            skill: saveData.skill,
+            luck: saveData.luck,
+            maxLuck: adventureData.starting_luck || 10,
+            gold: saveData.gold,
+            provisions: saveData.provisions,
+            honor: saveData.honor
+          });
+          const inventoryData = saveData.inventory as any;
+          setInventory(Array.isArray(inventoryData) ? inventoryData : []);
+          setCharacterCreated(true);
+
+          // Restore martial art if exists
+          const martialArtsData = adventureData.martial_arts as any;
+          if (saveData.selected_martial_art && Array.isArray(martialArtsData)) {
+            const martialArt = martialArtsData.find(
+              (ma: any) => ma.id === saveData.selected_martial_art
+            );
+            if (martialArt) {
+              setSelectedMartialArt(martialArt);
+              setMartialArtSelected(true);
+              if (martialArt.bonus?.arrows) {
+                setArrows(martialArt.bonus.arrows);
+              }
+            }
+          } else if (!Array.isArray(martialArtsData) || martialArtsData.length === 0) {
+            setMartialArtSelected(true);
+          }
+
+          toast.success("Játék betöltve!");
+        }
+      }
+
     } catch (error) {
       console.error("Error loading adventure:", error);
       setAdventure(null);
