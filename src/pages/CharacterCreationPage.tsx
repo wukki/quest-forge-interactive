@@ -4,6 +4,32 @@ import CharacterCreation from "@/components/CharacterCreation";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
+interface InventoryItem {
+    name: string;
+    quantity: number;
+    type: 'weapon' | 'tool' | 'food';
+    modifiers?: {
+        damage?: number;
+        reusable?: boolean;
+        maxSkill?: number;
+        maxHealth?: number;
+        maxLuck?: number;
+        currentSkill?: number;
+        currentHealth?: number;
+        currentLuck?: number;
+    };
+}
+
+interface MartialArt {
+    id?: string;
+    name: string;
+    description: string;
+    skillBonus?: number;
+    luckBonus?: number;
+    healthBonus?: number;
+    items?: InventoryItem[];
+}
+
 const CharacterCreationPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -41,8 +67,8 @@ const CharacterCreationPage = () => {
 
   const handleCharacterComplete = async (
     stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number },
-    selectedMartialArt?: any,
-    inventory?: any[]
+    selectedMartialArt?: MartialArt,
+    inventory?: InventoryItem[]
   ) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();

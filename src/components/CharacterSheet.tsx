@@ -18,6 +18,16 @@ interface InventoryItem {
   };
 }
 
+interface MartialArt {
+    id?: string;
+    name: string;
+    description: string;
+    skillBonus?: number;
+    luckBonus?: number;
+    healthBonus?: number;
+    items?: InventoryItem[];
+}
+
 interface CharacterSheetProps {
   playerStats: {
     health: number;
@@ -29,24 +39,15 @@ interface CharacterSheetProps {
     provisions: number;
     honor: number;
   };
-  inventory: (string | InventoryItem)[];
-  selectedMartialArt?: {
-    name: string;
-    description?: string;
-    skillBonus?: number;
-    luckBonus?: number;
-    healthBonus?: number;
-    items?: InventoryItem[];
-  } | string | null;
+  inventory: (InventoryItem)[];
+  selectedMartialArt?: MartialArt | null;
 }
 
 const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: CharacterSheetProps) => {
   const healthPercent = (playerStats.health / playerStats.maxHealth) * 100;
   const luckPercent = (playerStats.luck / playerStats.maxLuck) * 100;
 
-  const martialArtName = typeof selectedMartialArt === 'string'
-    ? selectedMartialArt
-    : selectedMartialArt?.name;
+  const martialArtName = selectedMartialArt?.name;
 
   const martialArtDetails = typeof selectedMartialArt === 'object' && selectedMartialArt !== null
     ? selectedMartialArt
