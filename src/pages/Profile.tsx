@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Heart, Zap, Shield, Coins, Apple, Scroll, Play, Trash2, User, BookOpen } from "lucide-react";
+import { Heart, Zap, Shield, Coins, Apple, Scroll, Play, Trash2, User, BookOpen, Upload, Camera } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,10 +39,15 @@ const Profile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [user, setUser] = useState<any>(null);
+  const [profile, setProfile] = useState<any>(null);
   const [saves, setSaves] = useState<GameSave[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedSave, setSelectedSave] = useState<string | null>(null);
+  const [nickname, setNickname] = useState("");
+  const [nicknameError, setNicknameError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     checkUser();
@@ -61,10 +68,30 @@ const Profile = () => {
       }
 
       setUser(user);
+      await loadProfile(user.id);
       await loadSaves(user.id);
     } catch (error) {
       console.error("Error checking user:", error);
       navigate("/auth");
+    }
+  };
+
+  const loadProfile = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (error && error.code !== 'PGRST116') throw error;
+      
+      if (data) {
+        setProfile(data);
+        setNickname(data.nickname || "");
+      }
+    } catch (error) {
+      console.error("Error loading profile:", error);
     }
   };
 
@@ -137,6 +164,132 @@ const Profile = () => {
     navigate("/");
   };
 
+  const validateNickname = (value: string): boolean => {
+    const regex = /^[a-zA-Z0-9_-]+$/;
+    if (!value) {
+      setNicknameError("");
+      return true;
+    }
+    if (!regex.test(value)) {
+      setNicknameError("Csak betűk, számok, - és _ karakterek használhatók");
+      return false;
+    }
+    setNicknameError("");
+    return true;
+  };
+
+  const handleNicknameChange = (value: string) => {
+    setNickname(value);
+    validateNickname(value);
+  };
+
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    try {
+      setUploading(true);
+      
+      if (!event.target.files || event.target.files.length === 0) {
+        return;
+      }
+
+      const file = event.target.files[0];
+      const fileExt = file.name.split('.').pop();
+      const filePath = `${user.id}/avatar.${fileExt}`;
+
+      // Delete old avatar if exists
+      if (profile?.avatar_url) {
+        const oldPath = profile.avatar_url.split('/').pop();
+        await supabase.storage.from('avatars').remove([`${user.id}/${oldPath}`]);
+      }
+
+      // Upload new avatar
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      // Update profile
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .upsert({
+          user_id: user.id,
+          avatar_url: publicUrl,
+          nickname: profile?.nickname
+        });
+
+      if (updateError) throw updateError;
+
+      setProfile({ ...profile, avatar_url: publicUrl });
+      
+      toast({
+        title: "Siker!",
+        description: "Profilkép feltöltve!",
+      });
+    } catch (error) {
+      console.error('Error uploading avatar:', error);
+      toast({
+        title: "Hiba",
+        description: "Nem sikerült feltölteni a profilképet.",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    if (!validateNickname(nickname)) return;
+
+    try {
+      setSaving(true);
+
+      // Check if nickname is already taken
+      if (nickname && nickname !== profile?.nickname) {
+        const { data: existing } = await supabase
+          .from('profiles')
+          .select('nickname')
+          .eq('nickname', nickname)
+          .maybeSingle();
+
+        if (existing) {
+          setNicknameError("Ez a becenév már foglalt");
+          return;
+        }
+      }
+
+      const { error } = await supabase
+        .from('profiles')
+        .upsert({
+          user_id: user.id,
+          nickname: nickname || null,
+          avatar_url: profile?.avatar_url
+        });
+
+      if (error) throw error;
+
+      setProfile({ ...profile, nickname });
+      
+      toast({
+        title: "Siker!",
+        description: "Profil mentve!",
+      });
+    } catch (error) {
+      console.error('Error saving profile:', error);
+      toast({
+        title: "Hiba",
+        description: "Nem sikerült menteni a profilt.",
+        variant: "destructive",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -151,21 +304,76 @@ const Profile = () => {
 
       <main className="flex-1 py-16 px-4">
         <div className="container mx-auto max-w-6xl space-y-8">
-          {/* User Info */}
+          {/* User Info & Profile Edit */}
           <Card className="p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                  <User className="w-8 h-8 text-primary" />
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h1 className="text-2xl font-bold">Profilom</h1>
+                <Button variant="outline" onClick={handleLogout}>
+                  Kijelentkezés
+                </Button>
+              </div>
+
+              <div className="flex flex-col md:flex-row gap-6">
+                {/* Avatar Section */}
+                <div className="flex flex-col items-center gap-4">
+                  <Avatar className="w-24 h-24">
+                    <AvatarImage src={profile?.avatar_url} alt="Profilkép" />
+                    <AvatarFallback>
+                      <User className="w-12 h-12" />
+                    </AvatarFallback>
+                  </Avatar>
+                  <Label htmlFor="avatar-upload" className="cursor-pointer">
+                    <div className="flex items-center gap-2 px-4 py-2 border rounded-md hover:bg-accent transition-colors">
+                      <Camera className="w-4 h-4" />
+                      <span className="text-sm">
+                        {uploading ? "Feltöltés..." : "Profilkép feltöltése"}
+                      </span>
+                    </div>
+                    <Input
+                      id="avatar-upload"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleAvatarUpload}
+                      disabled={uploading}
+                    />
+                  </Label>
                 </div>
-                <div>
-                  <h1 className="text-2xl font-bold">Profilom</h1>
-                  <p className="text-muted-foreground">{user?.email}</p>
+
+                {/* Profile Info Section */}
+                <div className="flex-1 space-y-4">
+                  <div>
+                    <Label className="text-muted-foreground">Email</Label>
+                    <p className="font-medium">{user?.email}</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="nickname">Becenév</Label>
+                    <Input
+                      id="nickname"
+                      type="text"
+                      placeholder="Válassz egy becenevet"
+                      value={nickname}
+                      onChange={(e) => handleNicknameChange(e.target.value)}
+                      className={nicknameError ? "border-destructive" : ""}
+                    />
+                    {nicknameError && (
+                      <p className="text-sm text-destructive">{nicknameError}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Csak betűk, számok, - és _ karakterek használhatók
+                    </p>
+                  </div>
+
+                  <Button
+                    onClick={handleSaveProfile}
+                    disabled={saving || !!nicknameError}
+                  >
+                    {saving ? "Mentés..." : "Profil mentése"}
+                  </Button>
                 </div>
               </div>
-              <Button variant="outline" onClick={handleLogout}>
-                Kijelentkezés
-              </Button>
             </div>
           </Card>
 
