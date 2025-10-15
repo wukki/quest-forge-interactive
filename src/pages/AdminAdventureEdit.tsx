@@ -25,21 +25,6 @@ const AdminAdventureEdit = () => {
     totalEnemies: 0,
     totalChoices: 0,
   });
-  interface InventoryItem {
-    name: string;
-    quantity: number;
-    type: 'weapon' | 'tool' | 'food';
-    modifiers?: {
-      damage?: number;
-      reusable?: boolean;
-      maxSkill?: number;
-      maxHealth?: number;
-      maxLuck?: number;
-      currentSkill?: number;
-      currentHealth?: number;
-      currentLuck?: number;
-    };
-  }
 
   const [adventure, setAdventure] = useState({
     title: "",
@@ -102,7 +87,7 @@ const AdminAdventureEdit = () => {
       setAdventure({
         ...data,
         starting_inventory: Array.isArray(data.starting_inventory) ? data.starting_inventory as unknown as InventoryItem[] : [],
-        martial_arts: Array.isArray(data.martial_arts) ? data.martial_arts as any[] : [],
+        martial_arts: Array.isArray(data.martial_arts) ? data.martial_arts as unknown as MartialArt[] : [],
         categories: Array.isArray(data.categories) ? data.categories as string[] : [],
       });
       await loadStats();

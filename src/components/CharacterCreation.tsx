@@ -6,39 +6,13 @@ import { Dices, Heart, Shield, Zap } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-interface InventoryItem {
-  name: string;
-  quantity: number;
-  type: 'weapon' | 'tool' | 'food';
-  modifiers?: {
-    damage?: number;
-    reusable?: boolean;
-    maxSkill?: number;
-    maxHealth?: number;
-    maxLuck?: number;
-    currentSkill?: number;
-    currentHealth?: number;
-    currentLuck?: number;
-  };
-}
-
-interface MartialArt {
-  id?: string;
-  name: string;
-  description: string;
-  skillBonus?: number;
-  luckBonus?: number;
-  healthBonus?: number;
-  items?: InventoryItem[];
-}
-
 interface CharacterCreationProps {
   martialArts?: MartialArt[];
-  startingInventory?: any[];
+  startingInventory?: InventoryItem[];
   onComplete: (
     stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number },
     selectedMartialArt?: MartialArt,
-    inventory?: any[]
+    inventory?: InventoryItem[]
   ) => void;
 }
 

@@ -22,7 +22,7 @@ const GamePlay = () => {
   const [loading, setLoading] = useState(true);
   const [characterCreated, setCharacterCreated] = useState(false);
   const [martialArtSelected, setMartialArtSelected] = useState(false);
-  const [selectedMartialArt, setSelectedMartialArt] = useState<any>(null);
+  const [selectedMartialArt, setSelectedMartialArt] = useState<MartialArt>(null);
   const [arrows, setArrows] = useState<any>(null);
   const [currentSection, setCurrentSection] = useState(1);
   const [currentSaveId, setCurrentSaveId] = useState<string | null>(null);
@@ -36,7 +36,7 @@ const GamePlay = () => {
     provisions: 10,
     honor: 10
   });
-  const [inventory, setInventory] = useState<any[]>([]);
+  const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [diceResult, setDiceResult] = useState<number | null>(null);
   const [isRolling, setIsRolling] = useState(false);
   const [gameState, setGameState] = useState<Record<string, any>>({});
@@ -53,16 +53,16 @@ const GamePlay = () => {
   useEffect(() => {
     if (adventure && !characterCreated) {
       setPlayerStats({
-        health: adventure.starting_health || 24,
-        maxHealth: adventure.starting_health || 24,
-        skill: adventure.starting_skill || 12,
-        luck: adventure.starting_luck || 10,
-        maxLuck: adventure.starting_luck || 10,
-        gold: adventure.starting_gold || 0,
-        provisions: adventure.starting_provisions || 10,
-        honor: adventure.starting_honor || 10
+        health: adventure.starting_health,
+        maxHealth: adventure.starting_health,
+        skill: adventure.starting_skill,
+        luck: adventure.starting_luck,
+        maxLuck: adventure.starting_luck,
+        gold: adventure.starting_gold,
+        provisions: adventure.starting_provisions,
+        honor: adventure.starting_honor
       });
-      setInventory(adventure.starting_inventory || []);
+      setInventory(adventure.starting_inventory);
       setCharacterCreated(true);
     }
   }, [adventure, characterCreated]);
@@ -169,23 +169,23 @@ const GamePlay = () => {
           setCurrentSection(saveData.current_section);
           setPlayerStats({
             health: saveData.health,
-            maxHealth: adventureData.starting_health || 24,
+            maxHealth: adventureData.starting_health,
             skill: saveData.skill,
             luck: saveData.luck,
-            maxLuck: adventureData.starting_luck || 10,
+            maxLuck: adventureData.starting_luck,
             gold: saveData.gold,
             provisions: saveData.provisions,
             honor: saveData.honor
           });
-          const inventoryData = saveData.inventory as any;
+          const inventoryData = saveData.inventory as unknown as InventoryItem[];
           setInventory(Array.isArray(inventoryData) ? inventoryData : []);
           setCharacterCreated(true);
 
           // Restore martial art if exists
-          const martialArtsData = adventureData.martial_arts as any;
+          const martialArtsData = adventureData.martial_arts as unknown as MartialArt[];
           if (saveData.selected_martial_art && Array.isArray(martialArtsData)) {
             const martialArt = martialArtsData.find(
-              (ma: any) => ma.name === saveData.selected_martial_art
+              (ma) => ma.name === saveData.selected_martial_art
             );
             if (martialArt) {
               setSelectedMartialArt(martialArt);
@@ -205,35 +205,6 @@ const GamePlay = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleMartialArtSelection = (martialArt: any) => {
-    setSelectedMartialArt(martialArt);
-
-    // Apply stat bonuses
-    if (martialArt.skillBonus || martialArt.luckBonus || martialArt.healthBonus) {
-      setPlayerStats(prev => ({
-        ...prev,
-        skill: prev.skill + (martialArt.skillBonus || 0),
-        luck: prev.luck + (martialArt.luckBonus || 0),
-        maxLuck: prev.maxLuck + (martialArt.luckBonus || 0),
-        health: prev.health + (martialArt.healthBonus || 0),
-        maxHealth: prev.maxHealth + (martialArt.healthBonus || 0),
-      }));
-    }
-
-    // Add items to inventory
-    if (martialArt.items && Array.isArray(martialArt.items)) {
-      const itemsToAdd = martialArt.items.map((item: any) => {
-        // If it's already a string, keep it as is
-        if (typeof item === 'string') return item;
-        // If it's an InventoryItem object, keep it as is
-        return item;
-      });
-      setInventory(prev => [...prev, ...itemsToAdd]);
-    }
-
-    setMartialArtSelected(true);
   };
 
   const rollDice = () => {
@@ -261,7 +232,7 @@ const GamePlay = () => {
         .map((s: string) => s.trim().toLowerCase()) || [];
 
       if (!userInput || !expectedInputs.includes(userInput)) {
-        toast.error("Helytelen válasz! Próbáld újra.");
+        toast.error("Helytelen válasz!");
         if (choice.next_section_on_failure) {
           setCurrentSection(choice.next_section_on_failure);
           setInputAnswers(prev => {

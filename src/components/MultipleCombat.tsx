@@ -5,25 +5,8 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Sword, Shield, Skull, Heart } from "lucide-react";
 
-interface Enemy {
-  id: number;
-  name: string;
-  health: number;
-  maxHealth: number;
-  skill: number;
-  isAlive: boolean;
-}
-
 interface MultipleCombatProps {
-  enemies: Array<{
-    name: string;
-    health: number;
-    skill: number;
-    rewards?: {
-      gold?: number;
-      items?: string[];
-    };
-  }>;
+  enemies: Enemy[];
   playerStats: {
     health: number;
     skill: number;
@@ -34,11 +17,7 @@ interface MultipleCombatProps {
   onPlayerDamage: (damage: number) => void;
   onLuckChange?: (change: number) => void;
   onReward?: (rewards: { gold: number; items: string[] }) => void;
-  martialArt?: {
-    id: string;
-    name: string;
-    bonus: any;
-  };
+  martialArt?: MartialArt;
   arrows?: {
     willow: number;
     piercing: number;
@@ -269,23 +248,6 @@ const MultipleCombat = ({
     const stillAlive = newEnemies.filter(e => e.isAlive);
     if (stillAlive.length === 0) {
       setMessage("🎉 Győzelem! Minden ellenséget legyőztél!");
-      
-      // Jutalmak összegyűjtése
-      if (onReward) {
-        let totalGold = 0;
-        let allItems: string[] = [];
-        
-        initialEnemies.forEach((enemy) => {
-          if (enemy.rewards) {
-            totalGold += enemy.rewards.gold || 0;
-            allItems = [...allItems, ...(enemy.rewards.items || [])];
-          }
-        });
-        
-        if (totalGold > 0 || allItems.length > 0) {
-          onReward({ gold: totalGold, items: allItems });
-        }
-      }
       
       setTimeout(() => onVictory(), 2000);
     } else if (playerStats.health - damageToPlayer <= 0) {
