@@ -30,35 +30,37 @@ const AdminUsers = () => {
   const loadUsers = async () => {
     setLoading(true);
     
-    // Get all user roles
-    const { data: rolesData, error: rolesError } = await supabase
-      .from("user_roles")
-      .select("*");
+    try {
+      // Get current session for authorization
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        toast.error("Nincs bejelentkezve");
+        setLoading(false);
+        return;
+      }
 
-    if (rolesError) {
+      // Call the edge function to get users with roles
+      const { data, error } = await supabase.functions.invoke('list-users', {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      });
+
+      if (error) {
+        console.error("Error fetching users:", error);
+        toast.error("Hiba történt a felhasználók betöltésekor");
+        setLoading(false);
+        return;
+      }
+
+      setUsers(data.users || []);
+    } catch (error) {
+      console.error("Error in loadUsers:", error);
       toast.error("Hiba történt a felhasználók betöltésekor");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    // Get user emails from auth.users via admin API
-    const { data: { users: authUsers }, error: authError } = await supabase.auth.admin.listUsers();
-
-    if (authError) {
-      console.error("Error fetching auth users:", authError);
-    }
-
-    // Combine role data with email information
-    const usersWithEmail = rolesData?.map(role => {
-      const authUser = authUsers?.find((u: any) => u.id === role.user_id);
-      return {
-        ...role,
-        user_email: authUser?.email || "Ismeretlen"
-      };
-    }) || [];
-
-    setUsers(usersWithEmail);
-    setLoading(false);
   };
 
   const toggleAdminRole = async (userId: string, currentRole: string) => {
