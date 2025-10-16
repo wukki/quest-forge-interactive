@@ -61,7 +61,6 @@ const CharacterCreationPage = () => {
         .upsert({
           user_id: user.id,
           adventure_id: id,
-          save_name: `Mentés - ${new Date().toLocaleString('hu-HU')}`,
           health: stats.health,
           skill: stats.skill,
           luck: stats.luck,
