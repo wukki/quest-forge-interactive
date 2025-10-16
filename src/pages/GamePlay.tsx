@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {useNavigate, useParams} from "react-router-dom";
+import {useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
@@ -14,6 +14,7 @@ import {supabase} from "@/integrations/supabase/client";
 const GamePlay = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   // All useState hooks
   const [adventure, setAdventure] = useState<any>(null);
@@ -24,6 +25,7 @@ const GamePlay = () => {
   const [selectedMartialArt, setSelectedMartialArt] = useState<any>(null);
   const [arrows, setArrows] = useState<any>(null);
   const [currentSection, setCurrentSection] = useState(1);
+  const [currentSaveId, setCurrentSaveId] = useState<string | null>(null);
   const [playerStats, setPlayerStats] = useState({
     health: 24,
     maxHealth: 24,
@@ -142,14 +144,27 @@ const GamePlay = () => {
 
       // Load saved game if user is logged in
       if (user) {
-        const { data: saveData, error: saveError } = await supabase
+        const saveId = searchParams.get('saveId');
+        let saveQuery = supabase
           .from("game_saves")
           .select("*")
           .eq("user_id", user.id)
-          .eq("adventure_id", id)
-          .maybeSingle();
+          .eq("adventure_id", id);
+
+        if (saveId) {
+          // Load specific save by ID
+          saveQuery = saveQuery.eq("id", saveId);
+        } else {
+          // Load most recent save
+          saveQuery = saveQuery.order('updated_at', { ascending: false }).limit(1);
+        }
+
+        const { data: saveData, error: saveError } = await saveQuery.maybeSingle();
 
         if (!saveError && saveData) {
+          // Store the save ID for future updates
+          setCurrentSaveId(saveData.id);
+          
           // Restore game state from save
           setCurrentSection(saveData.current_section);
           setPlayerStats({
@@ -325,23 +340,22 @@ const GamePlay = () => {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) return;
 
-        await supabase
-          .from("game_saves")
-          .upsert({
-            user_id: user.id,
-            adventure_id: id,
-            current_section: choice.next_section,
-            health: playerStats.health + (choice.consequence_health || 0),
-            skill: playerStats.skill + (choice.consequence_skill || 0),
-            luck: playerStats.luck + (choice.consequence_luck || 0),
-            gold: playerStats.gold,
-            provisions: playerStats.provisions,
-            honor: playerStats.honor + (choice.consequence_honor || 0),
-            inventory: inventory,
-            selected_martial_art: selectedMartialArt?.name || null,
-          }, {
-            onConflict: 'user_id,adventure_id'
-          });
+        if (currentSaveId) {
+          await supabase
+            .from("game_saves")
+            .update({
+              current_section: choice.next_section,
+              health: playerStats.health + (choice.consequence_health || 0),
+              skill: playerStats.skill + (choice.consequence_skill || 0),
+              luck: playerStats.luck + (choice.consequence_luck || 0),
+              gold: playerStats.gold,
+              provisions: playerStats.provisions,
+              honor: playerStats.honor + (choice.consequence_honor || 0),
+              inventory: inventory,
+              selected_martial_art: selectedMartialArt?.name || null,
+            })
+            .eq('id', currentSaveId);
+        }
       } catch (error) {
         console.error("Error auto-saving game:", error);
       }
@@ -363,23 +377,22 @@ const GamePlay = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      await supabase
-        .from("game_saves")
-        .upsert({
-          user_id: user.id,
-          adventure_id: id,
-          current_section: currentSection,
-          health: playerStats.health,
-          skill: playerStats.skill,
-          luck: playerStats.luck,
-          gold: playerStats.gold,
-          provisions: playerStats.provisions,
-          honor: playerStats.honor,
-          inventory: inventory,
-          selected_martial_art: selectedMartialArt?.name || null,
-        }, {
-          onConflict: 'user_id,adventure_id'
-        });
+      if (currentSaveId) {
+        await supabase
+          .from("game_saves")
+          .update({
+            current_section: currentSection,
+            health: playerStats.health,
+            skill: playerStats.skill,
+            luck: playerStats.luck,
+            gold: playerStats.gold,
+            provisions: playerStats.provisions,
+            honor: playerStats.honor,
+            inventory: inventory,
+            selected_martial_art: selectedMartialArt?.name || null,
+          })
+          .eq('id', currentSaveId);
+      }
 
       toast.success("Játék mentve!");
     } catch (error) {

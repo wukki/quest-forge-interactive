@@ -30,7 +30,7 @@ const AdventureDetail = () => {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [showContinueDialog, setShowContinueDialog] = useState(false);
-  const [existingSave, setExistingSave] = useState<any>(null);
+  const [existingSaves, setExistingSaves] = useState<any[]>([]);
 
   useEffect(() => {
     checkAdminAndLoadAdventure();
@@ -136,13 +136,13 @@ const AdventureDetail = () => {
       .select("*")
       .eq("user_id", user.id)
       .eq("adventure_id", id)
-      .maybeSingle();
+      .order('updated_at', { ascending: false });
 
     setIsStarting(false);
 
-    if (saveData) {
+    if (saveData && saveData.length > 0) {
       // Ha van mentés, mutassuk a dialógust
-      setExistingSave(saveData);
+      setExistingSaves(saveData);
       setShowContinueDialog(true);
     } else {
       // Ha nincs mentés, karaktergenerálásra
@@ -150,30 +150,43 @@ const AdventureDetail = () => {
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = (saveId: string) => {
     setShowContinueDialog(false);
-    navigate(`/jatek/${id}`);
+    navigate(`/jatek/${id}?saveId=${saveId}`);
   };
 
-  const handleNewGame = async () => {
-    if (!existingSave) return;
-    
+  const handleNewGame = () => {
+    setShowContinueDialog(false);
+    navigate(`/kaland/${id}/karakter`);
+  };
+
+  const handleDeleteSave = async (saveId: string) => {
     try {
-      // Töröljük a régi mentést
       const { error } = await supabase
         .from("game_saves")
         .delete()
-        .eq("id", existingSave.id);
+        .eq("id", saveId);
 
       if (error) throw error;
 
-      setShowContinueDialog(false);
-      navigate(`/kaland/${id}/karakter`);
+      // Frissítjük a mentések listáját
+      setExistingSaves(prev => prev.filter(save => save.id !== saveId));
+      
+      toast({
+        title: "Siker",
+        description: "Mentés törölve.",
+      });
+
+      // Ha ez volt az utolsó mentés, zárjuk be a dialogot
+      if (existingSaves.length === 1) {
+        setShowContinueDialog(false);
+        navigate(`/kaland/${id}/karakter`);
+      }
     } catch (error) {
       console.error("Error deleting save:", error);
       toast({
         title: "Hiba",
-        description: "Nem sikerült törölni a korábbi mentést.",
+        description: "Nem sikerült törölni a mentést.",
         variant: "destructive",
       });
     }
@@ -322,21 +335,52 @@ const AdventureDetail = () => {
 
       {/* Continue or New Game Dialog */}
       <AlertDialog open={showContinueDialog} onOpenChange={setShowContinueDialog}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Megkezdett kaland</AlertDialogTitle>
+            <AlertDialogTitle>Mentett játékok</AlertDialogTitle>
             <AlertDialogDescription>
-              Már van egy megkezdett játékod ebből a kalandból. Mit szeretnél tenni?
+              Válassz egy mentett játékot a folytatáshoz, vagy kezdj új játékot.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          
+          <div className="max-h-[400px] overflow-y-auto space-y-2 py-4">
+            {existingSaves.map((save) => (
+              <Card key={save.id} className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex-1">
+                    <h4 className="font-semibold">{save.save_name}</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Szekció: {save.current_section} | 
+                      Élet: {save.health} | 
+                      Ügyesség: {save.skill} | 
+                      Szerencse: {save.luck}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Utolsó mentés: {new Date(save.updated_at).toLocaleString('hu-HU')}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button onClick={() => handleContinue(save.id)}>
+                      Folytatás
+                    </Button>
+                    <Button 
+                      variant="destructive" 
+                      size="sm"
+                      onClick={() => handleDeleteSave(save.id)}
+                    >
+                      Törlés
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+
           <AlertDialogFooter>
             <AlertDialogCancel>Mégse</AlertDialogCancel>
-            <Button variant="outline" onClick={handleNewGame}>
+            <Button onClick={handleNewGame}>
               Új játék
             </Button>
-            <AlertDialogAction onClick={handleContinue}>
-              Folytatás
-            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

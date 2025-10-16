@@ -58,7 +58,7 @@ const CharacterCreationPage = () => {
 
       const { error } = await supabase
         .from("game_saves")
-        .upsert({
+        .insert({
           user_id: user.id,
           adventure_id: id,
           save_name: `Mentés - ${new Date().toLocaleString('hu-HU')}`,
@@ -71,8 +71,6 @@ const CharacterCreationPage = () => {
           inventory: adventure?.starting_inventory || [],
           selected_martial_art: selectedMartialArt?.id || null,
           current_section: 1,
-        }, {
-          onConflict: 'user_id,adventure_id'
         });
 
       if (error) throw error;

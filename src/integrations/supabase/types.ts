@@ -221,6 +221,7 @@ export type Database = {
           inventory: Json | null
           luck: number
           provisions: number
+          save_name: string
           selected_martial_art: string | null
           skill: number
           updated_at: string | null
@@ -237,6 +238,7 @@ export type Database = {
           inventory?: Json | null
           luck: number
           provisions?: number
+          save_name: string
           selected_martial_art?: string | null
           skill: number
           updated_at?: string | null
@@ -253,6 +255,7 @@ export type Database = {
           inventory?: Json | null
           luck?: number
           provisions?: number
+          save_name?: string
           selected_martial_art?: string | null
           skill?: number
           updated_at?: string | null
