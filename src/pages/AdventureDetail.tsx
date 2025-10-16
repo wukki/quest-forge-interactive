@@ -4,6 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { ArrowLeft, TrendingUp, Play, BookOpen, Heart, Shield, Zap, Coins, Apple, Scroll } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -19,6 +29,8 @@ const AdventureDetail = () => {
   const [adventure, setAdventure] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [showContinueDialog, setShowContinueDialog] = useState(false);
+  const [existingSave, setExistingSave] = useState<any>(null);
 
   useEffect(() => {
     checkAdminAndLoadAdventure();
@@ -113,24 +125,57 @@ const AdventureDetail = () => {
         description: "A kaland indításához be kell jelentkezned!",
         variant: "destructive",
       });
+      setIsStarting(false);
       navigate("/auth");
       return;
     }
 
     // Ellenőrizzük, van-e már mentés
-    const { data: existingSave } = await supabase
+    const { data: saveData } = await supabase
       .from("game_saves")
       .select("*")
       .eq("user_id", user.id)
       .eq("adventure_id", id)
       .maybeSingle();
 
-    if (existingSave) {
-      // Ha van mentés, irányítsunk a játékhoz
-      navigate(`/jatek/${id}`);
+    setIsStarting(false);
+
+    if (saveData) {
+      // Ha van mentés, mutassuk a dialógust
+      setExistingSave(saveData);
+      setShowContinueDialog(true);
     } else {
       // Ha nincs mentés, karaktergenerálásra
       navigate(`/kaland/${id}/karakter`);
+    }
+  };
+
+  const handleContinue = () => {
+    setShowContinueDialog(false);
+    navigate(`/jatek/${id}`);
+  };
+
+  const handleNewGame = async () => {
+    if (!existingSave) return;
+    
+    try {
+      // Töröljük a régi mentést
+      const { error } = await supabase
+        .from("game_saves")
+        .delete()
+        .eq("id", existingSave.id);
+
+      if (error) throw error;
+
+      setShowContinueDialog(false);
+      navigate(`/kaland/${id}/karakter`);
+    } catch (error) {
+      console.error("Error deleting save:", error);
+      toast({
+        title: "Hiba",
+        description: "Nem sikerült törölni a korábbi mentést.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -274,6 +319,27 @@ const AdventureDetail = () => {
       </main>
 
       <Footer />
+
+      {/* Continue or New Game Dialog */}
+      <AlertDialog open={showContinueDialog} onOpenChange={setShowContinueDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Megkezdett kaland</AlertDialogTitle>
+            <AlertDialogDescription>
+              Már van egy megkezdett játékod ebből a kalandból. Mit szeretnél tenni?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Mégse</AlertDialogCancel>
+            <Button variant="outline" onClick={handleNewGame}>
+              Új játék
+            </Button>
+            <AlertDialogAction onClick={handleContinue}>
+              Folytatás
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
