@@ -220,6 +220,8 @@ const Profile = () => {
           user_id: user.id,
           avatar_url: publicUrl,
           nickname: profile?.nickname
+        }, {
+          onConflict: 'user_id'
         });
 
       if (updateError) throw updateError;
@@ -268,6 +270,8 @@ const Profile = () => {
           user_id: user.id,
           nickname: nickname || null,
           avatar_url: profile?.avatar_url
+        }, {
+          onConflict: 'user_id'
         });
 
       if (error) throw error;
