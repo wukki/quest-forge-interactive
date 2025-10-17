@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Sword, Shield, Skull, Heart } from "lucide-react";
+import { Heart, Shield, Skull, Sword } from "lucide-react";
 
 interface MultipleCombatProps {
   enemies: Enemy[];
@@ -16,28 +16,17 @@ interface MultipleCombatProps {
   onDefeat: () => void;
   onPlayerDamage: (damage: number) => void;
   onLuckChange?: (change: number) => void;
-  onReward?: (rewards: { gold: number; items: string[] }) => void;
   martialArt?: MartialArt;
-  arrows?: {
-    willow: number;
-    piercing: number;
-    armor: number;
-    whistling: number;
-  };
-  onArrowsChange?: (arrows: any) => void;
 }
 
-const MultipleCombat = ({ 
-  enemies: initialEnemies, 
-  playerStats, 
-  onVictory, 
+const MultipleCombat = ({
+  enemies: initialEnemies,
+  playerStats,
+  onVictory,
   onDefeat,
   onPlayerDamage,
   onLuckChange,
-  onReward,
   martialArt,
-  arrows,
-  onArrowsChange
 }: MultipleCombatProps) => {
   const [enemies, setEnemies] = useState<Enemy[]>(
     initialEnemies.map((enemy, index) => ({
@@ -53,8 +42,8 @@ const MultipleCombat = ({
   const [round, setRound] = useState(1);
   const [message, setMessage] = useState("Több ellenség áll előtted! Válassz egyet, akit megtámadsz!");
   const [combatRolls, setCombatRolls] = useState<{
-    playerRolls: Array<{ enemyIndex: number; roll: number; strength: number }>;
-    enemyRolls: Array<{ index: number; roll: number; strength: number }>;
+    playerRolls: CombatRoll[];
+    enemyRolls: CombatRoll[];
   } | null>(null);
   const [isAttacking, setIsAttacking] = useState(false);
   const [autoUseLuck, setAutoUseLuck] = useState(false);
@@ -90,13 +79,13 @@ const MultipleCombat = ({
           strength: enemy.skill + diceRoll
         };
       })
-      .filter(r => r !== null) as Array<{ index: number; roll: number; strength: number }>;
+      .filter(r => r !== null) as CombatRoll[];
 
     // Játékos minden élő ellenséghez külön dob
     const playerRolls = enemyRolls.map(enemyRoll => {
       const diceRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
       return {
-        enemyIndex: enemyRoll.index,
+        index: enemyRoll.index,
         roll: diceRoll,
         strength: playerStats.skill + diceRoll
       };
@@ -120,7 +109,7 @@ const MultipleCombat = ({
         const enemy = newEnemies[enemyRoll.index];
         if (!enemy.isAlive) return;
 
-        const playerRoll = playerRolls.find(r => r.enemyIndex === enemyRoll.index);
+        const playerRoll = playerRolls.find(r => r.index === enemyRoll.index);
         if (!playerRoll) return;
 
         if (enemyRoll.index === enemyIndex) {
@@ -185,9 +174,9 @@ const MultipleCombat = ({
           // Automatikus szerencse tesztelés
           const luckRoll = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
           const success = luckRoll <= playerStats.luck;
-          
+
           setLuckTestResult({ roll: luckRoll, success });
-          
+
           // SZERENCSE pont levonása
           if (onLuckChange) {
             onLuckChange(-1);
@@ -393,10 +382,10 @@ const MultipleCombat = ({
                 <div className="space-y-2 border-t pt-2 mt-2">
                   <div className="text-xs text-muted-foreground text-center">Dobások:</div>
                   {combatRolls.playerRolls.map((playerRoll) => {
-                    const enemy = enemies[playerRoll.enemyIndex];
+                    const enemy = enemies[playerRoll.index];
                     return (
-                      <div key={playerRoll.enemyIndex} className={`text-center p-2 rounded ${
-                        playerRoll.enemyIndex === selectedEnemyIndex ? 'bg-primary/20' : 'bg-muted/50'
+                      <div key={playerRoll.index} className={`text-center p-2 rounded ${
+                        playerRoll.index === selectedEnemyIndex ? 'bg-primary/20' : 'bg-muted/50'
                       }`}>
                         <div className="text-xs text-muted-foreground">vs {enemy.name}</div>
                         <div className="font-bold text-2xl text-primary">{playerRoll.strength}</div>

@@ -36,4 +36,10 @@ declare global {
         skill: number;
         isAlive: boolean;
     }
+
+    interface CombatRoll {
+        index: number;
+        roll: number;
+        strength: number
+    }
 }
