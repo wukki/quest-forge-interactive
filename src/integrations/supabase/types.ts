@@ -220,6 +220,10 @@ export type Database = {
           id: string
           inventory: Json | null
           luck: number
+          max_health: number | null
+          max_honor: number | null
+          max_luck: number | null
+          max_skill: number | null
           provisions: number
           save_name: string
           selected_martial_art: string | null
@@ -237,6 +241,10 @@ export type Database = {
           id?: string
           inventory?: Json | null
           luck: number
+          max_health?: number | null
+          max_honor?: number | null
+          max_luck?: number | null
+          max_skill?: number | null
           provisions?: number
           save_name: string
           selected_martial_art?: string | null
@@ -254,6 +262,10 @@ export type Database = {
           id?: string
           inventory?: Json | null
           luck?: number
+          max_health?: number | null
+          max_honor?: number | null
+          max_luck?: number | null
+          max_skill?: number | null
           provisions?: number
           save_name?: string
           selected_martial_art?: string | null

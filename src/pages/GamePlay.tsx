@@ -30,11 +30,13 @@ const GamePlay = () => {
     health: 24,
     maxHealth: 24,
     skill: 12,
+    maxSkill: 12,
     luck: 10,
     maxLuck: 10,
     gold: 0,
     provisions: 10,
-    honor: 10
+    honor: 10,
+    maxHonor: 10
   });
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [diceResult, setDiceResult] = useState<number | null>(null);
@@ -56,11 +58,13 @@ const GamePlay = () => {
         health: adventure.starting_health,
         maxHealth: adventure.starting_health,
         skill: adventure.starting_skill,
+        maxSkill: adventure.starting_skill,
         luck: adventure.starting_luck,
         maxLuck: adventure.starting_luck,
         gold: adventure.starting_gold,
         provisions: adventure.starting_provisions,
-        honor: adventure.starting_honor
+        honor: adventure.starting_honor,
+        maxHonor: adventure.starting_honor
       });
       setInventory(adventure.starting_inventory);
       setCharacterCreated(true);
@@ -169,13 +173,15 @@ const GamePlay = () => {
           setCurrentSection(saveData.current_section);
           setPlayerStats({
             health: saveData.health,
-            maxHealth: adventureData.starting_health,
+            maxHealth: saveData.max_health || adventureData.starting_health,
             skill: saveData.skill,
+            maxSkill: saveData.max_skill || saveData.skill,
             luck: saveData.luck,
-            maxLuck: adventureData.starting_luck,
+            maxLuck: saveData.max_luck || adventureData.starting_luck,
             gold: saveData.gold,
             provisions: saveData.provisions,
-            honor: saveData.honor
+            honor: saveData.honor,
+            maxHonor: saveData.max_honor || saveData.honor
           });
           const inventoryData = saveData.inventory as unknown as InventoryItem[];
           setInventory(Array.isArray(inventoryData) ? inventoryData : []);
@@ -317,12 +323,16 @@ const GamePlay = () => {
             .update({
               current_section: choice.next_section,
               health: playerStats.health + (choice.consequence_health || 0),
+              max_health: playerStats.maxHealth,
               skill: playerStats.skill + (choice.consequence_skill || 0),
+              max_skill: playerStats.maxSkill,
               luck: playerStats.luck + (choice.consequence_luck || 0),
+              max_luck: playerStats.maxLuck,
               gold: playerStats.gold,
               provisions: playerStats.provisions,
               honor: playerStats.honor + (choice.consequence_honor || 0),
-            inventory: inventory as any,
+              max_honor: playerStats.maxHonor,
+              inventory: inventory as any,
               selected_martial_art: selectedMartialArt?.name || null,
             })
             .eq('id', currentSaveId);
@@ -354,11 +364,15 @@ const GamePlay = () => {
           .update({
             current_section: currentSection,
             health: playerStats.health,
+            max_health: playerStats.maxHealth,
             skill: playerStats.skill,
+            max_skill: playerStats.maxSkill,
             luck: playerStats.luck,
+            max_luck: playerStats.maxLuck,
             gold: playerStats.gold,
             provisions: playerStats.provisions,
             honor: playerStats.honor,
+            max_honor: playerStats.maxHonor,
             inventory: inventory as any,
             selected_martial_art: selectedMartialArt?.name || null,
           })
@@ -379,7 +393,14 @@ const GamePlay = () => {
     luck: number;
     maxLuck: number;
   }) => {
-    setPlayerStats({ ...newStats, gold: 0, provisions: 10, honor: 10 });
+    setPlayerStats({ 
+      ...newStats, 
+      maxSkill: newStats.skill,
+      gold: 0, 
+      provisions: 10, 
+      honor: 10,
+      maxHonor: 10
+    });
     setCharacterCreated(true);
   };
 
