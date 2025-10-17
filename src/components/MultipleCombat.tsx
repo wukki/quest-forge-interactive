@@ -5,11 +5,12 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Shield, Skull, Sword } from "lucide-react";
 
+type CombatStatus = 'IN_PROGRESS' | 'WIN' | 'DEATH';
+
 interface MultipleCombatProps {
   enemies: Enemy[];
   playerStats: PlayerStats;
-  onVictory: () => void;
-  onDefeat: () => void;
+  onCombatStatusChange: (status: CombatStatus) => void;
   onPlayerDamage: (damage: number) => void;
   onLuckChange?: (change: number) => void;
   martialArt?: MartialArt;
@@ -18,8 +19,7 @@ interface MultipleCombatProps {
 const MultipleCombat = ({
   enemies: initialEnemies,
   playerStats,
-  onVictory,
-  onDefeat,
+  onCombatStatusChange,
   onPlayerDamage,
   onLuckChange,
   martialArt,
@@ -233,15 +233,15 @@ const MultipleCombat = ({
     const stillAlive = newEnemies.filter(e => e.isAlive);
     if (stillAlive.length === 0) {
       setMessage("🎉 Győzelem! Minden ellenséget legyőztél!");
-      
-      setTimeout(() => onVictory(), 2000);
+      setTimeout(() => onCombatStatusChange('WIN'), 2000);
     } else if (playerStats.health - damageToPlayer <= 0) {
       setMessage("💀 Vereség... Az életerőd elfogyott.");
-      setTimeout(() => onDefeat(), 2000);
+      setTimeout(() => onCombatStatusChange('DEATH'), 2000);
     } else {
       setCombatRolls(null);
       setSelectedEnemyIndex(null);
       setIsAttacking(false);
+      onCombatStatusChange('IN_PROGRESS');
     }
   };
 

@@ -85,6 +85,37 @@ const GamePlay = () => {
     } else {
       setMultipleCombat(null);
     }
+
+    // Auto-save when opening a section
+    const autoSaveSection = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user || !currentSaveId) return;
+
+        await supabase
+          .from("game_saves")
+          .update({
+            current_section: currentSection,
+            health: playerStats.health,
+            max_health: playerStats.maxHealth,
+            skill: playerStats.skill,
+            max_skill: playerStats.maxSkill,
+            luck: playerStats.luck,
+            max_luck: playerStats.maxLuck,
+            gold: playerStats.gold,
+            provisions: playerStats.provisions,
+            honor: playerStats.honor,
+            max_honor: playerStats.maxHonor,
+            inventory: inventory as any,
+            selected_martial_art: selectedMartialArt?.name || null,
+          })
+          .eq('id', currentSaveId);
+      } catch (error) {
+        console.error("Error auto-saving section:", error);
+      }
+    };
+
+    autoSaveSection();
   }, [currentSection, currentStory]);
 
   // All functions
@@ -550,13 +581,15 @@ const GamePlay = () => {
                         enemies={multipleCombat.enemies}
                         playerStats={playerStats}
                         martialArt={selectedMartialArt}
-                        onVictory={() => {
-                          setMultipleCombat(null);
-                          setCurrentSection(multipleCombat.onVictory);
-                        }}
-                        onDefeat={() => {
-                          setMultipleCombat(null);
-                          setCurrentSection(multipleCombat.onDefeat);
+                        onCombatStatusChange={(status) => {
+                          if (status === 'WIN') {
+                            setMultipleCombat(null);
+                            setCurrentSection(multipleCombat.onVictory);
+                          } else if (status === 'DEATH') {
+                            setMultipleCombat(null);
+                            setCurrentSection(multipleCombat.onDefeat);
+                          }
+                          // IN_PROGRESS esetén nem csinálunk semmit
                         }}
                         onPlayerDamage={(damage) => {
                           setPlayerStats(prev => ({ ...prev, health: prev.health - damage }));
