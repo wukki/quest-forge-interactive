@@ -7,13 +7,11 @@ interface CharacterSheetProps {
     health: number;
     maxHealth: number;
     skill: number;
-    maxSkill?: number;
     luck: number;
     maxLuck: number;
     gold: number;
     provisions: number;
     honor: number;
-    maxHonor?: number;
   };
   inventory: (InventoryItem)[];
   selectedMartialArt?: MartialArt | null;
@@ -22,8 +20,6 @@ interface CharacterSheetProps {
 const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: CharacterSheetProps) => {
   const healthPercent = (playerStats.health / playerStats.maxHealth) * 100;
   const luckPercent = (playerStats.luck / playerStats.maxLuck) * 100;
-  const skillPercent = playerStats.maxSkill ? (playerStats.skill / playerStats.maxSkill) * 100 : 100;
-  const honorPercent = playerStats.maxHonor ? (playerStats.honor / playerStats.maxHonor) * 100 : 100;
 
   const martialArtName = selectedMartialArt?.name;
 
@@ -60,12 +56,9 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
                 <Zap className="w-4 h-4 text-accent" />
                 <span className="font-semibold text-sm">Ügyesség</span>
               </div>
-              <span className="text-sm font-bold">
-                {playerStats.skill}
-                {playerStats.maxSkill && ` / ${playerStats.maxSkill}`}
-              </span>
+              <span className="text-sm font-bold">{playerStats.skill}</span>
             </div>
-            <Progress value={skillPercent} className="h-2" />
+            <Progress value={100} className="h-2" />
           </div>
 
           {/* Luck */}
@@ -87,12 +80,9 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
                 <Scroll className="w-4 h-4 text-muted-foreground" />
                 <span className="font-semibold text-sm">Becsület</span>
               </div>
-              <span className="text-sm font-bold">
-                {playerStats.honor}
-                {playerStats.maxHonor && ` / ${playerStats.maxHonor}`}
-              </span>
+              <span className="text-sm font-bold">{playerStats.honor}</span>
             </div>
-            <Progress value={honorPercent} className="h-2" />
+            <Progress value={100} className="h-2" />
           </div>
         </div>
 

@@ -30,13 +30,11 @@ const GamePlay = () => {
     health: 24,
     maxHealth: 24,
     skill: 12,
-    maxSkill: 12,
     luck: 10,
     maxLuck: 10,
     gold: 0,
     provisions: 10,
-    honor: 10,
-    maxHonor: 20
+    honor: 10
   });
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [diceResult, setDiceResult] = useState<number | null>(null);
@@ -58,13 +56,11 @@ const GamePlay = () => {
         health: adventure.starting_health,
         maxHealth: adventure.starting_health,
         skill: adventure.starting_skill,
-        maxSkill: adventure.starting_skill,
         luck: adventure.starting_luck,
         maxLuck: adventure.starting_luck,
         gold: adventure.starting_gold,
         provisions: adventure.starting_provisions,
-        honor: adventure.starting_honor,
-        maxHonor: 20
+        honor: adventure.starting_honor
       });
       setInventory(adventure.starting_inventory);
       setCharacterCreated(true);
@@ -175,13 +171,11 @@ const GamePlay = () => {
             health: saveData.health,
             maxHealth: adventureData.starting_health,
             skill: saveData.skill,
-            maxSkill: adventureData.starting_skill,
             luck: saveData.luck,
             maxLuck: adventureData.starting_luck,
             gold: saveData.gold,
             provisions: saveData.provisions,
-            honor: saveData.honor,
-            maxHonor: 20
+            honor: saveData.honor
           });
           const inventoryData = saveData.inventory as unknown as InventoryItem[];
           setInventory(Array.isArray(inventoryData) ? inventoryData : []);
@@ -385,7 +379,7 @@ const GamePlay = () => {
     luck: number;
     maxLuck: number;
   }) => {
-    setPlayerStats({ ...newStats, maxSkill: newStats.skill, maxHonor: 20, gold: 0, provisions: 10, honor: 10 });
+    setPlayerStats({ ...newStats, gold: 0, provisions: 10, honor: 10 });
     setCharacterCreated(true);
   };
 
