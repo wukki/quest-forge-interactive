@@ -3,18 +3,7 @@ import { Progress } from "@/components/ui/progress";
 import { Apple, Coins, Heart, Package, Scroll, Shield, Sparkles, Zap } from "lucide-react";
 
 interface CharacterSheetProps {
-  playerStats: {
-    health: number;
-    maxHealth: number;
-    skill: number;
-    maxSkill: number;
-    luck: number;
-    maxLuck: number;
-    gold: number;
-    provisions: number;
-    honor: number;
-    maxHonor: number;
-  };
+  playerStats: PlayerStats;
   inventory: (InventoryItem)[];
   selectedMartialArt?: MartialArt | null;
 }

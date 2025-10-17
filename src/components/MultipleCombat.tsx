@@ -7,11 +7,7 @@ import { Heart, Shield, Skull, Sword } from "lucide-react";
 
 interface MultipleCombatProps {
   enemies: Enemy[];
-  playerStats: {
-    health: number;
-    skill: number;
-    luck: number;
-  };
+  playerStats: PlayerStats;
   onVictory: () => void;
   onDefeat: () => void;
   onPlayerDamage: (damage: number) => void;
@@ -370,11 +366,11 @@ const MultipleCombat = ({
               <div className="flex items-center gap-2">
                 <Heart className="w-3 h-3 text-primary" />
                 <Progress
-                  value={(playerStats.health / playerStats.health) * 100}
+                  value={(playerStats.health / playerStats.maxHealth) * 100}
                   className="flex-1 h-1"
                 />
                 <span className="text-xs font-bold whitespace-nowrap">
-                  {playerStats.health}
+                    {playerStats.health}/{playerStats.maxHealth}
                 </span>
               </div>
 

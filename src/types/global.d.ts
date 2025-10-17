@@ -42,4 +42,17 @@ declare global {
         roll: number;
         strength: number
     }
+
+    interface PlayerStats {
+        health: number;
+        maxHealth: number;
+        skill: number;
+        maxSkill: number;
+        luck: number;
+        maxLuck: number;
+        gold: number;
+        provisions: number;
+        honor: number;
+        maxHonor: number;
+    }
 }
