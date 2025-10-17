@@ -69,7 +69,7 @@ const CharacterCreationPage = () => {
           honor: adventure?.starting_honor || 10,
           gold: adventure?.starting_gold || 10,
           provisions: adventure?.starting_provisions || 10,
-          inventory: inventory || [],
+          inventory: (inventory || []) as any,
           selected_martial_art: selectedMartialArt?.name || null,
           current_section: 1,
         });

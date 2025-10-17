@@ -322,7 +322,7 @@ const GamePlay = () => {
               gold: playerStats.gold,
               provisions: playerStats.provisions,
               honor: playerStats.honor + (choice.consequence_honor || 0),
-              inventory: inventory,
+            inventory: inventory as any,
               selected_martial_art: selectedMartialArt?.name || null,
             })
             .eq('id', currentSaveId);
@@ -359,7 +359,7 @@ const GamePlay = () => {
             gold: playerStats.gold,
             provisions: playerStats.provisions,
             honor: playerStats.honor,
-            inventory: inventory,
+            inventory: inventory as any,
             selected_martial_art: selectedMartialArt?.name || null,
           })
           .eq('id', currentSaveId);
@@ -529,8 +529,6 @@ const GamePlay = () => {
                         enemies={multipleCombat.enemies}
                         playerStats={playerStats}
                         martialArt={selectedMartialArt}
-                        arrows={arrows}
-                        onArrowsChange={setArrows}
                         onVictory={() => {
                           setMultipleCombat(null);
                           setCurrentSection(multipleCombat.onVictory);
@@ -547,14 +545,6 @@ const GamePlay = () => {
                             ...prev,
                             luck: Math.max(0, Math.min(prev.luck + change, prev.maxLuck))
                           }));
-                        }}
-                        onReward={(rewards) => {
-                          if (rewards.items.length > 0) {
-                            setInventory(prev => [...prev, ...rewards.items]);
-                          }
-                          if (rewards.gold > 0) {
-                            setPlayerStats(prev => ({ ...prev, gold: prev.gold + rewards.gold }));
-                          }
                         }}
                       />
                     </div>
