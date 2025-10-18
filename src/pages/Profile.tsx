@@ -126,8 +126,8 @@ const Profile = () => {
     }
   };
 
-  const handleContinue = (adventureId: string) => {
-    navigate(`/jatek/${adventureId}`);
+  const handleContinue = (adventureId: string, saveId: string) => {
+    navigate(`/jatek/${adventureId}?saveId=${saveId}`);
   };
 
   const handleDelete = async () => {
@@ -487,7 +487,7 @@ const Profile = () => {
                       <div className="flex gap-2 pt-2">
                         <Button
                           className="flex-1"
-                          onClick={() => handleContinue(save.adventure_id)}
+                          onClick={() => handleContinue(save.adventure_id, save.id)}
                         >
                           <Play className="w-4 h-4 mr-2" />
                           Folytatás
