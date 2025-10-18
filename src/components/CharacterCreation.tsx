@@ -1,14 +1,19 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Dices, Heart, Shield, Zap } from "lucide-react";
+import {useState} from "react";
+import {Button} from "@/components/ui/button";
+import {Card} from "@/components/ui/card";
+import {Badge} from "@/components/ui/badge";
+import {Dices, Heart, Shield, Zap} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 interface CharacterCreationProps {
   martialArts?: MartialArt[];
   startingInventory?: InventoryItem[];
+  startingSkills?: {
+      skill: number | null;
+      health: number | null;
+      luck: number | null;
+  };
   onComplete: (
     stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number },
     selectedMartialArt?: MartialArt,
@@ -16,7 +21,7 @@ interface CharacterCreationProps {
   ) => void;
 }
 
-const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplete }: CharacterCreationProps) => {
+const CharacterCreation = ({ martialArts = [], startingInventory = [],startingSkills, onComplete }: CharacterCreationProps) => {
   const [stats, setStats] = useState<{
     skill: number | null;
     health: number | null;
@@ -70,9 +75,9 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
     }, 100);
   };
 
-  const rollSkill = () => animateRoll("skill", 1, 6);
-  const rollHealth = () => animateRoll("health", 2, 12);
-  const rollLuck = () => animateRoll("luck", 1, 6);
+  const rollSkill = () => animateRoll("skill", 1, startingSkills.skill);
+  const rollHealth = () => animateRoll("health", 2, startingSkills.health);
+  const rollLuck = () => animateRoll("luck", 1, startingSkills.luck);
 
   const handleStart = () => {
     if (!stats.skill || !stats.health || !stats.luck) return;
@@ -145,7 +150,7 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
               <h3 className="text-lg font-semibold">ÜGYESSÉG</h3>
             </div>
             <p className="text-sm text-muted-foreground">
-              Dobj az egyik kockával. Adj 6-ot a dobott számhoz.
+              Dobj az egyik kockával. Adj {startingSkills.skill}-t a dobott számhoz.
             </p>
             <div className="flex items-center gap-4">
               <Button
@@ -155,7 +160,7 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
                 className="flex-1"
               >
                 <Dices className="w-4 h-4 mr-2" />
-                {rolling.skill ? "Dobás..." : "1D6 + 6"}
+                {rolling.skill ? "Dobás..." : "1D6 + " + startingSkills.skill}
               </Button>
               {stats.skill !== null && (
                 <div className="text-3xl font-bold text-primary w-20 text-center">
@@ -172,7 +177,7 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
               <h3 className="text-lg font-semibold">ÉLETERŐ</h3>
             </div>
             <p className="text-sm text-muted-foreground">
-              Dobj mindkét kockával, és az eredményhez adjál 12-t.
+              Dobj mindkét kockával, és az eredményhez adjál {startingSkills.health}-t.
             </p>
             <div className="flex items-center gap-4">
               <Button
@@ -182,7 +187,7 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
                 className="flex-1"
               >
                 <Dices className="w-4 h-4 mr-2" />
-                {rolling.health ? "Dobás..." : "2D6 + 12"}
+                {rolling.health ? "Dobás..." : "2D6 + " + startingSkills.health}
               </Button>
               {stats.health !== null && (
                 <div className="text-3xl font-bold text-primary w-20 text-center">
@@ -199,7 +204,7 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
               <h3 className="text-lg font-semibold">SZERENCSE</h3>
             </div>
             <p className="text-sm text-muted-foreground">
-              Egy kockával dobj, és 6-ot adj az eredményhez.
+              Egy kockával dobj, és {startingSkills.luck}-t adj az eredményhez.
             </p>
             <div className="flex items-center gap-4">
               <Button
@@ -209,7 +214,7 @@ const CharacterCreation = ({ martialArts = [], startingInventory = [], onComplet
                 className="flex-1"
               >
                 <Dices className="w-4 h-4 mr-2" />
-                {rolling.luck ? "Dobás..." : "1D6 + 6"}
+                {rolling.luck ? "Dobás..." : "1D6 + " + startingSkills.luck}
               </Button>
               {stats.luck !== null && (
                 <div className="text-3xl font-bold text-primary w-20 text-center">

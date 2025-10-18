@@ -108,6 +108,11 @@ const CharacterCreationPage = () => {
     <CharacterCreation 
       martialArts={adventure?.martial_arts || []}
       startingInventory={adventure?.starting_inventory || []}
+      startingSkills={{
+          skill: adventure?.starting_skill,
+          health: adventure?.starting_health,
+          luck: adventure?.starting_luck
+      }}
       onComplete={handleCharacterComplete}
     />
   );
