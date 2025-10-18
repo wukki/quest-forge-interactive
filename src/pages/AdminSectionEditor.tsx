@@ -321,6 +321,7 @@ const AdminSectionEditor = () => {
               name: e.name,
               skill: e.skill,
               health: e.health,
+              escape_health: e.escape_health
             }))
           );
         }
@@ -334,6 +335,7 @@ const AdminSectionEditor = () => {
               name: enemy.name,
               skill: enemy.skill,
               health: enemy.health,
+              escape_health: enemy.escape_health
             })
             .eq("id", enemy.id);
         }
