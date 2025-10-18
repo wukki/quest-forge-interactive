@@ -183,6 +183,7 @@ export type Database = {
       enemies: {
         Row: {
           created_at: string | null
+          escape_health: number | null
           health: number
           id: string
           name: string
@@ -192,6 +193,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
+          escape_health?: number | null
           health: number
           id?: string
           name: string
@@ -201,6 +203,7 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
+          escape_health?: number | null
           health?: number
           id?: string
           name?: string

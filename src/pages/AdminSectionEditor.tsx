@@ -32,6 +32,7 @@ interface Enemy {
   skill: number;
   health: number;
   pre_combat_damage: number;
+  escape_health?: number;
 }
 
 interface Choice {
@@ -928,17 +929,32 @@ const AdminSectionEditor = () => {
                 </div>
               </div>
 
-              <div>
-                <Label htmlFor="pre_combat_damage">Harc előtti sebzés</Label>
-                <Input
-                  id="pre_combat_damage"
-                  type="number"
-                  value={editingEnemy.pre_combat_damage || 0}
-                  onChange={(e) => setEditingEnemy({
-                    ...editingEnemy,
-                    pre_combat_damage: parseInt(e.target.value) || 0
-                  })}
-                />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="pre_combat_damage">Harc előtti sebzés</Label>
+                  <Input
+                    id="pre_combat_damage"
+                    type="number"
+                    value={editingEnemy.pre_combat_damage || 0}
+                    onChange={(e) => setEditingEnemy({
+                      ...editingEnemy,
+                      pre_combat_damage: parseInt(e.target.value) || 0
+                    })}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="escape_health">Menekülési életerő küszöb (opcionális)</Label>
+                  <Input
+                    id="escape_health"
+                    type="number"
+                    value={editingEnemy.escape_health || ''}
+                    placeholder="pl: 4"
+                    onChange={(e) => setEditingEnemy({
+                      ...editingEnemy,
+                      escape_health: e.target.value ? parseInt(e.target.value) : undefined
+                    })}
+                  />
+                </div>
               </div>
 
               <div className="flex justify-end gap-2">
