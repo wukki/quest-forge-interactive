@@ -1,24 +1,23 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import {useEffect, useState} from "react";
+import {useNavigate, useParams} from "react-router-dom";
+import {Button} from "@/components/ui/button";
+import {Card} from "@/components/ui/card";
+import {Badge} from "@/components/ui/badge";
+import {Progress} from "@/components/ui/progress";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+    AlertDialog,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, TrendingUp, Play, BookOpen, Heart, Shield, Zap, Coins, Apple, Scroll } from "lucide-react";
+import {Apple, ArrowLeft, Clover, Coins, Heart, Play, Scroll, Zap} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
+import {supabase} from "@/integrations/supabase/client";
+import {useToast} from "@/hooks/use-toast";
 import fantasyImg from "@/assets/adventure-fantasy-1.jpg";
 
 const AdventureDetail = () => {
@@ -270,7 +269,7 @@ const AdventureDetail = () => {
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <Shield className="w-4 h-4 text-primary" />
+                          <Clover className="w-4 h-4 text-lime-500" />
                           <span className="text-sm font-semibold">Szerencse</span>
                         </div>
                         <span className="text-sm font-bold">{adventure.starting_luck || 10}</span>

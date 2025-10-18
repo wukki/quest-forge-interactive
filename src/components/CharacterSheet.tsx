@@ -1,6 +1,6 @@
-import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Apple, Coins, Heart, Package, Scroll, Shield, Sparkles, Zap } from "lucide-react";
+import {Card} from "@/components/ui/card";
+import {Progress} from "@/components/ui/progress";
+import {Apple, Backpack, Clover, Coins, Heart, Scroll, Sparkles, Zap} from "lucide-react";
 
 interface CharacterSheetProps {
   playerStats: PlayerStats;
@@ -58,7 +58,7 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
           <div>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-primary" />
+                <Clover className="w-4 h-4 text-lime-500" />
                 <span className="font-semibold text-sm">Szerencse</span>
               </div>
               <span className="text-sm font-bold">{playerStats.luck} / {playerStats.maxLuck}</span>
@@ -115,7 +115,7 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
         {inventory.length > 0 && (
           <div className="border-t pt-4">
             <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
-              <Package className="w-4 h-4" />
+              <Backpack className="w-4 h-4" />
               Felszerelés ({inventory.length})
             </h4>
             <div className="space-y-2 max-h-40 overflow-y-auto">
