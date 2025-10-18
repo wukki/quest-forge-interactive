@@ -584,7 +584,6 @@ const GamePlay = () => {
                         onCombatStatusChange={(status) => {
                           if (status === 'WIN') {
                             setMultipleCombat(null);
-                            setCurrentSection(multipleCombat.onVictory);
                           } else if (status === 'DEATH') {
                             setMultipleCombat(null);
                             setCurrentSection(multipleCombat.onDefeat);
