@@ -2,10 +2,10 @@ import {useState} from "react";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
-import {Dices, Heart, Shield} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StatInfo from "@/components/StatInfo.tsx";
+import RollSkill from "@/components/RollSkill.tsx";
 
 interface CharacterCreationProps {
     martialArts?: MartialArt[];
@@ -38,52 +38,8 @@ const CharacterCreation = ({
         luck: null,
     });
 
-    const [rolling, setRolling] = useState<{
-        skill: boolean;
-        health: boolean;
-        luck: boolean;
-    }>({
-        skill: false,
-        health: false,
-        luck: false,
-    });
-
     const [showMartialArts, setShowMartialArts] = useState(false);
     const [selectedMartialArt, setSelectedMartialArt] = useState<MartialArt | undefined>();
-
-    const rollDice = (count: number): number => {
-        let total = 0;
-        for (let i = 0; i < count; i++) {
-            total += Math.floor(Math.random() * 6) + 1;
-        }
-        return total;
-    };
-
-    const animateRoll = (
-        statName: "skill" | "health" | "luck",
-        diceCount: number,
-        bonus: number
-    ) => {
-        setRolling((prev) => ({...prev, [statName]: true}));
-
-        let count = 0;
-        const interval = setInterval(() => {
-            const tempValue = rollDice(diceCount) + bonus;
-            setStats((prev) => ({...prev, [statName]: tempValue}));
-            count++;
-
-            if (count > 10) {
-                clearInterval(interval);
-                const finalValue = rollDice(diceCount) + bonus;
-                setStats((prev) => ({...prev, [statName]: finalValue}));
-                setRolling((prev) => ({...prev, [statName]: false}));
-            }
-        }, 100);
-    };
-
-    const rollSkill = () => animateRoll("skill", 1, startingSkills.skill);
-    const rollHealth = () => animateRoll("health", 2, startingSkills.health);
-    const rollLuck = () => animateRoll("luck", 1, startingSkills.luck);
 
     const handleStart = () => {
         if (!stats.skill || !stats.health || !stats.luck) return;
@@ -152,73 +108,34 @@ const CharacterCreation = ({
                                 {/* Ügyesség */}
                                 <div className="space-y-3">
                                     <StatInfo title={"ÜGYESSÉG"}/>
-                                    <p className="text-sm text-muted-foreground">
-                                        Dobj az egyik kockával. Adj {startingSkills.skill}-t a dobott számhoz.
-                                    </p>
-                                    <div className="flex items-center gap-4">
-                                        <Button
-                                            variant="outline"
-                                            onClick={rollSkill}
-                                            disabled={rolling.skill}
-                                            className="flex-1"
-                                        >
-                                            <Dices className="w-4 h-4 mr-2"/>
-                                            {rolling.skill ? "Dobás..." : "1D6 + " + startingSkills.skill}
-                                        </Button>
-                                        {stats.skill !== null && (
-                                            <div className="text-3xl font-bold text-primary w-20 text-center">
-                                                {stats.skill}
-                                            </div>
-                                        )}
-                                    </div>
+                                    <RollSkill
+                                        bonus={startingSkills.skill}
+                                        dices={1}
+                                        onValueChange={(finalValue) => {
+                                            setStats((prev) => ({...prev, ['skill']: finalValue}));
+                                        }}/>
                                 </div>
 
                                 {/* Életerő */}
                                 <div className="space-y-3">
                                     <StatInfo title={"ÉLETERŐ"}/>
-                                    <p className="text-sm text-muted-foreground">
-                                        Dobj mindkét kockával, és az eredményhez adjál {startingSkills.health}-t.
-                                    </p>
-                                    <div className="flex items-center gap-4">
-                                        <Button
-                                            variant="outline"
-                                            onClick={rollHealth}
-                                            disabled={rolling.health}
-                                            className="flex-1"
-                                        >
-                                            <Dices className="w-4 h-4 mr-2"/>
-                                            {rolling.health ? "Dobás..." : "2D6 + " + startingSkills.health}
-                                        </Button>
-                                        {stats.health !== null && (
-                                            <div className="text-3xl font-bold text-primary w-20 text-center">
-                                                {stats.health}
-                                            </div>
-                                        )}
-                                    </div>
+                                    <RollSkill
+                                        bonus={startingSkills.health}
+                                        dices={2}
+                                        onValueChange={(finalValue) => {
+                                            setStats((prev) => ({...prev, ['health']: finalValue}));
+                                        }}/>
                                 </div>
 
                                 {/* Szerencse */}
                                 <div className="space-y-3">
                                     <StatInfo title={"SZERENCSE"}/>
-                                    <p className="text-sm text-muted-foreground">
-                                        Egy kockával dobj, és {startingSkills.luck}-t adj az eredményhez.
-                                    </p>
-                                    <div className="flex items-center gap-4">
-                                        <Button
-                                            variant="outline"
-                                            onClick={rollLuck}
-                                            disabled={rolling.luck}
-                                            className="flex-1"
-                                        >
-                                            <Dices className="w-4 h-4 mr-2"/>
-                                            {rolling.luck ? "Dobás..." : "1D6 + " + startingSkills.luck}
-                                        </Button>
-                                        {stats.luck !== null && (
-                                            <div className="text-3xl font-bold text-primary w-20 text-center">
-                                                {stats.luck}
-                                            </div>
-                                        )}
-                                    </div>
+                                    <RollSkill
+                                        bonus={startingSkills.luck}
+                                        dices={1}
+                                        onValueChange={(finalValue) => {
+                                            setStats((prev) => ({...prev, ['luck']: finalValue}));
+                                        }}/>
                                 </div>
                             </div>
 
