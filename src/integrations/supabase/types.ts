@@ -80,6 +80,7 @@ export type Database = {
           consequence_skill: number | null
           created_at: string | null
           expected_input: string | null
+          health_threshold: number | null
           id: string
           input_required: boolean | null
           next_section: number
@@ -87,6 +88,8 @@ export type Database = {
           required_gold: number | null
           required_item: string | null
           section_id: string
+          show_during_combat: boolean | null
+          target_enemy_name: string | null
           test_difficulty: number | null
           test_type: string | null
           text: string
@@ -99,6 +102,7 @@ export type Database = {
           consequence_skill?: number | null
           created_at?: string | null
           expected_input?: string | null
+          health_threshold?: number | null
           id?: string
           input_required?: boolean | null
           next_section: number
@@ -106,6 +110,8 @@ export type Database = {
           required_gold?: number | null
           required_item?: string | null
           section_id: string
+          show_during_combat?: boolean | null
+          target_enemy_name?: string | null
           test_difficulty?: number | null
           test_type?: string | null
           text: string
@@ -118,6 +124,7 @@ export type Database = {
           consequence_skill?: number | null
           created_at?: string | null
           expected_input?: string | null
+          health_threshold?: number | null
           id?: string
           input_required?: boolean | null
           next_section?: number
@@ -125,6 +132,8 @@ export type Database = {
           required_gold?: number | null
           required_item?: string | null
           section_id?: string
+          show_during_combat?: boolean | null
+          target_enemy_name?: string | null
           test_difficulty?: number | null
           test_type?: string | null
           text?: string

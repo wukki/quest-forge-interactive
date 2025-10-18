@@ -51,6 +51,9 @@ interface Choice {
   required_gold: number;
   input_required?: boolean;
   expected_input?: string;
+  show_during_combat?: boolean;
+  health_threshold?: number;
+  target_enemy_name?: string;
 }
 
 interface Reward {
@@ -1177,6 +1180,64 @@ const AdminSectionEditor = () => {
                     <p className="text-xs text-muted-foreground mt-1">
                       Több helyes választ vesszővel válassz el. A kis/nagybetű nem számít.
                     </p>
+                  </div>
+                )}
+
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="show-during-combat"
+                    checked={editingChoice.show_during_combat || false}
+                    onChange={(e) =>
+                      setEditingChoice({
+                        ...editingChoice,
+                        show_during_combat: e.target.checked,
+                        health_threshold: e.target.checked ? editingChoice.health_threshold : undefined,
+                        target_enemy_name: e.target.checked ? editingChoice.target_enemy_name : undefined,
+                      })
+                    }
+                    className="rounded border-input"
+                  />
+                  <Label htmlFor="show-during-combat">Harc közbeni választás</Label>
+                </div>
+
+                {editingChoice.show_during_combat && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="health_threshold">Életerő küszöb</Label>
+                      <Input
+                        id="health_threshold"
+                        type="number"
+                        value={editingChoice.health_threshold || 0}
+                        onChange={(e) =>
+                          setEditingChoice({
+                            ...editingChoice,
+                            health_threshold: parseInt(e.target.value) || 0,
+                          })
+                        }
+                        placeholder="pl: 4"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Ha az ellenség élete erre vagy ez alá csökken, megjelenik a választás
+                      </p>
+                    </div>
+                    <div>
+                      <Label htmlFor="target_enemy_name">Célpont ellenség neve</Label>
+                      <Input
+                        id="target_enemy_name"
+                        value={editingChoice.target_enemy_name || ""}
+                        onChange={(e) =>
+                          setEditingChoice({
+                            ...editingChoice,
+                            target_enemy_name: e.target.value,
+                          })
+                        }
+                        placeholder="pl: Óriás"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Melyik ellenségre vonatkozik (pontos név)
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>
