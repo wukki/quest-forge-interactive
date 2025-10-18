@@ -6,18 +6,18 @@ interface IconProps {
 
 const Icon = ({type}: IconProps) => {
 
-    switch (type) {
-        case "Életerő":
+    switch (type.toLowerCase()) {
+        case "életerő":
             return <Heart className="w-4 h-4 text-destructive"/>;
-        case "Ügyesség":
+        case "ügyesség":
             return <Zap className="w-4 h-4 text-accent"/>;
-        case "Szerencse":
+        case "szerencse":
             return <Clover className="w-4 h-4 text-lime-500"/>;
-        case "Becsület":
+        case "becsület":
             return <Scroll className="w-4 h-4 text-muted-foreground"/>;
-        case "Arany":
+        case "arany":
             return <Coins className="w-4 h-4 text-accent"/>;
-        case "Élelem":
+        case "élelem":
             return <Apple className="w-4 h-4 text-green-600"/>;
         default:
             return <ShieldQuestion className="w-4 h-4 text-indigo-950"/>;

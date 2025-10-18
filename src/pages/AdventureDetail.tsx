@@ -19,6 +19,7 @@ import Footer from "@/components/Footer";
 import {supabase} from "@/integrations/supabase/client";
 import {useToast} from "@/hooks/use-toast";
 import fantasyImg from "@/assets/adventure-fantasy-1.jpg";
+import StatInfo from "@/components/StatInfo.tsx";
 
 const AdventureDetail = () => {
   const { id } = useParams();
@@ -246,64 +247,30 @@ const AdventureDetail = () => {
                 <Card className="p-6">
                   <h3 className="font-bold mb-4">Kezdő statisztikák</h3>
                   <div className="space-y-4">
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <Heart className="w-4 h-4 text-destructive" />
-                          <span className="text-sm font-semibold">Életerő</span>
-                        </div>
-                        <span className="text-sm font-bold">{adventure.starting_health || 20}</span>
-                      </div>
-                      <Progress value={100} className="h-2" />
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <Zap className="w-4 h-4 text-accent" />
-                          <span className="text-sm font-semibold">Ügyesség</span>
-                        </div>
-                        <span className="text-sm font-bold">{adventure.starting_skill || 9}</span>
-                      </div>
-                      <Progress value={100} className="h-2" />
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <Clover className="w-4 h-4 text-lime-500" />
-                          <span className="text-sm font-semibold">Szerencse</span>
-                        </div>
-                        <span className="text-sm font-bold">{adventure.starting_luck || 10}</span>
-                      </div>
-                      <Progress value={100} className="h-2" />
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <Scroll className="w-4 h-4 text-muted-foreground" />
-                          <span className="text-sm font-semibold">Becsület</span>
-                        </div>
-                        <span className="text-sm font-bold">{adventure.starting_honor || 10}</span>
-                      </div>
-                      <Progress value={100} className="h-2" />
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <Coins className="w-4 h-4 text-accent" />
-                          <span className="text-sm font-semibold">Arany</span>
-                        </div>
-                        <span className="text-sm font-bold">{adventure.starting_gold || 10}</span>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <Apple className="w-4 h-4 text-green-600" />
-                          <span className="text-sm font-semibold">Élelem</span>
-                        </div>
-                        <span className="text-sm font-bold">{adventure.starting_provisions || 10}</span>
-                      </div>
-                    </div>
+                      <StatInfo
+                          title={"Életerő"}
+                          actualValue={adventure.starting_health}
+                      />
+                      <StatInfo
+                          title={"Ügyesség"}
+                          actualValue={adventure.starting_skill}
+                      />
+                      <StatInfo
+                          title={"Szerencse"}
+                          actualValue={adventure.starting_luck}
+                      />
+                      <StatInfo
+                          title={"Becsület"}
+                          actualValue={adventure.starting_honor}
+                      />
+                      <StatInfo
+                          title={"Arany"}
+                          actualValue={adventure.starting_gold}
+                      />
+                      <StatInfo
+                          title={"Élelem"}
+                          actualValue={adventure.starting_provisions}
+                      />
                   </div>
                 </Card>
 
