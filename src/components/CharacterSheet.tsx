@@ -1,6 +1,7 @@
 import {Card} from "@/components/ui/card";
 import {Progress} from "@/components/ui/progress";
 import {Apple, Backpack, Clover, Coins, Heart, Scroll, Sparkles, Zap} from "lucide-react";
+import StatInfo from "@/components/StatInfo.tsx";
 
 interface CharacterSheetProps {
   playerStats: PlayerStats;
@@ -30,53 +31,26 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
 
         {/* Stats */}
         <div className="space-y-4">
-          {/* Health */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <Heart className="w-4 h-4 text-destructive" />
-                <span className="font-semibold text-sm">Életerő</span>
-              </div>
-              <span className="text-sm font-bold">{playerStats.health} / {playerStats.maxHealth}</span>
-            </div>
-            <Progress value={healthPercent} className="h-2" />
-          </div>
-
-          {/* Skill */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-accent" />
-                <span className="font-semibold text-sm">Ügyesség</span>
-              </div>
-              <span className="text-sm font-bold">{playerStats.skill} / {playerStats.maxSkill}</span>
-            </div>
-            <Progress value={skillPercent} className="h-2" />
-          </div>
-
-          {/* Luck */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <Clover className="w-4 h-4 text-lime-500" />
-                <span className="font-semibold text-sm">Szerencse</span>
-              </div>
-              <span className="text-sm font-bold">{playerStats.luck} / {playerStats.maxLuck}</span>
-            </div>
-            <Progress value={luckPercent} className="h-2" />
-          </div>
-
-          {/* Honor */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <Scroll className="w-4 h-4 text-muted-foreground" />
-                <span className="font-semibold text-sm">Becsület</span>
-              </div>
-              <span className="text-sm font-bold">{playerStats.honor} / {playerStats.maxHonor}</span>
-            </div>
-            <Progress value={honorPercent} className="h-2" />
-          </div>
+            <StatInfo
+                title={"Életerő"}
+                actualValue={playerStats.health}
+                maxValue={playerStats.maxHealth}
+            />
+            <StatInfo
+                title={"Ügyesség"}
+                actualValue={playerStats.skill}
+                maxValue={playerStats.maxSkill}
+            />
+            <StatInfo
+                title={"Szerencse"}
+                actualValue={playerStats.luck}
+                maxValue={playerStats.maxLuck}
+            />
+            <StatInfo
+                title={"Becsület"}
+                actualValue={playerStats.honor}
+                maxValue={playerStats.maxHonor}
+            />
         </div>
 
         {/* Martial Art */}
@@ -95,20 +69,15 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
         {/* Resources */}
         <div className="border-t pt-4 space-y-3">
           <h4 className="font-semibold text-sm mb-3">Erőforrások</h4>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Coins className="w-4 h-4 text-accent" />
-              <span className="text-sm">Arany</span>
-            </div>
-            <span className="text-sm font-bold">{playerStats.gold}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Apple className="w-4 h-4 text-green-600" />
-              <span className="text-sm">Élelem</span>
-            </div>
-            <span className="text-sm font-bold">{playerStats.provisions}</span>
-          </div>
+
+            <StatInfo
+                title={"Arany"}
+                actualValue={playerStats.gold}
+            />
+            <StatInfo
+                title={"Élelem"}
+                actualValue={playerStats.provisions}
+            />
         </div>
 
         {/* Inventory */}

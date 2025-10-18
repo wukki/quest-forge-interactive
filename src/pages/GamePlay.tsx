@@ -502,50 +502,6 @@ const GamePlay = () => {
                 inventory={inventory}
                 selectedMartialArt={selectedMartialArt}
               />
-              <Card className="p-3 md:p-4">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-base">Kockadobó</h3>
-                    <Button size="sm" variant="outline" onClick={saveGame}>
-                      <Save className="w-4 h-4" />
-                    </Button>
-                  </div>
-
-                  {/* Dice Roller */}
-                  <div className="space-y-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={rollDice}
-                      disabled={isRolling}
-                      className="w-full"
-                    >
-                      <Dices className="w-4 h-4" />
-                      {isRolling ? "Dobás..." : "2D6 dobás"}
-                    </Button>
-                    {diceResult && (
-                      <div className="text-center">
-                        <span className="text-lg font-bold text-primary">
-                          Eredmény: {diceResult}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Eat Provisions Button */}
-                    {combatStatus != CombatStatus.IN_PROGRESS && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={eatProvisions}
-                        disabled={playerStats.provisions === 0 || playerStats.health >= playerStats.maxHealth}
-                        className="w-full"
-                      >
-                        Pihenés és evés (+4 Életerő)
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </Card>
             </div>
 
             {/* Story Content */}
