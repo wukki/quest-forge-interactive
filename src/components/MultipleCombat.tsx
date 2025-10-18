@@ -1,11 +1,10 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { Heart, Shield, Skull, Sword } from "lucide-react";
-
-type CombatStatus = 'IN_PROGRESS' | 'WIN' | 'DEATH';
+import {useState} from "react";
+import {Button} from "@/components/ui/button";
+import {Card} from "@/components/ui/card";
+import {Progress} from "@/components/ui/progress";
+import {Badge} from "@/components/ui/badge";
+import {Heart, Shield, Skull, Sword} from "lucide-react";
+import {CombatStatus} from "@/types/CombatStatus.ts";
 
 interface MultipleCombatProps {
   enemies: Enemy[];
@@ -30,6 +29,7 @@ const MultipleCombat = ({
       name: enemy.name,
       health: enemy.health,
       maxHealth: enemy.health,
+      escape_health: enemy.escape_health,
       skill: enemy.skill,
       isAlive: true
     }))
@@ -231,17 +231,21 @@ const MultipleCombat = ({
 
   const checkVictoryDefeat = (newEnemies: Enemy[], damageToPlayer: number) => {
     const stillAlive = newEnemies.filter(e => e.isAlive);
+    const canEscape = newEnemies.find(e => e.health<=e.escape_health);
     if (stillAlive.length === 0) {
       setMessage("🎉 Győzelem! Minden ellenséget legyőztél!");
-      setTimeout(() => onCombatStatusChange('WIN'), 2000);
+      setTimeout(() => onCombatStatusChange(CombatStatus.WIN), 2000);
     } else if (playerStats.health - damageToPlayer <= 0) {
       setMessage("💀 Vereség... Az életerőd elfogyott.");
-      setTimeout(() => onCombatStatusChange('DEATH'), 2000);
+      setTimeout(() => onCombatStatusChange(CombatStatus.DEATH), 2000);
     } else {
       setCombatRolls(null);
       setSelectedEnemyIndex(null);
       setIsAttacking(false);
-      onCombatStatusChange('IN_PROGRESS');
+      onCombatStatusChange(CombatStatus.IN_PROGRESS);
+    }
+    if (canEscape){
+        onCombatStatusChange(CombatStatus.ESCAPE)
     }
   };
 

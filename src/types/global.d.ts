@@ -33,6 +33,7 @@ declare global {
         name: string;
         health: number;
         maxHealth: number;
+        escape_health: number;
         skill: number;
         isAlive: boolean;
     }

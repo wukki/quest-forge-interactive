@@ -10,6 +10,7 @@ import Navbar from "@/components/Navbar";
 import CharacterSheet from "@/components/CharacterSheet";
 import MultipleCombat from "@/components/MultipleCombat";
 import {supabase} from "@/integrations/supabase/client";
+import {CombatStatus} from "@/types/CombatStatus.ts";
 
 const GamePlay = () => {
   const { id } = useParams();
@@ -43,6 +44,7 @@ const GamePlay = () => {
   const [isRolling, setIsRolling] = useState(false);
   const [gameState, setGameState] = useState<Record<string, any>>({});
   const [multipleCombat, setMultipleCombat] = useState<any>(null);
+  const [combatStatus, setCombatStatus] = useState<CombatStatus>(null);
   const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
 
   const currentStory = sections[currentSection];
@@ -77,12 +79,13 @@ const GamePlay = () => {
     if (currentStory.enemies && currentStory.enemies.length > 0) {
       const combatInfo = currentStory.combat_info?.[0];
 
+      setCombatStatus(CombatStatus.IN_PROGRESS);
       setMultipleCombat({
         enemies: currentStory.enemies,
-        onVictory: combatInfo?.on_victory || currentSection + 1,
         onDefeat: combatInfo?.on_defeat || 1
       });
     } else {
+      setCombatStatus(CombatStatus.NO);
       setMultipleCombat(null);
     }
 
@@ -529,7 +532,7 @@ const GamePlay = () => {
                     )}
 
                     {/* Eat Provisions Button */}
-                    {!multipleCombat && (
+                    {combatStatus != CombatStatus.IN_PROGRESS && (
                       <Button
                         variant="secondary"
                         size="sm"
@@ -575,20 +578,15 @@ const GamePlay = () => {
                   </div>
 
                   {/* Combat Section - Using MultipleCombat for all battles */}
-                  {multipleCombat && (
+                    CS: {combatStatus}
+                  {(combatStatus == CombatStatus.IN_PROGRESS|| combatStatus == CombatStatus.ESCAPE) && (
                     <div className="pt-6 border-t">
                       <MultipleCombat
                         enemies={multipleCombat.enemies}
                         playerStats={playerStats}
                         martialArt={selectedMartialArt}
                         onCombatStatusChange={(status) => {
-                          if (status === 'WIN') {
-                            setMultipleCombat(null);
-                          } else if (status === 'DEATH') {
-                            setMultipleCombat(null);
-                            setCurrentSection(multipleCombat.onDefeat);
-                          }
-                          // IN_PROGRESS esetén nem csinálunk semmit
+                            setCombatStatus(status)
                         }}
                         onPlayerDamage={(damage) => {
                           setPlayerStats(prev => ({ ...prev, health: prev.health - damage }));
@@ -604,10 +602,16 @@ const GamePlay = () => {
                   )}
 
                   {/* Choices */}
-                  {!multipleCombat && currentStory?.choices && currentStory.choices.length > 0 && (
+                  {(combatStatus == CombatStatus.NO || combatStatus == CombatStatus.WIN || combatStatus == CombatStatus.ESCAPE) && currentStory?.choices && currentStory.choices.length > 0 && (
                     <div className="space-y-3 pt-6 border-t">
                       <h3 className="font-semibold text-base md:text-lg">Mit teszel?</h3>
-                      {currentStory.choices.map((choice: any, index: number) => {
+                      {currentStory.choices
+                          .filter((choice)=>{
+                              return combatStatus == CombatStatus.ESCAPE?
+                                  choice.show_during_combat as boolean:
+                                  true;
+                          })
+                          .map((choice: any, index: number) => {
                         const hasRequiredItem = !choice.required_item || inventory.includes(choice.required_item);
                         const hasRequiredGold = !choice.required_gold || playerStats.gold >= choice.required_gold;
                         const isEnabled = hasRequiredItem && hasRequiredGold;
