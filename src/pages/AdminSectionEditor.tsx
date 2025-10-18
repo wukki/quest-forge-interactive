@@ -1,21 +1,16 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { toast } from "sonner";
-import { Loader2, ArrowLeft, Plus, Save, Trash2, Edit, Pencil } from "lucide-react";
+import {useEffect, useState} from "react";
+import {useNavigate, useParams} from "react-router-dom";
+import {supabase} from "@/integrations/supabase/client";
+import {Button} from "@/components/ui/button";
+import {Card, CardContent} from "@/components/ui/card";
+import {Input} from "@/components/ui/input";
+import {Label} from "@/components/ui/label";
+import {Textarea} from "@/components/ui/textarea";
+import {toast} from "sonner";
+import {ArrowLeft, Edit, Loader2, Pencil, Plus, Save, Trash2} from "lucide-react";
 import Navbar from "@/components/Navbar";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {Dialog, DialogContent, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
+import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
 
 interface Section {
   id: string;
@@ -375,6 +370,7 @@ const AdminSectionEditor = () => {
               required_gold: c.required_gold || null,
               input_required: c.input_required || false,
               expected_input: c.expected_input || null,
+              show_during_combat: c.show_during_combat || false,
             }))
           );
         }
@@ -398,6 +394,7 @@ const AdminSectionEditor = () => {
               required_gold: choice.required_gold || null,
               input_required: choice.input_required || false,
               expected_input: choice.expected_input || null,
+              show_during_combat: choice.show_during_combat || false,
             })
             .eq("id", choice.id);
         }

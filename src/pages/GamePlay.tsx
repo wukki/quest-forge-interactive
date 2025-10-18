@@ -578,7 +578,6 @@ const GamePlay = () => {
                   </div>
 
                   {/* Combat Section - Using MultipleCombat for all battles */}
-                    CS: {combatStatus}
                   {(combatStatus == CombatStatus.IN_PROGRESS|| combatStatus == CombatStatus.ESCAPE) && (
                     <div className="pt-6 border-t">
                       <MultipleCombat
