@@ -150,7 +150,7 @@ const MultipleCombat = ({
       }
 
       setEnemies(newEnemies);
-      setMessage(messages.join(" "));
+      setMessage(messages.join("\n"));
       setRound(round + 1);
 
       // Automatikus szerencse használat, ha szerencsés támadást választottunk ÉS a játékos sebzett
@@ -339,7 +339,7 @@ const MultipleCombat = ({
 
       {/* Combat Message */}
       <div className="p-3 md:p-4 bg-muted/50 rounded-lg text-center">
-        <p className="text-xs md:text-sm font-medium">{message}</p>
+        <p className="text-xs md:text-sm font-medium whitespace-pre-line">{message}</p>
       </div>
 
       {/* Combat Layout */}
