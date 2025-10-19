@@ -132,21 +132,22 @@ const MultipleCombat = ({
             combatMessages.push({icon: ShieldCheck, text: `Kivédted ${enemy.name} támadását!`});
           }
         } else {
-          // A többi ellenséggel csak védekezés (nem okoznak sebzést)
+          // A többi ellenséggel csak védekezés - NEM sebzed őket, de ők téged igen
           if (enemyRoll.strength > playerRoll.strength) {
-            // Az ellenség támadott, de nem okoz sebzést
-            combatMessages.push({icon: CircleSlash, text: `${enemy.name} támadása talált, de kivédted!`});
+            // Az ellenség sebez téged
+            damageToPlayer += 2;
+            combatMessages.push({icon: HeartCrack, text: `${enemy.name} sebzést okozott neked!`});
           } else {
-            // Kivédve
+            // Kivédted az ő támadását (de nem sebzed meg)
             combatMessages.push({icon: Shield, text: `Kivédted ${enemy.name} támadását.`});
           }
         }
       });
 
-      // Alkalmazzuk a sebzést csak ha a kiválasztott ellenség sebzett
-      if (playerWasDamaged && damageToPlayer > 0) {
+      // Alkalmazzuk a sebzést (a kiválasztott ellenségtől ÉS a többitől is)
+      if (damageToPlayer > 0) {
         onPlayerDamage(damageToPlayer);
-        combatMessages.push({icon: Heart, text: `${damageToPlayer} sebzést szenvedtél.`});
+        combatMessages.push({icon: Heart, text: `Összesen ${damageToPlayer} sebzést szenvedtél ebben a fordulóban.`});
       }
 
       setEnemies(newEnemies);
