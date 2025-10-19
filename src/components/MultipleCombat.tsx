@@ -3,7 +3,7 @@ import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Progress} from "@/components/ui/progress";
 import {Badge} from "@/components/ui/badge";
-import {Heart, Shield, Skull, Sword} from "lucide-react";
+import {Heart, Shield, Skull, Sword, Swords, ShieldCheck, CircleSlash, HeartCrack, Sparkles, Frown, Trophy} from "lucide-react";
 import {CombatStatus} from "@/types/CombatStatus.ts";
 
 interface MultipleCombatProps {
@@ -36,7 +36,7 @@ const MultipleCombat = ({
   );
   const [selectedEnemyIndex, setSelectedEnemyIndex] = useState<number | null>(null);
   const [round, setRound] = useState(1);
-  const [message, setMessage] = useState("Több ellenség áll előtted! Válassz egyet, akit megtámadsz!");
+  const [messages, setMessages] = useState<Array<{icon: any, text: string}>>([{icon: Swords, text: "Több ellenség áll előtted! Válassz egyet, akit megtámadsz!"}]);
   const [combatRolls, setCombatRolls] = useState<{
     playerRolls: CombatRoll[];
     enemyRolls: CombatRoll[];
@@ -95,7 +95,7 @@ const MultipleCombat = ({
     setTimeout(() => {
       let newEnemies = [...enemies];
       let damageToPlayer = 0;
-      let messages: string[] = [];
+      let combatMessages: Array<{icon: any, text: string}> = [];
       let playerHitEnemy = false;
       let playerWasDamaged = false;
       let targetEnemyIndex = -1;
@@ -117,28 +117,28 @@ const MultipleCombat = ({
             newEnemies[enemyRoll.index].health -= 2;
             if (newEnemies[enemyRoll.index].health <= 0) {
               newEnemies[enemyRoll.index].isAlive = false;
-              messages.push(`⚔️ Legyőzted ${enemy.name}-t!`);
+              combatMessages.push({icon: Skull, text: `Legyőzted ${enemy.name}-t!`});
             } else {
-              messages.push(`⚔️ Sebzést okoztál ${enemy.name}-nak! (${newEnemies[enemyRoll.index].health}/${newEnemies[enemyRoll.index].maxHealth} ÉP)`);
+              combatMessages.push({icon: Swords, text: `Sebzést okoztál ${enemy.name}-nak! (${newEnemies[enemyRoll.index].health}/${newEnemies[enemyRoll.index].maxHealth} ÉP)`});
             }
           } else if (enemyRoll.strength > playerRoll.strength) {
             // Kiválasztott ellenség sebez
             playerWasDamaged = true;
             targetEnemyIndex = enemyRoll.index;
             damageToPlayer += 2;
-            messages.push(`🛡️ ${enemy.name} támadása talált!`);
+            combatMessages.push({icon: HeartCrack, text: `${enemy.name} támadása talált!`});
           } else {
             // Egyenlő
-            messages.push(`🔄 Kivédted ${enemy.name} támadását!`);
+            combatMessages.push({icon: ShieldCheck, text: `Kivédted ${enemy.name} támadását!`});
           }
         } else {
           // A többi ellenséggel csak védekezés (nem okoznak sebzést)
           if (enemyRoll.strength > playerRoll.strength) {
             // Az ellenség támadott, de nem okoz sebzést
-            messages.push(`💢 ${enemy.name} támadása talált, de kivédted!`);
+            combatMessages.push({icon: CircleSlash, text: `${enemy.name} támadása talált, de kivédted!`});
           } else {
             // Kivédve
-            messages.push(`🛡️ Kivédted ${enemy.name} támadását.`);
+            combatMessages.push({icon: Shield, text: `Kivédted ${enemy.name} támadását.`});
           }
         }
       });
@@ -146,11 +146,11 @@ const MultipleCombat = ({
       // Alkalmazzuk a sebzést csak ha a kiválasztott ellenség sebzett
       if (playerWasDamaged && damageToPlayer > 0) {
         onPlayerDamage(damageToPlayer);
-        messages.push(`💔 ${damageToPlayer} sebzést szenvedtél.`);
+        combatMessages.push({icon: Heart, text: `${damageToPlayer} sebzést szenvedtél.`});
       }
 
       setEnemies(newEnemies);
-      setMessage(messages.join("\n"));
+      setMessages(combatMessages);
       setRound(round + 1);
 
       // Automatikus szerencse használat, ha szerencsés támadást választottunk ÉS a játékos sebzett
@@ -179,7 +179,7 @@ const MultipleCombat = ({
               const updatedEnemies = [...newEnemies];
               updatedEnemies[targetEnemyIndex].health -= 2;
               setEnemies(updatedEnemies);
-              extraMessage = `🍀 SZERENCSÉD volt! Komoly sebet ejtettél! (+2 további sebzés)`;
+              extraMessage = `SZERENCSÉD volt! Komoly sebet ejtettél! (+2 további sebzés)`;
               
               // Ellenőrizzük, hogy meghalt-e
               if (updatedEnemies[targetEnemyIndex].health <= 0) {
@@ -187,7 +187,7 @@ const MultipleCombat = ({
                 extraMessage += ` ${updatedEnemies[targetEnemyIndex].name} legyőzve!`;
               }
               
-              setMessage(prev => prev + " " + extraMessage);
+              setMessages(prev => [...prev, {icon: Sparkles, text: extraMessage}]);
               
               setTimeout(() => {
                 setLuckTestResult(null);
@@ -200,9 +200,9 @@ const MultipleCombat = ({
               const updatedEnemies = [...newEnemies];
               updatedEnemies[targetEnemyIndex].health += 1;
               setEnemies(updatedEnemies);
-              extraMessage = `😞 Balszerencse! Csak karcolás lett. (1 pont visszaadva)`;
+              extraMessage = `Balszerencse! Csak karcolás lett. (1 pont visszaadva)`;
               
-              setMessage(prev => prev + " " + extraMessage);
+              setMessages(prev => [...prev, {icon: Frown, text: extraMessage}]);
               
               setTimeout(() => {
                 setLuckTestResult(null);
@@ -226,10 +226,10 @@ const MultipleCombat = ({
     const stillAlive = newEnemies.filter(e => e.isAlive);
     const canEscape = newEnemies.find(e => e.health<=e.escape_health);
     if (stillAlive.length === 0) {
-      setMessage("🎉 Győzelem! Minden ellenséget legyőztél!");
+      setMessages([{icon: Trophy, text: "Győzelem! Minden ellenséget legyőztél!"}]);
       setTimeout(() => onCombatStatusChange(CombatStatus.WIN), 2000);
     } else if (playerStats.health - damageToPlayer <= 0) {
-      setMessage("💀 Vereség... Az életerőd elfogyott.");
+      setMessages([{icon: Skull, text: "Vereség... Az életerőd elfogyott."}]);
       setTimeout(() => onCombatStatusChange(CombatStatus.DEATH), 2000);
     } else {
       setCombatRolls(null);
@@ -266,7 +266,7 @@ const MultipleCombat = ({
           const newEnemies = [...enemies];
           newEnemies[luckTestState.enemyIndex].health -= 2;
           setEnemies(newEnemies);
-          extraMessage = `🍀 SZERENCSÉD volt! Komoly sebet ejtettél! (+2 további sebzés)`;
+          extraMessage = `SZERENCSÉD volt! Komoly sebet ejtettél! (+2 további sebzés)`;
           
           // Ellenőrizzük, hogy meghalt-e
           if (newEnemies[luckTestState.enemyIndex].health <= 0) {
@@ -278,24 +278,24 @@ const MultipleCombat = ({
           const newEnemies = [...enemies];
           newEnemies[luckTestState.enemyIndex].health += 1;
           setEnemies(newEnemies);
-          extraMessage = `😞 Balszerencse! Csak karcolás lett. (1 pont visszaadva)`;
+          extraMessage = `Balszerencse! Csak karcolás lett. (1 pont visszaadva)`;
         }
       } else {
         // Játékost sebezték
         if (success) {
           // SZERENCSÉD volt: csak 1 pont sebzés
           adjustedDamage = -1;
-          extraMessage = `🍀 SZERENCSÉD volt! Elkerülted a teljes csapást! (1 pont kevesebb sebzés)`;
+          extraMessage = `SZERENCSÉD volt! Elkerülted a teljes csapást! (1 pont kevesebb sebzés)`;
         } else {
           // Balszerencse: +1 további sebzés (összesen 3)
           adjustedDamage = 1;
-          extraMessage = `😞 Balszerencse! Komoly találat ért! (+1 további sebzés)`;
+          extraMessage = `Balszerencse! Komoly találat ért! (+1 további sebzés)`;
         }
         
         onPlayerDamage(luckTestState.damage + adjustedDamage);
       }
       
-      setMessage(prev => prev + " " + extraMessage);
+      setMessages(prev => [...prev, {icon: success ? Sparkles : Frown, text: extraMessage}]);
       
       setTimeout(() => {
         setLuckTestResult(null);
@@ -337,9 +337,17 @@ const MultipleCombat = ({
         </Badge>
       </div>
 
-      {/* Combat Message */}
-      <div className="p-3 md:p-4 bg-muted/50 rounded-lg text-center">
-        <p className="text-xs md:text-sm font-medium whitespace-pre-line">{message}</p>
+      {/* Combat Messages */}
+      <div className="p-3 md:p-4 bg-muted/50 rounded-lg space-y-2">
+        {messages.map((msg, idx) => {
+          const IconComponent = msg.icon;
+          return (
+            <div key={idx} className="flex items-center gap-2 text-xs md:text-sm font-medium">
+              <IconComponent className="w-4 h-4 flex-shrink-0" />
+              <span>{msg.text}</span>
+            </div>
+          );
+        })}
       </div>
 
       {/* Combat Layout */}
