@@ -132,11 +132,10 @@ const MultipleCombat = ({
             messages.push(`🔄 Kivédted ${enemy.name} támadását!`);
           }
         } else {
-          // A többi ellenséggel csak védekezés
+          // A többi ellenséggel csak védekezés (nem okoznak sebzést)
           if (enemyRoll.strength > playerRoll.strength) {
-            // Az ellenség sebez
-            damageToPlayer += 2;
-            messages.push(`💢 ${enemy.name} támadása talált!`);
+            // Az ellenség támadott, de nem okoz sebzést
+            messages.push(`💢 ${enemy.name} támadása talált, de kivédted!`);
           } else {
             // Kivédve
             messages.push(`🛡️ Kivédted ${enemy.name} támadását.`);
@@ -144,16 +143,10 @@ const MultipleCombat = ({
         }
       });
 
-      // Ha nincs SZERENCSE próba lehetőség, alkalmazzuk a sebzést
-      if (!playerHitEnemy && !playerWasDamaged) {
-        if (damageToPlayer > 0) {
-          onPlayerDamage(damageToPlayer);
-          messages.push(`💔 Összesen ${damageToPlayer} sebzést szenvedtél ebben a fordulóban.`);
-        }
-      } else if (damageToPlayer > 0 && !playerWasDamaged) {
-        // Csak a többi ellenség sebzett, a kiválasztott ellen nem
+      // Alkalmazzuk a sebzést csak ha a kiválasztott ellenség sebzett
+      if (playerWasDamaged && damageToPlayer > 0) {
         onPlayerDamage(damageToPlayer);
-        messages.push(`💔 Összesen ${damageToPlayer} sebzést szenvedtél a többi ellenségtől.`);
+        messages.push(`💔 ${damageToPlayer} sebzést szenvedtél.`);
       }
 
       setEnemies(newEnemies);
