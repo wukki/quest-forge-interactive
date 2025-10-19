@@ -234,6 +234,7 @@ const AdminSectionEditor = () => {
         required_gold: c.required_gold || 0,
         input_required: c.input_required || false,
         expected_input: c.expected_input || "",
+        show_during_combat: c.show_during_combat || false,
       })));
     } catch (error) {
       console.error("Error loading choices:", error);
