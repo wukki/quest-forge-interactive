@@ -192,8 +192,8 @@ const MultipleCombat = ({
               }
             }, 1000);
           }, 1500);
-        } else if (playerWasDamaged) {
-          // Szerencsés védekezés
+        } else if (playerWasDamaged && damageToPlayer > 0) {
+          // Szerencsés védekezés - CSAK HA TALÁLAT ÉRTE A KARAKTERT
           setLuckTestState({ type: 'player_damaged', enemyIndex, damage: damageToPlayer });
           
           setTimeout(() => {
