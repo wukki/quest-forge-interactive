@@ -4,7 +4,7 @@ import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
 import {Input} from "@/components/ui/input";
-import {ArrowLeft, BookOpen, Dices, Save,} from "lucide-react";
+import {ArrowLeft, BookOpen,} from "lucide-react";
 import {toast} from "sonner";
 import Navbar from "@/components/Navbar";
 import CharacterSheet from "@/components/CharacterSheet";
@@ -14,645 +14,567 @@ import {CombatStatus} from "@/types/CombatStatus.ts";
 import {rollDices} from "@/utils/rollDice.ts";
 
 const GamePlay = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+    const {id} = useParams();
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
 
-  // All useState hooks
-  const [adventure, setAdventure] = useState<any>(null);
-  const [sections, setSections] = useState<any>({});
-  const [loading, setLoading] = useState(true);
-  const [characterCreated, setCharacterCreated] = useState(false);
-  const [martialArtSelected, setMartialArtSelected] = useState(false);
-  const [selectedMartialArt, setSelectedMartialArt] = useState<MartialArt>(null);
-  const [arrows, setArrows] = useState<any>(null);
-  const [currentSection, setCurrentSection] = useState(1);
-  const [currentSaveId, setCurrentSaveId] = useState<string | null>(null);
-  const [playerStats, setPlayerStats] = useState({
-    health: 24,
-    maxHealth: 24,
-    skill: 12,
-    maxSkill: 12,
-    luck: 10,
-    maxLuck: 10,
-    gold: 0,
-    provisions: 10,
-    honor: 10,
-    maxHonor: 10
-  });
-  const [inventory, setInventory] = useState<InventoryItem[]>([]);
-  const [diceResult, setDiceResult] = useState<number | null>(null);
-  const [isRolling, setIsRolling] = useState(false);
-  const [gameState, setGameState] = useState<Record<string, any>>({});
-  const [multipleCombat, setMultipleCombat] = useState<any>(null);
-  const [combatStatus, setCombatStatus] = useState<CombatStatus>(null);
-  const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
+    // All useState hooks
+    const [adventure, setAdventure] = useState<any>(null);
+    const [sections, setSections] = useState<any>({});
+    const [loading, setLoading] = useState(true);
+    const [characterCreated, setCharacterCreated] = useState(false);
+    const [martialArtSelected, setMartialArtSelected] = useState(false);
+    const [selectedMartialArt, setSelectedMartialArt] = useState<MartialArt>(null);
+    const [arrows, setArrows] = useState<any>(null);
+    const [currentSection, setCurrentSection] = useState(1);
+    const [currentSaveId, setCurrentSaveId] = useState<string | null>(null);
+    const [playerStats, setPlayerStats] = useState({
+        health: 24,
+        maxHealth: 24,
+        skill: 12,
+        maxSkill: 12,
+        luck: 10,
+        maxLuck: 10,
+        gold: 0,
+        provisions: 10,
+        honor: 10,
+        maxHonor: 10
+    });
+    const [inventory, setInventory] = useState<InventoryItem[]>([]);
+    const [multipleCombat, setMultipleCombat] = useState<any>(null);
+    const [combatStatus, setCombatStatus] = useState<CombatStatus>(null);
+    const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
 
-  const currentStory = sections[currentSection];
+    const currentStory = sections[currentSection];
 
-  // All useEffect hooks
-  useEffect(() => {
-    loadAdventure();
-  }, [id]);
+    // All useEffect hooks
+    useEffect(() => {
+        loadAdventure();
+    }, [id]);
 
-  useEffect(() => {
-    if (adventure && !characterCreated) {
-      setPlayerStats({
-        health: adventure.starting_health,
-        maxHealth: adventure.starting_health,
-        skill: adventure.starting_skill,
-        maxSkill: adventure.starting_skill,
-        luck: adventure.starting_luck,
-        maxLuck: adventure.starting_luck,
-        gold: adventure.starting_gold,
-        provisions: adventure.starting_provisions,
-        honor: adventure.starting_honor,
-        maxHonor: adventure.starting_honor
-      });
-      setInventory(adventure.starting_inventory);
-      setCharacterCreated(true);
-    }
-  }, [adventure, characterCreated]);
+    useEffect(() => {
+        if (adventure && !characterCreated) {
+            setPlayerStats({
+                health: adventure.starting_health,
+                maxHealth: adventure.starting_health,
+                skill: adventure.starting_skill,
+                maxSkill: adventure.starting_skill,
+                luck: adventure.starting_luck,
+                maxLuck: adventure.starting_luck,
+                gold: adventure.starting_gold,
+                provisions: adventure.starting_provisions,
+                honor: adventure.starting_honor,
+                maxHonor: adventure.starting_honor
+            });
+            setInventory(adventure.starting_inventory);
+            setCharacterCreated(true);
+        }
+    }, [adventure, characterCreated]);
 
-  useEffect(() => {
-    if (!currentStory) return;
+    useEffect(() => {
+        if (!currentStory) return;
 
-    if (currentStory.enemies && currentStory.enemies.length > 0) {
-      const combatInfo = currentStory.combat_info?.[0];
+        if (currentStory.enemies && currentStory.enemies.length > 0) {
+            const combatInfo = currentStory.combat_info?.[0];
 
-      setCombatStatus(CombatStatus.IN_PROGRESS);
-      setMultipleCombat({
-        enemies: currentStory.enemies,
-        onDefeat: combatInfo?.on_defeat || 1
-      });
-    } else {
-      setCombatStatus(CombatStatus.NO);
-      setMultipleCombat(null);
-    }
+            setCombatStatus(CombatStatus.IN_PROGRESS);
+            setMultipleCombat({
+                enemies: currentStory.enemies,
+                onDefeat: combatInfo?.on_defeat || 1
+            });
+        } else {
+            setCombatStatus(CombatStatus.NO);
+            setMultipleCombat(null);
+        }
 
-    // Auto-save when opening a section
-    const autoSaveSection = async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user || !currentSaveId) return;
+        // Auto-save when opening a section
+        const autoSaveSection = async () => {
+            try {
+                const {data: {user}} = await supabase.auth.getUser();
+                if (!user || !currentSaveId) return;
 
-        await supabase
-          .from("game_saves")
-          .update({
-            current_section: currentSection,
-            health: playerStats.health,
-            max_health: playerStats.maxHealth,
-            skill: playerStats.skill,
-            max_skill: playerStats.maxSkill,
-            luck: playerStats.luck,
-            max_luck: playerStats.maxLuck,
-            gold: playerStats.gold,
-            provisions: playerStats.provisions,
-            honor: playerStats.honor,
-            max_honor: playerStats.maxHonor,
-            inventory: inventory as any,
-            selected_martial_art: selectedMartialArt?.name || null,
-          })
-          .eq('id', currentSaveId);
-      } catch (error) {
-        console.error("Error auto-saving section:", error);
-      }
-    };
+                await supabase
+                    .from("game_saves")
+                    .update({
+                        current_section: currentSection,
+                        health: playerStats.health,
+                        max_health: playerStats.maxHealth,
+                        skill: playerStats.skill,
+                        max_skill: playerStats.maxSkill,
+                        luck: playerStats.luck,
+                        max_luck: playerStats.maxLuck,
+                        gold: playerStats.gold,
+                        provisions: playerStats.provisions,
+                        honor: playerStats.honor,
+                        max_honor: playerStats.maxHonor,
+                        inventory: inventory as any,
+                        selected_martial_art: selectedMartialArt?.name || null,
+                    })
+                    .eq('id', currentSaveId);
+            } catch (error) {
+                console.error("Error auto-saving section:", error);
+            }
+        };
 
-    autoSaveSection();
-  }, [currentSection, currentStory]);
+        autoSaveSection();
+    }, [currentSection, currentStory]);
 
-  // All functions
-  const loadAdventure = async () => {
-    try {
-      setLoading(true);
+    // All functions
+    const loadAdventure = async () => {
+        try {
+            setLoading(true);
 
-      const { data: { user } } = await supabase.auth.getUser();
-      let adminStatus = false;
+            const {data: {user}} = await supabase.auth.getUser();
+            let adminStatus = false;
 
-      if (user) {
-        const { data: roleData } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id)
-          .eq("role", "admin")
-          .maybeSingle();
+            if (user) {
+                const {data: roleData} = await supabase
+                    .from("user_roles")
+                    .select("role")
+                    .eq("user_id", user.id)
+                    .eq("role", "admin")
+                    .maybeSingle();
 
-        adminStatus = !!roleData;
-      }
+                adminStatus = !!roleData;
+            }
 
-      let adventureQuery = supabase
-        .from("adventures")
-        .select("*")
-        .eq("id", id);
+            let adventureQuery = supabase
+                .from("adventures")
+                .select("*")
+                .eq("id", id);
 
-      if (!adminStatus) {
-        adventureQuery = adventureQuery.eq("published", true);
-      }
+            if (!adminStatus) {
+                adventureQuery = adventureQuery.eq("published", true);
+            }
 
-      const { data: adventureData, error: adventureError } = await adventureQuery.maybeSingle();
+            const {data: adventureData, error: adventureError} = await adventureQuery.maybeSingle();
 
-      if (adventureError) throw adventureError;
-      if (!adventureData) {
-        setAdventure(null);
-        setLoading(false);
-        return;
-      }
+            if (adventureError) throw adventureError;
+            if (!adventureData) {
+                setAdventure(null);
+                setLoading(false);
+                return;
+            }
 
-      setAdventure(adventureData);
+            setAdventure(adventureData);
 
-      const { data: sectionsData, error: sectionsError } = await supabase
-        .from("sections")
-        .select(`
+            const {data: sectionsData, error: sectionsError} = await supabase
+                .from("sections")
+                .select(`
           *,
           choices(*),
           enemies(*),
           combat_info(*)
         `)
-        .eq("adventure_id", id)
-        .order("section_number");
+                .eq("adventure_id", id)
+                .order("section_number");
 
-      if (sectionsError) throw sectionsError;
+            if (sectionsError) throw sectionsError;
 
-      const sectionsMap: any = {};
-      sectionsData?.forEach((section: any) => {
-        sectionsMap[section.section_number] = section;
-      });
+            const sectionsMap: any = {};
+            sectionsData?.forEach((section: any) => {
+                sectionsMap[section.section_number] = section;
+            });
 
-      setSections(sectionsMap);
+            setSections(sectionsMap);
 
-      // Load saved game if user is logged in
-      if (user) {
-        const saveId = searchParams.get('saveId');
-        let saveQuery = supabase
-          .from("game_saves")
-          .select("*")
-          .eq("user_id", user.id)
-          .eq("adventure_id", id);
+            // Load saved game if user is logged in
+            if (user) {
+                const saveId = searchParams.get('saveId');
+                let saveQuery = supabase
+                    .from("game_saves")
+                    .select("*")
+                    .eq("user_id", user.id)
+                    .eq("adventure_id", id);
 
-        if (saveId) {
-          // Load specific save by ID
-          saveQuery = saveQuery.eq("id", saveId);
-        } else {
-          // Load most recent save
-          saveQuery = saveQuery.order('updated_at', { ascending: false }).limit(1);
-        }
+                if (saveId) {
+                    // Load specific save by ID
+                    saveQuery = saveQuery.eq("id", saveId);
+                } else {
+                    // Load most recent save
+                    saveQuery = saveQuery.order('updated_at', {ascending: false}).limit(1);
+                }
 
-        const { data: saveData, error: saveError } = await saveQuery.maybeSingle();
+                const {data: saveData, error: saveError} = await saveQuery.maybeSingle();
 
-        if (!saveError && saveData) {
-          // Store the save ID for future updates
-          setCurrentSaveId(saveData.id);
-          
-          // Restore game state from save
-          setCurrentSection(saveData.current_section);
-          setPlayerStats({
-            health: saveData.health,
-            maxHealth: saveData.max_health || adventureData.starting_health,
-            skill: saveData.skill,
-            maxSkill: saveData.max_skill || saveData.skill,
-            luck: saveData.luck,
-            maxLuck: saveData.max_luck || adventureData.starting_luck,
-            gold: saveData.gold,
-            provisions: saveData.provisions,
-            honor: saveData.honor,
-            maxHonor: saveData.max_honor || saveData.honor
-          });
-          const inventoryData = saveData.inventory as unknown as InventoryItem[];
-          setInventory(Array.isArray(inventoryData) ? inventoryData : []);
-          setCharacterCreated(true);
+                if (!saveError && saveData) {
+                    // Store the save ID for future updates
+                    setCurrentSaveId(saveData.id);
 
-          // Restore martial art if exists
-          const martialArtsData = adventureData.martial_arts as unknown as MartialArt[];
-          if (saveData.selected_martial_art && Array.isArray(martialArtsData)) {
-            const martialArt = martialArtsData.find(
-              (ma) => ma.name === saveData.selected_martial_art
-            );
-            if (martialArt) {
-              setSelectedMartialArt(martialArt);
-              setMartialArtSelected(true);
+                    // Restore game state from save
+                    setCurrentSection(saveData.current_section);
+                    setPlayerStats({
+                        health: saveData.health,
+                        maxHealth: saveData.max_health || adventureData.starting_health,
+                        skill: saveData.skill,
+                        maxSkill: saveData.max_skill || saveData.skill,
+                        luck: saveData.luck,
+                        maxLuck: saveData.max_luck || adventureData.starting_luck,
+                        gold: saveData.gold,
+                        provisions: saveData.provisions,
+                        honor: saveData.honor,
+                        maxHonor: saveData.max_honor || saveData.honor
+                    });
+                    const inventoryData = saveData.inventory as unknown as InventoryItem[];
+                    setInventory(Array.isArray(inventoryData) ? inventoryData : []);
+                    setCharacterCreated(true);
+
+                    // Restore martial art if exists
+                    const martialArtsData = adventureData.martial_arts as unknown as MartialArt[];
+                    if (saveData.selected_martial_art && Array.isArray(martialArtsData)) {
+                        const martialArt = martialArtsData.find(
+                            (ma) => ma.name === saveData.selected_martial_art
+                        );
+                        if (martialArt) {
+                            setSelectedMartialArt(martialArt);
+                            setMartialArtSelected(true);
+                        }
+                    } else if (!Array.isArray(martialArtsData) || martialArtsData.length === 0) {
+                        setMartialArtSelected(true);
+                    }
+
+                    toast.success("Játék betöltve!");
+                }
             }
-          } else if (!Array.isArray(martialArtsData) || martialArtsData.length === 0) {
-            setMartialArtSelected(true);
-          }
 
-          toast.success("Játék betöltve!");
+        } catch (error) {
+            console.error("Error loading adventure:", error);
+            setAdventure(null);
+        } finally {
+            setLoading(false);
         }
-      }
+    };
 
-    } catch (error) {
-      console.error("Error loading adventure:", error);
-      setAdventure(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const handleChoice = (choice: any) => {
+        if (choice.input_required) {
+            const userInput = inputAnswers[choice.choice_id]?.trim().toLowerCase();
+            const expectedInputs = choice.expected_input
+                ?.split(',')
+                .map((s: string) => s.trim().toLowerCase()) || [];
 
-  const rollDice = () => {
-    setIsRolling(true);
-    setDiceResult(null);
+            if (!userInput || !expectedInputs.includes(userInput)) {
+                toast.error("Helytelen válasz!");
+                if (choice.next_section_on_failure) {
+                    setCurrentSection(choice.next_section_on_failure);
+                    setInputAnswers(prev => {
+                        const newAnswers = {...prev};
+                        delete newAnswers[choice.choice_id];
+                        return newAnswers;
+                    });
+                }
+                return;
+            }
+        }
 
-    let count = 0;
-    const interval = setInterval(() => {
-      setDiceResult(Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2);
-      count++;
-      if (count > 10) {
-        clearInterval(interval);
-        const finalResult = Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6) + 2;
-        setDiceResult(finalResult);
-        setIsRolling(false);
-      }
-    }, 100);
-  };
+        if (choice.required_item && !inventory.includes(choice.required_item)) {
+            return;
+        }
 
-  const handleChoice = (choice: any) => {
-    if (choice.input_required) {
-      const userInput = inputAnswers[choice.choice_id]?.trim().toLowerCase();
-      const expectedInputs = choice.expected_input
-        ?.split(',')
-        .map((s: string) => s.trim().toLowerCase()) || [];
+        if (choice.required_gold && playerStats.gold < choice.required_gold) {
+            return;
+        }
 
-      if (!userInput || !expectedInputs.includes(userInput)) {
-        toast.error("Helytelen válasz!");
-        if (choice.next_section_on_failure) {
-          setCurrentSection(choice.next_section_on_failure);
-          setInputAnswers(prev => {
-            const newAnswers = { ...prev };
+        if (choice.test_type && choice.test_difficulty) {
+            const diceRoll = rollDices(2);
+            let playerValue = 0;
+
+            switch (choice.test_type.toLowerCase()) {
+                case 'ügyesség':
+                    playerValue = playerStats.skill;
+                    break;
+                case 'szerencse':
+                    playerValue = playerStats.luck;
+                    setPlayerStats(prev => ({...prev, luck: Math.max(0, prev.luck - 1)}));
+                    break;
+                case 'kitartás':
+                    playerValue = playerStats.health;
+                    break;
+            }
+
+            const success = (playerValue + diceRoll) >= choice.test_difficulty;
+
+            if (success) {
+                toast.success(`Sikeres ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll})`);
+            } else {
+                toast.error(`Sikertelen ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll} < ${choice.test_difficulty})`);
+                if (choice.next_section_on_failure) {
+                    setCurrentSection(choice.next_section_on_failure);
+                    return;
+                }
+            }
+        }
+
+        if (choice.consequence_health || choice.consequence_skill || choice.consequence_luck || choice.consequence_honor) {
+            setPlayerStats(prev => ({
+                ...prev,
+                health: Math.max(0, Math.min(prev.health + (choice.consequence_health || 0), prev.maxHealth)),
+                skill: Math.max(0, prev.skill + (choice.consequence_skill || 0)),
+                luck: Math.max(0, Math.min(prev.luck + (choice.consequence_luck || 0), prev.maxLuck)),
+                honor: Math.max(0, prev.honor + (choice.consequence_honor || 0))
+            }));
+        }
+
+        setCurrentSection(choice.next_section);
+
+        setInputAnswers(prev => {
+            const newAnswers = {...prev};
             delete newAnswers[choice.choice_id];
             return newAnswers;
-          });
-          setDiceResult(null);
-        }
-        return;
-      }
-    }
+        });
 
-    if (choice.required_item && !inventory.includes(choice.required_item)) {
-      return;
-    }
 
-    if (choice.required_gold && playerStats.gold < choice.required_gold) {
-      return;
-    }
+        // Auto-save after choice
+        setTimeout(async () => {
+            try {
+                const {data: {user}} = await supabase.auth.getUser();
+                if (!user) return;
 
-    if (choice.test_type && choice.test_difficulty) {
-      const diceRoll = rollDices(2);
-      let playerValue = 0;
+                if (currentSaveId) {
+                    await supabase
+                        .from("game_saves")
+                        .update({
+                            current_section: choice.next_section,
+                            health: playerStats.health + (choice.consequence_health || 0),
+                            max_health: playerStats.maxHealth,
+                            skill: playerStats.skill + (choice.consequence_skill || 0),
+                            max_skill: playerStats.maxSkill,
+                            luck: playerStats.luck + (choice.consequence_luck || 0),
+                            max_luck: playerStats.maxLuck,
+                            gold: playerStats.gold,
+                            provisions: playerStats.provisions,
+                            honor: playerStats.honor + (choice.consequence_honor || 0),
+                            max_honor: playerStats.maxHonor,
+                            inventory: inventory as any,
+                            selected_martial_art: selectedMartialArt?.name || null,
+                        })
+                        .eq('id', currentSaveId);
+                }
+            } catch (error) {
+                console.error("Error auto-saving game:", error);
+            }
+        }, 100);
+    };
 
-      switch (choice.test_type.toLowerCase()) {
-        case 'ügyesség':
-          playerValue = playerStats.skill;
-          break;
-        case 'szerencse':
-          playerValue = playerStats.luck;
-          setPlayerStats(prev => ({ ...prev, luck: Math.max(0, prev.luck - 1) }));
-          break;
-        case 'kitartás':
-          playerValue = playerStats.health;
-          break;
-      }
-
-      const success = (playerValue + diceRoll) >= choice.test_difficulty;
-
-      if (success) {
-        toast.success(`Sikeres ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll})`);
-      } else {
-        toast.error(`Sikertelen ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll} < ${choice.test_difficulty})`);
-        if (choice.next_section_on_failure) {
-          setCurrentSection(choice.next_section_on_failure);
-          setDiceResult(null);
-          return;
-        }
-      }
-    }
-
-    if (choice.consequence_health || choice.consequence_skill || choice.consequence_luck || choice.consequence_honor) {
-      setPlayerStats(prev => ({
-        ...prev,
-        health: Math.max(0, Math.min(prev.health + (choice.consequence_health || 0), prev.maxHealth)),
-        skill: Math.max(0, prev.skill + (choice.consequence_skill || 0)),
-        luck: Math.max(0, Math.min(prev.luck + (choice.consequence_luck || 0), prev.maxLuck)),
-        honor: Math.max(0, prev.honor + (choice.consequence_honor || 0))
-      }));
-    }
-
-    setCurrentSection(choice.next_section);
-
-    setInputAnswers(prev => {
-      const newAnswers = { ...prev };
-      delete newAnswers[choice.choice_id];
-      return newAnswers;
-    });
-
-    setDiceResult(null);
-
-    // Auto-save after choice
-    setTimeout(async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return;
-
-        if (currentSaveId) {
-          await supabase
-            .from("game_saves")
-            .update({
-              current_section: choice.next_section,
-              health: playerStats.health + (choice.consequence_health || 0),
-              max_health: playerStats.maxHealth,
-              skill: playerStats.skill + (choice.consequence_skill || 0),
-              max_skill: playerStats.maxSkill,
-              luck: playerStats.luck + (choice.consequence_luck || 0),
-              max_luck: playerStats.maxLuck,
-              gold: playerStats.gold,
-              provisions: playerStats.provisions,
-              honor: playerStats.honor + (choice.consequence_honor || 0),
-              max_honor: playerStats.maxHonor,
-              inventory: inventory as any,
-              selected_martial_art: selectedMartialArt?.name || null,
-            })
-            .eq('id', currentSaveId);
-        }
-      } catch (error) {
-        console.error("Error auto-saving game:", error);
-      }
-    }, 100);
-  };
-
-  const eatProvisions = () => {
-    if (playerStats.provisions > 0 && playerStats.health < playerStats.maxHealth) {
-      setPlayerStats(prev => ({
-        ...prev,
-        provisions: prev.provisions - 1,
-        health: Math.min(prev.health + 4, prev.maxHealth)
-      }));
-    }
-  };
-
-  const saveGame = async () => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
-      if (currentSaveId) {
-        await supabase
-          .from("game_saves")
-          .update({
-            current_section: currentSection,
-            health: playerStats.health,
-            max_health: playerStats.maxHealth,
-            skill: playerStats.skill,
-            max_skill: playerStats.maxSkill,
-            luck: playerStats.luck,
-            max_luck: playerStats.maxLuck,
-            gold: playerStats.gold,
-            provisions: playerStats.provisions,
-            honor: playerStats.honor,
-            max_honor: playerStats.maxHonor,
-            inventory: inventory as any,
-            selected_martial_art: selectedMartialArt?.name || null,
-          })
-          .eq('id', currentSaveId);
-      }
-
-      toast.success("Játék mentve!");
-    } catch (error) {
-      console.error("Error saving game:", error);
-      toast.error("Hiba történt a mentés során");
-    }
-  };
-
-  const handleCharacterCreation = (newStats: {
-    health: number;
-    maxHealth: number;
-    skill: number;
-    luck: number;
-    maxLuck: number;
-  }) => {
-    setPlayerStats({ 
-      ...newStats, 
-      maxSkill: newStats.skill,
-      gold: 0, 
-      provisions: 10, 
-      honor: 10,
-      maxHonor: 10
-    });
-    setCharacterCreated(true);
-  };
-
-  // All early returns after hooks
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-muted-foreground">Kaland betöltése...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!adventure) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">Kaland nem található</h1>
-          <Button onClick={() => navigate("/kalandok")}>
-            Vissza a kalandokhoz
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  // Martial art selection is now handled in CharacterCreation component
-
-  if (!currentStory) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">Kaland befejezve!</h1>
-          <p className="mb-4">Gratulálunk a teljesítményhez!</p>
-          <div className="space-x-4">
-            <Button onClick={() => navigate("/kalandok")}>
-              Új kaland
-            </Button>
-            <Button variant="outline" onClick={() => {
-              setCurrentSection(1);
-              setCharacterCreated(false);
-              setMartialArtSelected(false);
-            }}>
-              Újrajátszás
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted/20">
-      <Navbar />
-
-      <main className="flex-1 py-4 md:py-8 px-3 md:px-4">
-        <div className="container mx-auto max-w-6xl">
-          <div className="grid lg:grid-cols-4 gap-4 md:gap-6">
-
-            {/* Character Panel - CharacterSheet komponens */}
-            <div className="lg:col-span-1 space-y-4 order-2 lg:order-1">
-              <CharacterSheet
-                playerStats={playerStats}
-                inventory={inventory}
-                selectedMartialArt={selectedMartialArt}
-              />
+    // All early returns after hooks
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <p className="text-muted-foreground">Kaland betöltése...</p>
+                </div>
             </div>
+        );
+    }
 
-            {/* Story Content */}
-            <div className="lg:col-span-3 order-1 lg:order-2">
-              <Card className="p-4 md:p-6 lg:p-8">
-                <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => navigate(`/kaland/${id}`)}
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                      <span className="hidden sm:inline">Kilépés</span>
+    if (!adventure) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Kaland nem található</h1>
+                    <Button onClick={() => navigate("/kalandok")}>
+                        Vissza a kalandokhoz
                     </Button>
-                    <div className="flex items-center gap-2">
-                      <BookOpen className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground">
+                </div>
+            </div>
+        );
+    }
+
+    // Martial art selection is now handled in CharacterCreation component
+
+    if (!currentStory) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Kaland befejezve!</h1>
+                    <p className="mb-4">Gratulálunk a teljesítményhez!</p>
+                    <div className="space-x-4">
+                        <Button onClick={() => navigate("/kalandok")}>
+                            Új kaland
+                        </Button>
+                        <Button variant="outline" onClick={() => {
+                            setCurrentSection(1);
+                            setCharacterCreated(false);
+                            setMartialArtSelected(false);
+                        }}>
+                            Újrajátszás
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted/20">
+            <Navbar/>
+
+            <main className="flex-1 py-4 md:py-8 px-3 md:px-4">
+                <div className="container mx-auto max-w-6xl">
+                    <div className="grid lg:grid-cols-4 gap-4 md:gap-6">
+
+                        {/* Character Panel - CharacterSheet komponens */}
+                        <div className="lg:col-span-1 space-y-4 order-2 lg:order-1">
+                            <CharacterSheet
+                                playerStats={playerStats}
+                                inventory={inventory}
+                                selectedMartialArt={selectedMartialArt}
+                            />
+                        </div>
+
+                        {/* Story Content */}
+                        <div className="lg:col-span-3 order-1 lg:order-2">
+                            <Card className="p-4 md:p-6 lg:p-8">
+                                <div className="space-y-6">
+                                    <div
+                                        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => navigate(`/kaland/${id}`)}
+                                        >
+                                            <ArrowLeft className="w-4 h-4"/>
+                                            <span className="hidden sm:inline">Kilépés</span>
+                                        </Button>
+                                        <div className="flex items-center gap-2">
+                                            <BookOpen className="w-4 h-4 text-muted-foreground"/>
+                                            <span className="text-sm text-muted-foreground">
                         {currentSection}. fejezet
                       </span>
-                    </div>
-                  </div>
+                                        </div>
+                                    </div>
 
-                  <div className="prose prose-gray dark:prose-invert max-w-none">
-                    {currentStory?.text?.split('\n').map((paragraph: string, index: number) => (
-                      <p key={index} className="mb-4 text-foreground leading-relaxed">
-                        {paragraph.trim()}
-                      </p>
-                    ))}
-                  </div>
+                                    <div className="prose prose-gray dark:prose-invert max-w-none">
+                                        {currentStory?.text?.split('\n').map((paragraph: string, index: number) => (
+                                            <p key={index} className="mb-4 text-foreground leading-relaxed">
+                                                {paragraph.trim()}
+                                            </p>
+                                        ))}
+                                    </div>
 
-                  {/* Combat Section - Using MultipleCombat for all battles */}
-                  {(combatStatus == CombatStatus.IN_PROGRESS|| combatStatus == CombatStatus.ESCAPE) && (
-                    <div className="pt-6 border-t">
-                      <MultipleCombat
-                        enemies={multipleCombat.enemies}
-                        playerStats={playerStats}
-                        martialArt={selectedMartialArt}
-                        onCombatStatusChange={(status) => {
-                            setCombatStatus(status)
-                        }}
-                        onPlayerDamage={(damage) => {
-                          setPlayerStats(prev => ({ ...prev, health: prev.health - damage }));
-                        }}
-                        onLuckChange={(change) => {
-                          setPlayerStats(prev => ({
-                            ...prev,
-                            luck: Math.max(0, Math.min(prev.luck + change, prev.maxLuck))
-                          }));
-                        }}
-                      />
-                    </div>
-                  )}
+                                    {/* Combat Section - Using MultipleCombat for all battles */}
+                                    {(combatStatus == CombatStatus.IN_PROGRESS || combatStatus == CombatStatus.ESCAPE) && (
+                                        <div className="pt-6 border-t">
+                                            <MultipleCombat
+                                                enemies={multipleCombat.enemies}
+                                                playerStats={playerStats}
+                                                martialArt={selectedMartialArt}
+                                                onCombatStatusChange={(status) => {
+                                                    setCombatStatus(status)
+                                                }}
+                                                onPlayerDamage={(damage) => {
+                                                    setPlayerStats(prev => ({...prev, health: prev.health - damage}));
+                                                }}
+                                                onLuckChange={(change) => {
+                                                    setPlayerStats(prev => ({
+                                                        ...prev,
+                                                        luck: Math.max(0, Math.min(prev.luck + change, prev.maxLuck))
+                                                    }));
+                                                }}
+                                            />
+                                        </div>
+                                    )}
 
-                  {/* Choices */}
-                  {(combatStatus == CombatStatus.NO || combatStatus == CombatStatus.WIN || combatStatus == CombatStatus.ESCAPE) && currentStory?.choices && currentStory.choices.length > 0 && (
-                    <div className="space-y-3 pt-6 border-t">
-                      <h3 className="font-semibold text-base md:text-lg">Mit teszel?</h3>
-                      {currentStory.choices
-                          .filter((choice)=>{
-                              return combatStatus == CombatStatus.ESCAPE?
-                                  choice.show_during_combat as boolean:
-                                  true;
-                          })
-                          .map((choice: any, index: number) => {
-                        const hasRequiredItem = !choice.required_item || inventory.includes(choice.required_item);
-                        const hasRequiredGold = !choice.required_gold || playerStats.gold >= choice.required_gold;
-                        const isEnabled = hasRequiredItem && hasRequiredGold;
+                                    {/* Choices */}
+                                    {(combatStatus == CombatStatus.NO || combatStatus == CombatStatus.WIN || combatStatus == CombatStatus.ESCAPE) && currentStory?.choices && currentStory.choices.length > 0 && (
+                                        <div className="space-y-3 pt-6 border-t">
+                                            <h3 className="font-semibold text-base md:text-lg">Mit teszel?</h3>
+                                            {currentStory.choices
+                                                .filter((choice) => {
+                                                    return combatStatus == CombatStatus.ESCAPE ?
+                                                        choice.show_during_combat as boolean :
+                                                        true;
+                                                })
+                                                .map((choice: any, index: number) => {
+                                                    const hasRequiredItem = !choice.required_item || inventory.includes(choice.required_item);
+                                                    const hasRequiredGold = !choice.required_gold || playerStats.gold >= choice.required_gold;
+                                                    const isEnabled = hasRequiredItem && hasRequiredGold;
 
-                        if (choice.input_required) {
-                          return (
-                            <div key={choice.choice_id} className="border rounded-lg p-4 space-y-3">
-                              <div className="flex items-start gap-2">
+                                                    if (choice.input_required) {
+                                                        return (
+                                                            <div key={choice.choice_id}
+                                                                 className="border rounded-lg p-4 space-y-3">
+                                                                <div className="flex items-start gap-2">
                                 <span className="font-semibold text-primary shrink-0">
                                 {String.fromCharCode(65 + index)}.
                                 </span>
-                                <span className="flex-1">{choice.text}</span>
-                              </div>
-                              <div className="flex gap-2">
-                                <Input
-                                  placeholder="Írd be a válaszod..."
-                                  value={inputAnswers[choice.choice_id] || ""}
-                                  onChange={(e) => setInputAnswers(prev => ({
-                                    ...prev,
-                                    [choice.choice_id]: e.target.value
-                                  }))}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                      handleChoice(choice);
-                                    }
-                                  }}
-                                  className="flex-1"
-                                />
-                                <Button
-                                  onClick={() => handleChoice(choice)}
-                                  disabled={!inputAnswers[choice.choice_id]?.trim()}
-                                >
-                                  OK
-                                </Button>
-                              </div>
-                            </div>
-                          );
-                        }
+                                                                    <span className="flex-1">{choice.text}</span>
+                                                                </div>
+                                                                <div className="flex gap-2">
+                                                                    <Input
+                                                                        placeholder="Írd be a válaszod..."
+                                                                        value={inputAnswers[choice.choice_id] || ""}
+                                                                        onChange={(e) => setInputAnswers(prev => ({
+                                                                            ...prev,
+                                                                            [choice.choice_id]: e.target.value
+                                                                        }))}
+                                                                        onKeyDown={(e) => {
+                                                                            if (e.key === 'Enter') {
+                                                                                handleChoice(choice);
+                                                                            }
+                                                                        }}
+                                                                        className="flex-1"
+                                                                    />
+                                                                    <Button
+                                                                        onClick={() => handleChoice(choice)}
+                                                                        disabled={!inputAnswers[choice.choice_id]?.trim()}
+                                                                    >
+                                                                        OK
+                                                                    </Button>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    }
 
-                        return (
-                          <Button
-                            key={choice.choice_id}
-                            variant={isEnabled ? "outline" : "ghost"}
-                            className={`w-full text-left h-auto p-3 md:p-4 justify-start flex-col sm:flex-row items-start sm:items-center gap-2 ${
-                              !isEnabled ? "opacity-50 cursor-not-allowed" : ""
-                            }`}
-                            onClick={() => handleChoice(choice)}
-                            disabled={!isEnabled}
-                          >
-                            <div className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
+                                                    return (
+                                                        <Button
+                                                            key={choice.choice_id}
+                                                            variant={isEnabled ? "outline" : "ghost"}
+                                                            className={`w-full text-left h-auto p-3 md:p-4 justify-start flex-col sm:flex-row items-start sm:items-center gap-2 ${
+                                                                !isEnabled ? "opacity-50 cursor-not-allowed" : ""
+                                                            }`}
+                                                            onClick={() => handleChoice(choice)}
+                                                            disabled={!isEnabled}
+                                                        >
+                                                            <div
+                                                                className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
                               <span className="font-semibold text-primary shrink-0">
                                 {String.fromCharCode(65 + index)}.
                               </span>
-                              <span>
+                                                                <span>
                                 {choice.text}
-                                {!hasRequiredItem && (
-                                  <span className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
+                                                                    {!hasRequiredItem && (
+                                                                        <span
+                                                                            className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
                                     (Szükséges: {choice.required_item})
                                   </span>
-                                )}
-                                {!hasRequiredGold && (
-                                  <span className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
+                                                                    )}
+                                                                    {!hasRequiredGold && (
+                                                                        <span
+                                                                            className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
                                     (Szükséges arany: {choice.required_gold})
                                   </span>
-                                )}
+                                                                    )}
                               </span>
-                            </div>
-                            {choice.test_type && (
-                              <Badge variant="secondary" className="self-start sm:self-center sm:ml-auto">
-                                {choice.test_type} próba
-                              </Badge>
-                            )}
-                          </Button>
-                        );
-                      })}
+                                                            </div>
+                                                            {choice.test_type && (
+                                                                <Badge variant="secondary"
+                                                                       className="self-start sm:self-center sm:ml-auto">
+                                                                    {choice.test_type} próba
+                                                                </Badge>
+                                                            )}
+                                                        </Button>
+                                                    );
+                                                })}
+                                        </div>
+                                    )}
+                                </div>
+                            </Card>
+                        </div>
                     </div>
-                  )}
                 </div>
-              </Card>
-            </div>
-          </div>
+            </main>
         </div>
-      </main>
-    </div>
-  );
+    );
 };
 
 export default GamePlay;

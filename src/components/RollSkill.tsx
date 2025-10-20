@@ -1,6 +1,7 @@
 import {Dices} from "lucide-react";
 import {Button} from "@/components/ui/button.tsx";
 import {useState} from "react";
+import {rollDices} from "@/utils/rollDice.ts";
 
 interface RollSkillProps {
     bonus: number,
@@ -22,26 +23,18 @@ const RollSkill = ({bonus = 0, dices = 1, onValueChange}: RollSkillProps) => {
 
         let count = 0;
         const interval = setInterval(() => {
-            const tempValue = rollDice(diceCount) + bonus;
+            const tempValue = rollDices(diceCount) + bonus;
             setStat(tempValue);
             count++;
 
             if (count > 10) {
                 clearInterval(interval);
-                const finalValue = rollDice(diceCount) + bonus;
+                const finalValue = rollDices(diceCount) + bonus;
                 setStat(finalValue);
                 setRolling(false);
                 onValueChange(finalValue);
             }
         }, 100);
-    };
-
-    const rollDice = (count: number): number => {
-        let total = 0;
-        for (let i = 0; i < count; i++) {
-            total += Math.floor(Math.random() * 6) + 1;
-        }
-        return total;
     };
 
     return <>

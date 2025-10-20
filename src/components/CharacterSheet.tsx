@@ -1,6 +1,5 @@
 import {Card} from "@/components/ui/card";
-import {Progress} from "@/components/ui/progress";
-import {Apple, Backpack, Clover, Coins, Heart, Scroll, Sparkles, Zap} from "lucide-react";
+import {Backpack, Sparkles} from "lucide-react";
 import StatInfo from "@/components/StatInfo.tsx";
 
 interface CharacterSheetProps {
@@ -10,10 +9,6 @@ interface CharacterSheetProps {
 }
 
 const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: CharacterSheetProps) => {
-  const healthPercent = (playerStats.health / playerStats.maxHealth) * 100;
-  const skillPercent = (playerStats.skill / playerStats.maxSkill) * 100;
-  const luckPercent = (playerStats.luck / playerStats.maxLuck) * 100;
-  const honorPercent = (playerStats.honor / playerStats.maxHonor) * 100;
 
   const martialArtName = selectedMartialArt?.name;
 
