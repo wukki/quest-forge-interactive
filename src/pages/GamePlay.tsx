@@ -11,6 +11,7 @@ import CharacterSheet from "@/components/CharacterSheet";
 import MultipleCombat from "@/components/MultipleCombat";
 import {supabase} from "@/integrations/supabase/client";
 import {CombatStatus} from "@/types/CombatStatus.ts";
+import {rollDices} from "@/utils/rollDice.ts";
 
 const GamePlay = () => {
   const { id } = useParams();
@@ -295,7 +296,7 @@ const GamePlay = () => {
     }
 
     if (choice.test_type && choice.test_difficulty) {
-      const diceRoll = Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1;
+      const diceRoll = rollDices(2);
       let playerValue = 0;
 
       switch (choice.test_type.toLowerCase()) {

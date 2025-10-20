@@ -1,10 +1,10 @@
 import {useState} from "react";
-import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
-import {Progress} from "@/components/ui/progress";
 import {Badge} from "@/components/ui/badge";
-import {Clover, Frown, Heart, HeartCrack, Shield, Skull, Sword, Swords, Trophy} from "lucide-react";
+import {Clover, Frown, HeartCrack, Shield, Skull, Swords, Trophy} from "lucide-react";
 import {CombatStatus} from "@/types/CombatStatus.ts";
+import CombatCard from "@/components/CombatCard.tsx";
+import {rollDices} from "@/utils/rollDice.ts";
 
 interface MultipleCombatProps {
     enemies: Enemy[];
@@ -47,19 +47,9 @@ const MultipleCombat = ({
     // Track which enemies we've fought this round
     const [processedEnemiesThisRound, setProcessedEnemiesThisRound] = useState<Set<number>>(new Set());
     const [firstEnemyThisRound, setFirstEnemyThisRound] = useState<number | null>(null);
-    const [currentCombatRoll, setCurrentCombatRoll] = useState<{
-        playerRoll: number;
-        playerStrength: number;
-        enemyRoll: number;
-        enemyStrength: number;
-        enemyIndex: number;
-    } | null>(null);
-
+    const [playerRoll, setPlayerRoll] = useState<CombatRoll | null>(null);
+    const [enemyRoll, setEnemyRoll] = useState<CombatRoll | null>(null);
     const aliveEnemies = enemies.filter(e => e.isAlive);
-
-    function roll1D6() {
-        return Math.floor(Math.random() * 6) + 1;
-    }
 
     const fightEnemy = (enemyIndex: number, isAttack: boolean, withLuck: boolean = false) => {
         if (isProcessing) return;
@@ -69,18 +59,14 @@ const MultipleCombat = ({
         const enemy = enemies[enemyIndex];
 
         // Dobások
-        const enemyRoll = roll1D6() + roll1D6();
-        const playerRoll = roll1D6() + roll1D6();
+        const enemyRoll = rollDices(2);
+        const playerRoll = rollDices(2);
         const enemyStrength = enemy.skill + enemyRoll;
         const playerStrength = playerStats.skill + playerRoll;
 
-        setCurrentCombatRoll({
-            playerRoll,
-            playerStrength,
-            enemyRoll,
-            enemyStrength,
-            enemyIndex
-        });
+        setPlayerRoll({roll: playerRoll, strength: playerStrength, index: null});
+        setEnemyRoll({roll: enemyRoll, strength: enemyStrength, index: enemyIndex});
+
 
         // Mark this enemy as processed
         if (isAttack && firstEnemyThisRound === null) {
@@ -145,7 +131,7 @@ const MultipleCombat = ({
                     // Szerencsés támadás
 
                     setTimeout(() => {
-                        const luckRoll = roll1D6() + roll1D6();
+                        const luckRoll = rollDices(2);
                         const success = luckRoll <= playerStats.luck;
 
                         if (onLuckChange) onLuckChange(-1);
@@ -187,7 +173,7 @@ const MultipleCombat = ({
                     // Szerencsés védekezés - CSAK HA TALÁLAT ÉRTE A KARAKTERT
 
                     setTimeout(() => {
-                        const luckRoll = roll1D6() + roll1D6();
+                        const luckRoll = rollDices(2);
                         const success = luckRoll <= playerStats.luck;
 
                         if (onLuckChange) onLuckChange(-1);
@@ -229,7 +215,8 @@ const MultipleCombat = ({
     };
 
     const finishCombatTurn = (newEnemies: Enemy[], finalDamage: number) => {
-        setCurrentCombatRoll(null);
+        setPlayerRoll(null);
+        setEnemyRoll(null);
 
         // Először ellenőrizzük a menekülés feltételét (minden harc után azonnal)
         const canEscape = newEnemies.find(e => e.isAlive && e.health <= e.escape_health);
@@ -283,7 +270,7 @@ const MultipleCombat = ({
                     <Skull className="w-5 h-5 md:w-6 md:h-6 text-destructive"/>
                 </div>
                 <Badge variant="destructive" className="text-xs md:text-sm">
-                    Kör #{round}
+                    #{round} Kör
                 </Badge>
             </div>
 
@@ -304,45 +291,16 @@ const MultipleCombat = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                 {/* Player Column */}
                 <div className="space-y-3 md:space-y-4">
-                    <div className="p-3 rounded-lg border-2 bg-card border-primary/50">
-                        <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Shield className="w-4 h-4 text-primary"/>
-                                    <span className="font-bold text-sm">Te</span>
-                                </div>
-                            </div>
-
-                            <div className="flex justify-between text-sm">
-                                <span>Ügyesség:</span>
-                                <span className="font-bold">{playerStats.skill}</span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                                <Heart className="w-3 h-3 text-primary"/>
-                                <Progress
-                                    value={(playerStats.health / playerStats.maxHealth) * 100}
-                                    className="flex-1 h-1"
-                                />
-                                <span className="text-xs font-bold whitespace-nowrap">
-                    {playerStats.health}/{playerStats.maxHealth}
-                </span>
-                            </div>
-
-                            {currentCombatRoll && (
-                                <div className="space-y-2 border-t pt-2 mt-2">
-                                    <div className="text-xs text-muted-foreground text-center">Játékos dobása:</div>
-                                    <div className="text-center p-2 rounded bg-primary/20">
-                                        <div
-                                            className="font-bold text-2xl text-primary">{currentCombatRoll.playerStrength}</div>
-                                        <div className="text-xs text-muted-foreground">
-                                            Dobás: {currentCombatRoll.playerRoll}
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
+                        <CombatCard
+                            character={{
+                                type: "hero",
+                                name: "Te",
+                                skill: playerStats.skill,
+                                health: playerStats.health,
+                                maxHealth: playerStats.maxHealth,
+                                isAlive: playerStats.health > 0
+                            }}
+                            characterRoll={playerRoll}/>
                 </div>
 
                 {/* Enemies Column */}
@@ -350,134 +308,25 @@ const MultipleCombat = ({
                     <div className="space-y-3">
                         {enemies.map((enemy, index) => {
                             const isProcessedThisRound = processedEnemiesThisRound.has(index);
-                            const isCurrentFight = currentCombatRoll?.enemyIndex === index;
-                            const isFirstEnemy = firstEnemyThisRound === null;
-                            const showAttackButtons = !isProcessedThisRound && (isFirstEnemy || firstEnemyThisRound === null);
-                            const showDefenseButtons = !isProcessedThisRound && !isFirstEnemy && firstEnemyThisRound !== null;
+                            const isCurrentFight = enemyRoll?.index === index;
 
                             return (
-                                <div
-                                    key={enemy.id}
-                                    className={`p-3 rounded-lg border-2 transition-all ${
-                                        enemy.isAlive
-                                            ? isCurrentFight
-                                                ? "bg-destructive/20 border-destructive"
-                                                : isProcessedThisRound
-                                                    ? "bg-muted/20 border-muted/50 opacity-60"
-                                                    : "bg-card border-destructive/30"
-                                            : "bg-muted/30 border-muted opacity-50"
-                                    }`}
-                                >
-                                    <div className="space-y-2">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                {enemy.isAlive ? (
-                                                    <Sword className="w-4 h-4 text-destructive"/>
-                                                ) : (
-                                                    <Skull className="w-4 h-4 text-muted-foreground"/>
-                                                )}
-                                                <span className="font-bold text-sm">
-                        {enemy.name}
-                                                    {!enemy.isAlive && " (Legyőzve)"}
-                      </span>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex justify-between text-sm">
-                                            <span>Ügyesség:</span>
-                                            <span className="font-bold">{enemy.skill}</span>
-                                        </div>
-
-                                        {enemy.isAlive && (
-                                            <>
-                                                <div className="flex items-center gap-2">
-                                                    <Heart className="w-3 h-3 text-destructive"/>
-                                                    <Progress
-                                                        value={(enemy.health / enemy.maxHealth) * 100}
-                                                        className="flex-1 h-1"
-                                                    />
-                                                    <span className="text-xs font-bold whitespace-nowrap">
-                          {enemy.health}/{enemy.maxHealth}
-                        </span>
-                                                </div>
-
-                                                {currentCombatRoll && currentCombatRoll.enemyIndex === index && (
-                                                    <div className="text-center py-1 bg-muted/50 rounded">
-                                                        <div className="font-bold text-2xl text-destructive">
-                                                            {currentCombatRoll.enemyStrength}
-                                                        </div>
-                                                        <div className="text-xs text-muted-foreground">
-                                                            Dobás: {currentCombatRoll.enemyRoll}
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {/* Attack buttons - shown first or if not yet selected */}
-                                                {showAttackButtons && (
-                                                    <div className="flex gap-2">
-                                                        <Button
-                                                            variant="destructive"
-                                                            size="sm"
-                                                            onClick={() => fightEnemy(index, true, false)}
-                                                            disabled={isProcessing || !enemy.isAlive}
-                                                            className="flex-1"
-                                                        >
-                                                            <Sword className="w-4 h-4 mr-2"/>
-                                                            Támadás
-                                                        </Button>
-
-                                                        <Button
-                                                            variant="default"
-                                                            size="sm"
-                                                            onClick={() => fightEnemy(index, true, true)}
-                                                            disabled={isProcessing || !enemy.isAlive || playerStats.luck <= 0}
-                                                            className="flex-1"
-                                                            title={playerStats.luck <= 0 ? "Nincs SZERENCSE pontod" : "Automatikus SZERENCSE próba támadáskor"}
-                                                        >
-                                                            <Clover className="w-4 h-4 mr-2"/>
-                                                            Szerencsés
-                                                        </Button>
-                                                    </div>
-                                                )}
-
-                                                {/* Defense buttons - shown after first enemy selected */}
-                                                {showDefenseButtons && (
-                                                    <div className="flex gap-2">
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            onClick={() => fightEnemy(index, false, false)}
-                                                            disabled={isProcessing || !enemy.isAlive}
-                                                            className="flex-1"
-                                                        >
-                                                            <Shield className="w-4 h-4 mr-2"/>
-                                                            Védekezés
-                                                        </Button>
-
-                                                        <Button
-                                                            variant="secondary"
-                                                            size="sm"
-                                                            onClick={() => fightEnemy(index, false, true)}
-                                                            disabled={isProcessing || !enemy.isAlive || playerStats.luck <= 0}
-                                                            className="flex-1"
-                                                            title={playerStats.luck <= 0 ? "Nincs SZERENCSE pontod" : "Automatikus SZERENCSE próba védekezéskor"}
-                                                        >
-                                                            <Clover className="w-4 h-4 mr-2"/>
-                                                            Szerencsés
-                                                        </Button>
-                                                    </div>
-                                                )}
-
-                                                {/* Processed indicator */}
-                                                {isProcessedThisRound && !isCurrentFight && (
-                                                    <div className="text-center text-xs text-muted-foreground py-2">
-                                                        ✓ Megküzdve ebben a körben
-                                                    </div>
-                                                )}
-                                            </>
-                                        )}
-                                    </div>
-                                </div>
+                                    <CombatCard
+                                        key={enemy.id}
+                                        character={{
+                                            type: "enemy",
+                                            name: enemy.name,
+                                            skill: enemy.skill,
+                                            health: enemy.health,
+                                            maxHealth: enemy.maxHealth,
+                                            isAlive: enemy.isAlive,
+                                            index: index,
+                                        }}
+                                        characterRoll={enemyRoll}
+                                        playerLuck={playerStats.luck}
+                                        processedEnemiesThisRound={processedEnemiesThisRound}
+                                        firstEnemyThisRound={firstEnemyThisRound}
+                                        fightEnemy={(enemyIndex, isAttack, withLuck) => fightEnemy(enemyIndex, isAttack, withLuck)}/>
                             );
                         })}
                     </div>
@@ -485,7 +334,7 @@ const MultipleCombat = ({
             </div>
 
             <div className="text-center text-xs text-muted-foreground">
-                💡 Először válassz egy ellenfelet, akit megtámadsz. A többivel szemben csak védekezel!
+                💡{aliveEnemies.length > 1 ? "Először válassz egy ellenfelet, akit megtámadsz. A többivel szemben csak védekezel!" : "Támadd meg az ellenfeled!"}
             </div>
         </Card>
     );

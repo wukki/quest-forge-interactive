@@ -1,4 +1,4 @@
-import {Apple, Clover, Coins, Heart, Scroll, ShieldQuestion, Zap} from "lucide-react";
+import {Apple, Clover, Coins, Heart, Scroll, Shield, ShieldQuestion, Skull, Sword, Zap} from "lucide-react";
 
 interface IconProps {
     type: string
@@ -19,6 +19,12 @@ const Icon = ({type}: IconProps) => {
             return <Coins className="w-4 h-4 text-accent"/>;
         case "élelem":
             return <Apple className="w-4 h-4 text-green-600"/>;
+        case "hős":
+            return <Shield className="w-4 h-4 text-primary"/>;
+        case "élő":
+            return <Sword className="w-4 h-4 text-destructive"/>;
+        case "halott":
+            return <Skull className="w-4 h-4 text-muted-foreground"/>;
         default:
             return <ShieldQuestion className="w-4 h-4 text-indigo-950"/>;
     }
