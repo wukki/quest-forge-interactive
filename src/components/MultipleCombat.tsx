@@ -245,6 +245,15 @@ const MultipleCombat = ({
   const finishCombatTurn = (newEnemies: Enemy[], finalDamage: number) => {
     setCurrentCombatRoll(null);
     
+    // Először ellenőrizzük a menekülés feltételét (minden harc után azonnal)
+    const canEscape = newEnemies.find(e => e.isAlive && e.health <= e.escape_health);
+    if (canEscape) {
+      setTimeout(() => {
+        onCombatStatusChange(CombatStatus.ESCAPE);
+      }, 500);
+      return;
+    }
+    
     // Check if all alive enemies have been processed
     const aliveEnemiesCount = newEnemies.filter(e => e.isAlive).length;
     const processedCount = processedEnemiesThisRound.size + 1; // +1 for current
@@ -253,7 +262,6 @@ const MultipleCombat = ({
       // Round complete, reset for next round
       setTimeout(() => {
         const stillAlive = newEnemies.filter(e => e.isAlive);
-        const canEscape = newEnemies.find(e => e.health <= e.escape_health);
         
         if (stillAlive.length === 0) {
           setMessages([{icon: Trophy, text: "Győzelem! Minden ellenséget legyőztél!"}]);
@@ -261,8 +269,6 @@ const MultipleCombat = ({
         } else if (playerStats.health - finalDamage <= 0) {
           setMessages([{icon: Skull, text: "Vereség... Az életerőd elfogyott."}]);
           setTimeout(() => onCombatStatusChange(CombatStatus.DEATH), 2000);
-        } else if (canEscape) {
-          onCombatStatusChange(CombatStatus.ESCAPE);
         } else {
           // New round
           setProcessedEnemiesThisRound(new Set());
