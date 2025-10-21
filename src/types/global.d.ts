@@ -18,6 +18,12 @@ declare global {
         };
     }
 
+    interface MartialArtItem {
+        name: string;
+        quantity: number;
+        type: 'item' | 'gold' | 'food' | 'companion';
+    }
+
     interface MartialArt {
         id?: string;
         name: string;
@@ -25,7 +31,7 @@ declare global {
         skillBonus?: number;
         luckBonus?: number;
         healthBonus?: number;
-        items?: InventoryItem[];
+        items?: MartialArtItem[];
     }
 
     interface Enemy {
