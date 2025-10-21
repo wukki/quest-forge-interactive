@@ -36,7 +36,6 @@ const AdminAdventureEdit = () => {
     starting_luck: 10,
     starting_gold: 10,
     starting_provisions: 10,
-    starting_inventory: [] as InventoryItem[],
     martial_arts: [] as any[],
     published: false,
   });
@@ -86,7 +85,6 @@ const AdminAdventureEdit = () => {
     } else {
       setAdventure({
         ...data,
-        starting_inventory: Array.isArray(data.starting_inventory) ? data.starting_inventory as unknown as InventoryItem[] : [],
         martial_arts: Array.isArray(data.martial_arts) ? data.martial_arts as unknown as MartialArt[] : [],
         categories: Array.isArray(data.categories) ? data.categories as string[] : [],
       });
@@ -214,7 +212,6 @@ const AdminAdventureEdit = () => {
     try {
       const adventureData = {
         ...adventure,
-        starting_inventory: adventure.starting_inventory as any,
         martial_arts: adventure.martial_arts as any,
         categories: adventure.categories as any,
       };
@@ -353,9 +350,8 @@ const AdminAdventureEdit = () => {
 
               <div className="pt-4 border-t">
                 <Tabs defaultValue="character" className="w-full">
-                  <TabsList className="grid w-full grid-cols-4">
+                  <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="character">Karakter adatai</TabsTrigger>
-                    <TabsTrigger value="inventory">Alap felszerelés</TabsTrigger>
                     <TabsTrigger value="resources">Erőforrások</TabsTrigger>
                     <TabsTrigger value="abilities">Különleges képességek</TabsTrigger>
                   </TabsList>
@@ -389,234 +385,6 @@ const AdminAdventureEdit = () => {
                           onChange={(e) => setAdventure({ ...adventure, starting_luck: parseInt(e.target.value) })}
                         />
                       </div>
-                    </div>
-                  </TabsContent>
-
-                  <TabsContent value="inventory" className="mt-6">
-                    <div className="space-y-4">
-                      {adventure.starting_inventory.map((item, index) => (
-                        <Card key={index} className="p-4">
-                          <div className="space-y-3">
-                            <div className="flex gap-2">
-                              <div className="flex-1">
-                                <Label>Név</Label>
-                                <Input
-                                  value={item.name}
-                                  onChange={(e) => {
-                                    const newInventory = [...adventure.starting_inventory];
-                                    newInventory[index] = { ...newInventory[index], name: e.target.value };
-                                    setAdventure({ ...adventure, starting_inventory: newInventory });
-                                  }}
-                                  placeholder="Tárgy neve"
-                                />
-                              </div>
-                              <Button
-                                variant="destructive"
-                                size="icon"
-                                className="mt-6"
-                                onClick={() => {
-                                  const newInventory = adventure.starting_inventory.filter((_, i) => i !== index);
-                                  setAdventure({ ...adventure, starting_inventory: newInventory });
-                                }}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              <div>
-                                <Label>Mennyiség</Label>
-                                <Input
-                                  type="number"
-                                  min="1"
-                                  value={item.quantity || 1}
-                                  onChange={(e) => {
-                                    const newInventory = [...adventure.starting_inventory];
-                                    newInventory[index] = { ...newInventory[index], quantity: parseInt(e.target.value) || 1 };
-                                    setAdventure({ ...adventure, starting_inventory: newInventory });
-                                  }}
-                                />
-                              </div>
-                              <div>
-                                <Label>Típus</Label>
-                                <select
-                                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                                  value={item.type}
-                                  onChange={(e) => {
-                                    const newInventory = [...adventure.starting_inventory];
-                                    newInventory[index] = { 
-                                      ...newInventory[index], 
-                                      type: e.target.value as 'weapon' | 'tool' | 'food',
-                                      modifiers: {}
-                                    };
-                                    setAdventure({ ...adventure, starting_inventory: newInventory });
-                                  }}
-                                >
-                                  <option value="weapon">Fegyver</option>
-                                  <option value="tool">Eszköz</option>
-                                  <option value="food">Élelem</option>
-                                </select>
-                              </div>
-                            </div>
-                            
-                            {item.type === 'weapon' && (
-                              <div className="space-y-2 p-3 bg-muted rounded-md">
-                                <h4 className="font-semibold text-sm">Fegyver módosítók</h4>
-                                <div className="grid grid-cols-2 gap-2">
-                                  <div>
-                                    <Label>Sebzés</Label>
-                                    <Input
-                                      type="number"
-                                      value={item.modifiers?.damage || 0}
-                                      onChange={(e) => {
-                                        const newInventory = [...adventure.starting_inventory];
-                                        newInventory[index] = { 
-                                          ...newInventory[index], 
-                                          modifiers: { ...newInventory[index].modifiers, damage: parseInt(e.target.value) || 0 }
-                                        };
-                                        setAdventure({ ...adventure, starting_inventory: newInventory });
-                                      }}
-                                    />
-                                  </div>
-                                  <div className="flex items-center gap-2 mt-6">
-                                    <Switch
-                                      checked={item.modifiers?.reusable || false}
-                                      onCheckedChange={(checked) => {
-                                        const newInventory = [...adventure.starting_inventory];
-                                        newInventory[index] = { 
-                                          ...newInventory[index], 
-                                          modifiers: { ...newInventory[index].modifiers, reusable: checked }
-                                        };
-                                        setAdventure({ ...adventure, starting_inventory: newInventory });
-                                      }}
-                                    />
-                                    <Label>Többször használható</Label>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-
-                            {item.type === 'tool' && (
-                              <div className="space-y-2 p-3 bg-muted rounded-md">
-                                <h4 className="font-semibold text-sm">Eszköz módosítók (Max értékek)</h4>
-                                <div className="grid grid-cols-3 gap-2">
-                                  <div>
-                                    <Label>Max Ügyesség</Label>
-                                    <Input
-                                      type="number"
-                                      value={item.modifiers?.maxSkill || 0}
-                                      onChange={(e) => {
-                                        const newInventory = [...adventure.starting_inventory];
-                                        newInventory[index] = { 
-                                          ...newInventory[index], 
-                                          modifiers: { ...newInventory[index].modifiers, maxSkill: parseInt(e.target.value) || 0 }
-                                        };
-                                        setAdventure({ ...adventure, starting_inventory: newInventory });
-                                      }}
-                                    />
-                                  </div>
-                                  <div>
-                                    <Label>Max Életerő</Label>
-                                    <Input
-                                      type="number"
-                                      value={item.modifiers?.maxHealth || 0}
-                                      onChange={(e) => {
-                                        const newInventory = [...adventure.starting_inventory];
-                                        newInventory[index] = { 
-                                          ...newInventory[index], 
-                                          modifiers: { ...newInventory[index].modifiers, maxHealth: parseInt(e.target.value) || 0 }
-                                        };
-                                        setAdventure({ ...adventure, starting_inventory: newInventory });
-                                      }}
-                                    />
-                                  </div>
-                                  <div>
-                                    <Label>Max Szerencse</Label>
-                                    <Input
-                                      type="number"
-                                      value={item.modifiers?.maxLuck || 0}
-                                      onChange={(e) => {
-                                        const newInventory = [...adventure.starting_inventory];
-                                        newInventory[index] = { 
-                                          ...newInventory[index], 
-                                          modifiers: { ...newInventory[index].modifiers, maxLuck: parseInt(e.target.value) || 0 }
-                                        };
-                                        setAdventure({ ...adventure, starting_inventory: newInventory });
-                                      }}
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-
-                            {item.type === 'food' && (
-                              <div className="space-y-2 p-3 bg-muted rounded-md">
-                                <h4 className="font-semibold text-sm">Élelem módosítók (Aktuális értékek)</h4>
-                                <div className="grid grid-cols-3 gap-2">
-                                  <div>
-                                    <Label>Ügyesség</Label>
-                                    <Input
-                                      type="number"
-                                      value={item.modifiers?.currentSkill || 0}
-                                      onChange={(e) => {
-                                        const newInventory = [...adventure.starting_inventory];
-                                        newInventory[index] = { 
-                                          ...newInventory[index], 
-                                          modifiers: { ...newInventory[index].modifiers, currentSkill: parseInt(e.target.value) || 0 }
-                                        };
-                                        setAdventure({ ...adventure, starting_inventory: newInventory });
-                                      }}
-                                    />
-                                  </div>
-                                  <div>
-                                    <Label>Életerő</Label>
-                                    <Input
-                                      type="number"
-                                      value={item.modifiers?.currentHealth || 0}
-                                      onChange={(e) => {
-                                        const newInventory = [...adventure.starting_inventory];
-                                        newInventory[index] = { 
-                                          ...newInventory[index], 
-                                          modifiers: { ...newInventory[index].modifiers, currentHealth: parseInt(e.target.value) || 0 }
-                                        };
-                                        setAdventure({ ...adventure, starting_inventory: newInventory });
-                                      }}
-                                    />
-                                  </div>
-                                  <div>
-                                    <Label>Szerencse</Label>
-                                    <Input
-                                      type="number"
-                                      value={item.modifiers?.currentLuck || 0}
-                                      onChange={(e) => {
-                                        const newInventory = [...adventure.starting_inventory];
-                                        newInventory[index] = { 
-                                          ...newInventory[index], 
-                                          modifiers: { ...newInventory[index].modifiers, currentLuck: parseInt(e.target.value) || 0 }
-                                        };
-                                        setAdventure({ ...adventure, starting_inventory: newInventory });
-                                      }}
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </Card>
-                      ))}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setAdventure({ 
-                          ...adventure, 
-                          starting_inventory: [
-                            ...adventure.starting_inventory, 
-                            { name: "", quantity: 1, type: 'weapon', modifiers: {} }
-                          ] 
-                        })}
-                      >
-                        <Plus className="w-4 h-4 mr-2" />
-                        Tárgy hozzáadása
-                      </Button>
                     </div>
                   </TabsContent>
 

@@ -26,7 +26,6 @@ export type Database = {
           starting_gold: number
           starting_health: number
           starting_honor: number
-          starting_inventory: Json | null
           starting_luck: number
           starting_provisions: number
           starting_skill: number
@@ -44,7 +43,6 @@ export type Database = {
           starting_gold?: number
           starting_health?: number
           starting_honor?: number
-          starting_inventory?: Json | null
           starting_luck?: number
           starting_provisions?: number
           starting_skill?: number
@@ -62,7 +60,6 @@ export type Database = {
           starting_gold?: number
           starting_health?: number
           starting_honor?: number
-          starting_inventory?: Json | null
           starting_luck?: number
           starting_provisions?: number
           starting_skill?: number
