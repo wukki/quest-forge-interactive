@@ -87,7 +87,7 @@ const CombatCard = ({
                         </div>
                     )}
                     {/* Attack buttons - shown first or if not yet selected */}
-                    {showAttackButtons && (
+                    {!characterRoll && showAttackButtons && (
                         <div className="flex gap-2">
                             <Button
                                 variant="destructive"
@@ -115,7 +115,7 @@ const CombatCard = ({
                     )}
 
                     {/* Defense buttons - shown after first enemy selected */}
-                    {showDefenseButtons && !characterIsHero && (
+                    {!characterRoll && showDefenseButtons && !characterIsHero && (
                         <div className="flex gap-2">
                             <Button
                                 variant="outline"
