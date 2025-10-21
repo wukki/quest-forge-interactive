@@ -21,7 +21,10 @@ declare global {
     interface MartialArtItem {
         name: string;
         quantity: number;
-        type: 'item' | 'gold' | 'food' | 'companion';
+        type: 'weapon' | 'gold' | 'food' | 'companion';
+        weaponType?: 'long_sword' | 'short_sword' | 'arrow';
+        damage?: number;
+        reusable?: boolean;
     }
 
     interface MartialArt {

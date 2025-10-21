@@ -495,7 +495,7 @@ const AdminAdventureEdit = () => {
                             <div>
                               <Label>Adott tárgyak</Label>
                               <div className="space-y-3">
-                                {(ability.items || []).map((item: InventoryItem, itemIndex: number) => (
+                                {(ability.items || []).map((item: MartialArtItem, itemIndex: number) => (
                                   <Card key={itemIndex} className="p-3 bg-muted/50">
                                     <div className="space-y-3">
                                       <div className="flex gap-2">
@@ -543,43 +543,107 @@ const AdminAdventureEdit = () => {
                                             }}
                                           />
                                         </div>
-                                        <div>
-                                          <Label>Típus</Label>
-                                          <select
-                                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                                            value={item.type}
-                                            onChange={(e) => {
-                                              const newAbilities = [...adventure.martial_arts];
-                                              const newItems = [...(newAbilities[index].items || [])];
-                                              newItems[itemIndex] = { 
-                                                ...newItems[itemIndex], 
-                                                type: e.target.value as 'item' | 'gold' | 'food' | 'companion'
-                                              };
-                                              newAbilities[index] = { ...newAbilities[index], items: newItems };
-                                              setAdventure({ ...adventure, martial_arts: newAbilities });
-                                            }}
-                                          >
-                                            <option value="item">Tárgy</option>
-                                            <option value="gold">Arany</option>
-                                            <option value="food">Élelem</option>
-                                            <option value="companion">Társ</option>
-                                          </select>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </Card>
+                                         <div>
+                                           <Label>Típus</Label>
+                                           <select
+                                             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                             value={item.type}
+                                             onChange={(e) => {
+                                               const newAbilities = [...adventure.martial_arts];
+                                               const newItems = [...(newAbilities[index].items || [])];
+                                               newItems[itemIndex] = { 
+                                                 ...newItems[itemIndex], 
+                                                 type: e.target.value as 'weapon' | 'gold' | 'food' | 'companion'
+                                               };
+                                               newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                               setAdventure({ ...adventure, martial_arts: newAbilities });
+                                             }}
+                                           >
+                                             <option value="weapon">Fegyver</option>
+                                             <option value="gold">Arany</option>
+                                             <option value="food">Élelem</option>
+                                             <option value="companion">Társ</option>
+                                           </select>
+                                         </div>
+                                       </div>
+                                       
+                                       {item.type === 'weapon' && (
+                                         <div className="space-y-2 mt-2">
+                                           <div>
+                                             <Label>Fegyver típus</Label>
+                                             <select
+                                               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                               value={item.weaponType || 'long_sword'}
+                                               onChange={(e) => {
+                                                 const newAbilities = [...adventure.martial_arts];
+                                                 const newItems = [...(newAbilities[index].items || [])];
+                                                 newItems[itemIndex] = { 
+                                                   ...newItems[itemIndex], 
+                                                   weaponType: e.target.value as 'long_sword' | 'short_sword' | 'arrow'
+                                                 };
+                                                 newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                                 setAdventure({ ...adventure, martial_arts: newAbilities });
+                                               }}
+                                             >
+                                               <option value="long_sword">Hosszú kard</option>
+                                               <option value="short_sword">Rövid kard</option>
+                                               <option value="arrow">Nyílvessző</option>
+                                             </select>
+                                           </div>
+                                           
+                                           <div>
+                                             <Label>Sebzés</Label>
+                                             <Input
+                                               type="number"
+                                               value={item.damage || 0}
+                                               onChange={(e) => {
+                                                 const newAbilities = [...adventure.martial_arts];
+                                                 const newItems = [...(newAbilities[index].items || [])];
+                                                 newItems[itemIndex] = { 
+                                                   ...newItems[itemIndex], 
+                                                   damage: parseInt(e.target.value) || 0
+                                                 };
+                                                 newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                                 setAdventure({ ...adventure, martial_arts: newAbilities });
+                                               }}
+                                             />
+                                           </div>
+                                           
+                                           <div className="flex items-center space-x-2">
+                                             <input
+                                               type="checkbox"
+                                               id={`reusable-${index}-${itemIndex}`}
+                                               checked={item.reusable || false}
+                                               onChange={(e) => {
+                                                 const newAbilities = [...adventure.martial_arts];
+                                                 const newItems = [...(newAbilities[index].items || [])];
+                                                 newItems[itemIndex] = { 
+                                                   ...newItems[itemIndex], 
+                                                   reusable: e.target.checked
+                                                 };
+                                                 newAbilities[index] = { ...newAbilities[index], items: newItems };
+                                                 setAdventure({ ...adventure, martial_arts: newAbilities });
+                                               }}
+                                               className="h-4 w-4 rounded border-gray-300"
+                                             />
+                                             <Label htmlFor={`reusable-${index}-${itemIndex}`}>Többször használható</Label>
+                                           </div>
+                                          </div>
+                                        )}
+                                     </div>
+                                   </Card>
                                 ))}
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => {
-                                    const newAbilities = [...adventure.martial_arts];
-                                    newAbilities[index] = { 
-                                      ...newAbilities[index], 
-                                      items: [...(newAbilities[index].items || []), { name: "", quantity: 1, type: 'item' }] 
-                                    };
-                                    setAdventure({ ...adventure, martial_arts: newAbilities });
-                                  }}
+                                   onClick={() => {
+                                     const newAbilities = [...adventure.martial_arts];
+                                     newAbilities[index] = { 
+                                       ...newAbilities[index], 
+                                       items: [...(newAbilities[index].items || []), { name: "", quantity: 1, type: 'weapon' }] 
+                                     };
+                                     setAdventure({ ...adventure, martial_arts: newAbilities });
+                                   }}
                                 >
                                   <Plus className="w-4 h-4 mr-2" />
                                   Tárgy hozzáadása

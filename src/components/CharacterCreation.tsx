@@ -69,10 +69,29 @@ const CharacterCreation = ({
 
         if (!stats.skill || !stats.health || !stats.luck) return;
 
-        // Combine starting inventory with martial art items
+        // Combine starting inventory with martial art items, converting to InventoryItem format
         const combinedInventory = [...startingInventory];
         if (art.items && art.items.length > 0) {
-            combinedInventory.push(...art.items);
+            art.items.forEach((item) => {
+                if (item.type === 'weapon') {
+                    combinedInventory.push({
+                        name: item.name,
+                        quantity: item.quantity,
+                        type: 'weapon',
+                        modifiers: {
+                            damage: item.damage,
+                            reusable: item.reusable
+                        }
+                    });
+                } else if (item.type === 'food') {
+                    combinedInventory.push({
+                        name: item.name,
+                        quantity: item.quantity,
+                        type: 'food'
+                    });
+                }
+                // Skip 'gold' and 'companion' types as they don't map to InventoryItem
+            });
         }
 
         onComplete(
@@ -215,13 +234,13 @@ const CharacterCreation = ({
                                                     {art.items && art.items.length > 0 && (
                                                         <div className="space-y-1">
                                                             {art.items.map((item, idx) => (
-                                                                <div key={idx} className="text-sm">
-                                                                    {item.quantity} x {item.name}
-                                                                    {item.type === 'weapon' && item.modifiers?.damage !== undefined && (
-                                                                        <span
-                                                                            className="text-muted-foreground"> (S: {item.modifiers.damage})</span>
-                                                                    )}
-                                                                </div>
+                                                                 <div key={idx} className="text-sm">
+                                                                     {item.quantity} x {item.name}
+                                                                     {item.type === 'weapon' && item.damage !== undefined && (
+                                                                         <span
+                                                                             className="text-muted-foreground"> (Sebzés: {item.damage})</span>
+                                                                     )}
+                                                                 </div>
                                                             ))}
                                                         </div>
                                                     )}
