@@ -11,6 +11,7 @@ import {ArrowLeft, Edit, Loader2, Pencil, Plus, Save, Trash2} from "lucide-react
 import Navbar from "@/components/Navbar";
 import {Dialog, DialogContent, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
+import {Checkbox} from "@/components/ui/checkbox";
 
 interface Section {
   id: string;
@@ -1102,36 +1103,36 @@ const AdminSectionEditor = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="test_type">Teszt típusa (opcionális)</Label>
-                  <select
-                    id="test_type"
-                    value={editingChoice.test_type}
-                    onChange={(e) => setEditingChoice({
-                      ...editingChoice,
-                      test_type: e.target.value
-                    })}
-                    className="w-full p-2 border rounded-md bg-background"
-                  >
-                    <option value="">Nincs teszt</option>
-                    <option value="Ügyesség">Ügyesség</option>
-                    <option value="Szerencse">Szerencse</option>
-                    <option value="Kitartás">Kitartás</option>
-                  </select>
-                </div>
-                <div>
-                  <Label htmlFor="test_difficulty">Teszt nehézsége</Label>
-                  <Input
-                    id="test_difficulty"
-                    type="number"
-                    value={editingChoice.test_difficulty}
-                    onChange={(e) => setEditingChoice({
-                      ...editingChoice,
-                      test_difficulty: parseInt(e.target.value) || 0
-                    })}
+              <div className="space-y-4 border-t pt-4 mt-4">
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="luck-test"
+                    checked={editingChoice.test_type === "Szerencse"}
+                    onCheckedChange={(checked) =>
+                      setEditingChoice({
+                        ...editingChoice,
+                        test_type: checked ? "Szerencse" : "",
+                        test_difficulty: checked ? (editingChoice.test_difficulty || 0) : 0,
+                      })
+                    }
                   />
+                  <Label htmlFor="luck-test" className="cursor-pointer">Szerencse próba</Label>
                 </div>
+
+                {editingChoice.test_type === "Szerencse" && (
+                  <div>
+                    <Label htmlFor="test_difficulty">Teszt nehézsége</Label>
+                    <Input
+                      id="test_difficulty"
+                      type="number"
+                      value={editingChoice.test_difficulty}
+                      onChange={(e) => setEditingChoice({
+                        ...editingChoice,
+                        test_difficulty: parseInt(e.target.value) || 0
+                      })}
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -1163,20 +1164,18 @@ const AdminSectionEditor = () => {
 
               <div className="space-y-4 border-t pt-4 mt-4">
                 <div className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     id="input-required"
                     checked={editingChoice.input_required || false}
-                    onChange={(e) =>
+                    onCheckedChange={(checked) =>
                       setEditingChoice({
                         ...editingChoice,
-                        input_required: e.target.checked,
-                        expected_input: e.target.checked ? editingChoice.expected_input : undefined,
+                        input_required: !!checked,
+                        expected_input: checked ? editingChoice.expected_input : undefined,
                       })
                     }
-                    className="rounded border-input"
                   />
-                  <Label htmlFor="input-required">Input alapú választás (játékos írja be a választ)</Label>
+                  <Label htmlFor="input-required" className="cursor-pointer">Input alapú választás (játékos írja be a választ)</Label>
                 </div>
 
                 {editingChoice.input_required && (
@@ -1200,19 +1199,17 @@ const AdminSectionEditor = () => {
                 )}
 
                 <div className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     id="show-during-combat"
                     checked={editingChoice.show_during_combat || false}
-                    onChange={(e) =>
+                    onCheckedChange={(checked) =>
                       setEditingChoice({
                         ...editingChoice,
-                        show_during_combat: e.target.checked,
+                        show_during_combat: !!checked,
                       })
                     }
-                    className="rounded border-input"
                   />
-                  <Label htmlFor="show-during-combat">Harc közbeni választás</Label>
+                  <Label htmlFor="show-during-combat" className="cursor-pointer">Harc közbeni választás</Label>
                 </div>
               </div>
 
