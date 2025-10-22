@@ -43,10 +43,10 @@ interface Choice {
   consequence_luck: number;
   consequence_honor: number;
   test_type: string;
-  test_difficulty: number;
   required_item: string;
   required_gold: number;
   input_required?: boolean;
+  luck_required?: boolean;
   expected_input?: string;
   show_during_combat?: boolean;
   health_threshold?: number;
@@ -230,7 +230,6 @@ const AdminSectionEditor = () => {
         consequence_luck: c.consequence_luck || 0,
         consequence_honor: c.consequence_honor || 0,
         test_type: c.test_type || "",
-        test_difficulty: c.test_difficulty || 0,
         required_item: c.required_item || "",
         required_gold: c.required_gold || 0,
         input_required: c.input_required || false,
@@ -367,7 +366,6 @@ const AdminSectionEditor = () => {
               consequence_luck: c.consequence_luck || 0,
               consequence_honor: c.consequence_honor || 0,
               test_type: c.test_type || null,
-              test_difficulty: c.test_difficulty || null,
               required_item: c.required_item || null,
               required_gold: c.required_gold || null,
               input_required: c.input_required || false,
@@ -391,7 +389,6 @@ const AdminSectionEditor = () => {
               consequence_luck: choice.consequence_luck || 0,
               consequence_honor: choice.consequence_honor || 0,
               test_type: choice.test_type || null,
-              test_difficulty: choice.test_difficulty || null,
               required_item: choice.required_item || null,
               required_gold: choice.required_gold || null,
               input_required: choice.input_required || false,
@@ -492,7 +489,6 @@ const AdminSectionEditor = () => {
       consequence_luck: 0,
       consequence_honor: 0,
       test_type: "",
-      test_difficulty: 0,
       required_item: "",
       required_gold: 0,
       input_required: false,
@@ -781,11 +777,6 @@ const AdminSectionEditor = () => {
                                   {choice.consequence_honor !== 0 && ` Becsület: ${choice.consequence_honor > 0 ? '+' : ''}${choice.consequence_honor}`}
                                 </p>
                               )}
-                              {choice.test_type && (
-                                <p className="text-sm text-muted-foreground">
-                                  Teszt: {choice.test_type} (nehézség: {choice.test_difficulty})
-                                </p>
-                              )}
                             </div>
                             <div className="flex gap-2">
                               <Button
@@ -997,6 +988,61 @@ const AdminSectionEditor = () => {
                 />
               </div>
 
+                <div className="space-y-4">
+                    <Label htmlFor="choice_text">Választás típusa</Label>
+                    <div className="flex items-center space-x-2">
+                        <Checkbox
+                            id="input-required"
+                            checked={editingChoice.input_required || false}
+                            onCheckedChange={(checked) =>
+                                setEditingChoice({
+                                    ...editingChoice,
+                                    input_required: !!checked,
+                                    expected_input: checked ? editingChoice.expected_input : undefined,
+                                })
+                            }
+                        />
+                        <Label htmlFor="input-required" className="cursor-pointer">Input alapú választás (játékos írja be a választ)</Label>
+                    </div>
+
+                    {editingChoice.input_required && (
+                        <div>
+                            <Label htmlFor="expected_input">Várt válasz(ok)</Label>
+                            <Input
+                                id="expected_input"
+                                value={editingChoice.expected_input || ""}
+                                onChange={(e) =>
+                                    setEditingChoice({
+                                        ...editingChoice,
+                                        expected_input: e.target.value,
+                                    })
+                                }
+                                placeholder="pl: kard vagy kard,tőr,dárda (vesszővel elválasztva több opció)"
+                            />
+                            <p className="text-xs text-muted-foreground mt-1">
+                                Több helyes választ vesszővel válassz el. A kis/nagybetű nem számít.
+                            </p>
+                        </div>
+                    )}
+                </div>
+
+                <div className="space-y-4 border-t pt-4 mt-4">
+                    <div className="flex items-center space-x-2">
+                        <Checkbox
+                            id="luck-test"
+                            checked={editingChoice.test_type === "Szerencse"}
+                            onCheckedChange={(checked) =>
+                                setEditingChoice({
+                                    ...editingChoice,
+                                    test_type: checked ? "Szerencse" : "",
+                                })
+                            }
+                        />
+                        <Label htmlFor="luck-test" className="cursor-pointer">Szerencse próba</Label>
+                    </div>
+
+                </div>
+
               {!editingChoice.input_required && !editingChoice.test_type && (
                 <div>
                   <Label htmlFor="next_section">Következő fejezet száma</Label>
@@ -1103,38 +1149,6 @@ const AdminSectionEditor = () => {
                 </div>
               </div>
 
-              <div className="space-y-4 border-t pt-4 mt-4">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="luck-test"
-                    checked={editingChoice.test_type === "Szerencse"}
-                    onCheckedChange={(checked) =>
-                      setEditingChoice({
-                        ...editingChoice,
-                        test_type: checked ? "Szerencse" : "",
-                        test_difficulty: checked ? (editingChoice.test_difficulty || 0) : 0,
-                      })
-                    }
-                  />
-                  <Label htmlFor="luck-test" className="cursor-pointer">Szerencse próba</Label>
-                </div>
-
-                {editingChoice.test_type === "Szerencse" && (
-                  <div>
-                    <Label htmlFor="test_difficulty">Teszt nehézsége</Label>
-                    <Input
-                      id="test_difficulty"
-                      type="number"
-                      value={editingChoice.test_difficulty}
-                      onChange={(e) => setEditingChoice({
-                        ...editingChoice,
-                        test_difficulty: parseInt(e.target.value) || 0
-                      })}
-                    />
-                  </div>
-                )}
-              </div>
-
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="required_item">Szükséges tárgy (opcionális)</Label>
@@ -1163,41 +1177,6 @@ const AdminSectionEditor = () => {
               </div>
 
               <div className="space-y-4 border-t pt-4 mt-4">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="input-required"
-                    checked={editingChoice.input_required || false}
-                    onCheckedChange={(checked) =>
-                      setEditingChoice({
-                        ...editingChoice,
-                        input_required: !!checked,
-                        expected_input: checked ? editingChoice.expected_input : undefined,
-                      })
-                    }
-                  />
-                  <Label htmlFor="input-required" className="cursor-pointer">Input alapú választás (játékos írja be a választ)</Label>
-                </div>
-
-                {editingChoice.input_required && (
-                  <div>
-                    <Label htmlFor="expected_input">Várt válasz(ok)</Label>
-                    <Input
-                      id="expected_input"
-                      value={editingChoice.expected_input || ""}
-                      onChange={(e) =>
-                        setEditingChoice({
-                          ...editingChoice,
-                          expected_input: e.target.value,
-                        })
-                      }
-                      placeholder="pl: kard vagy kard,tőr,dárda (vesszővel elválasztva több opció)"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Több helyes választ vesszővel válassz el. A kis/nagybetű nem számít.
-                    </p>
-                  </div>
-                )}
-
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="show-during-combat"

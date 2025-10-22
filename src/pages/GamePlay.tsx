@@ -25,7 +25,6 @@ const GamePlay = () => {
     const [characterCreated, setCharacterCreated] = useState(false);
     const [martialArtSelected, setMartialArtSelected] = useState(false);
     const [selectedMartialArt, setSelectedMartialArt] = useState<MartialArt>(null);
-    const [arrows, setArrows] = useState<any>(null);
     const [currentSection, setCurrentSection] = useState(1);
     const [currentSaveId, setCurrentSaveId] = useState<string | null>(null);
     const [playerStats, setPlayerStats] = useState({
@@ -86,37 +85,6 @@ const GamePlay = () => {
             setCombatStatus(CombatStatus.NO);
             setMultipleCombat(null);
         }
-
-        // Auto-save when opening a section
-        const autoSaveSection = async () => {
-            try {
-                const {data: {user}} = await supabase.auth.getUser();
-                if (!user || !currentSaveId) return;
-
-                await supabase
-                    .from("game_saves")
-                    .update({
-                        current_section: currentSection,
-                        health: playerStats.health,
-                        max_health: playerStats.maxHealth,
-                        skill: playerStats.skill,
-                        max_skill: playerStats.maxSkill,
-                        luck: playerStats.luck,
-                        max_luck: playerStats.maxLuck,
-                        gold: playerStats.gold,
-                        provisions: playerStats.provisions,
-                        honor: playerStats.honor,
-                        max_honor: playerStats.maxHonor,
-                        inventory: inventory as any,
-                        selected_martial_art: selectedMartialArt?.name || null,
-                    })
-                    .eq('id', currentSaveId);
-            } catch (error) {
-                console.error("Error auto-saving section:", error);
-            }
-        };
-
-        autoSaveSection();
     }, [currentSection, currentStory]);
 
     // All functions
@@ -274,9 +242,10 @@ const GamePlay = () => {
             return;
         }
 
-        if (choice.test_type && choice.test_difficulty) {
+        if (choice.test_type) {
             const diceRoll = rollDices(2);
             let playerValue = 0;
+            let success = false;
 
             switch (choice.test_type.toLowerCase()) {
                 case 'ügyesség':
@@ -285,18 +254,18 @@ const GamePlay = () => {
                 case 'szerencse':
                     playerValue = playerStats.luck;
                     setPlayerStats(prev => ({...prev, luck: Math.max(0, prev.luck - 1)}));
+                    success = (playerValue ) >= diceRoll;
                     break;
                 case 'kitartás':
                     playerValue = playerStats.health;
                     break;
             }
 
-            const success = (playerValue + diceRoll) >= choice.test_difficulty;
 
             if (success) {
-                toast.success(`Sikeres ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll})`);
+                toast.success(`Sikeres ${choice.test_type} próba!`);
             } else {
-                toast.error(`Sikertelen ${choice.test_type} próba! (${playerValue} + ${diceRoll} = ${playerValue + diceRoll} < ${choice.test_difficulty})`);
+                toast.error(`Sikertelen ${choice.test_type} próba!`);
                 if (choice.next_section_on_failure) {
                     setCurrentSection(choice.next_section_on_failure);
                     return;
