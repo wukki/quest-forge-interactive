@@ -28,7 +28,7 @@ interface GameSave {
     honor: number;
     gold: number;
     provisions: number;
-    inventory: InventoryItem[];
+    inventory: Item[];
     selected_martial_art: string | null;
     created_at: string;
     updated_at: string;

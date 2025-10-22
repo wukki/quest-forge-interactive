@@ -19,9 +19,6 @@ declare global {
         };
     }
 
-    // Alias for backwards compatibility
-    type InventoryItem = Item;
-    type MartialArtItem = Item;
 
     interface MartialArt {
         id?: string;

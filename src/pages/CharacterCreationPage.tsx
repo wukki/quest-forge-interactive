@@ -42,7 +42,7 @@ const CharacterCreationPage = () => {
   const handleCharacterComplete = async (
     stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number },
     selectedMartialArt?: MartialArt,
-    inventory?: InventoryItem[]
+    inventory?: Item[]
   ) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
