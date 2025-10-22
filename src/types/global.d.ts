@@ -2,13 +2,14 @@ export {}
 
 declare global {
 
-    interface InventoryItem {
+    interface Item {
         name: string;
         quantity: number;
-        type: 'weapon' | 'tool' | 'food';
+        type: 'weapon' | 'tool' | 'food' | 'gold' | 'companion';
+        weaponType?: 'long_sword' | 'short_sword' | 'arrow';
+        damage?: number;
+        reusable?: boolean;
         modifiers?: {
-            damage?: number;
-            reusable?: boolean;
             maxSkill?: number;
             maxHealth?: number;
             maxLuck?: number;
@@ -18,14 +19,9 @@ declare global {
         };
     }
 
-    interface MartialArtItem {
-        name: string;
-        quantity: number;
-        type: 'weapon' | 'gold' | 'food' | 'companion';
-        weaponType?: 'long_sword' | 'short_sword' | 'arrow';
-        damage?: number;
-        reusable?: boolean;
-    }
+    // Alias for backwards compatibility
+    type InventoryItem = Item;
+    type MartialArtItem = Item;
 
     interface MartialArt {
         id?: string;
@@ -34,7 +30,7 @@ declare global {
         skillBonus?: number;
         luckBonus?: number;
         healthBonus?: number;
-        items?: MartialArtItem[];
+        items?: Item[];
     }
 
     interface Enemy {
@@ -64,5 +60,6 @@ declare global {
         provisions: number;
         honor: number;
         maxHonor: number;
+        inventory?: Item[];
     }
 }

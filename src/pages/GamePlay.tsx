@@ -40,7 +40,7 @@ const GamePlay = () => {
         honor: 10,
         maxHonor: 10
     });
-    const [inventory, setInventory] = useState<InventoryItem[]>([]);
+    const [inventory, setInventory] = useState<Item[]>([]);
     const [multipleCombat, setMultipleCombat] = useState<any>(null);
     const [combatStatus, setCombatStatus] = useState<CombatStatus>(null);
     const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
@@ -215,7 +215,7 @@ const GamePlay = () => {
                         honor: saveData.honor,
                         maxHonor: saveData.max_honor || saveData.honor
                     });
-                    const inventoryData = saveData.inventory as unknown as InventoryItem[];
+                    const inventoryData = saveData.inventory as unknown as Item[];
                     setInventory(Array.isArray(inventoryData) ? inventoryData : []);
                     setCharacterCreated(true);
 

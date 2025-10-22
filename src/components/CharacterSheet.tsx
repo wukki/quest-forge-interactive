@@ -4,7 +4,7 @@ import StatInfo from "@/components/StatInfo.tsx";
 
 interface CharacterSheetProps {
   playerStats: PlayerStats;
-  inventory: (InventoryItem)[];
+  inventory: Item[];
   selectedMartialArt?: MartialArt | null;
 }
 
@@ -100,8 +100,15 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
                     className="p-2 rounded-md bg-muted/50 text-sm"
                   >
                     {item.quantity} x {item.name}
-                    {item.type === 'weapon' && item.modifiers?.damage !== undefined && (
-                      <span className="text-muted-foreground"> (S: {item.modifiers.damage})</span>
+                    {item.type === 'weapon' && item.damage !== undefined && (
+                      <span className="text-muted-foreground"> (S: {item.damage})</span>
+                    )}
+                    {item.type === 'tool' && item.modifiers && (
+                      <span className="text-muted-foreground">
+                        {item.modifiers.maxSkill && ` +${item.modifiers.maxSkill} Skill`}
+                        {item.modifiers.maxHealth && ` +${item.modifiers.maxHealth} HP`}
+                        {item.modifiers.maxLuck && ` +${item.modifiers.maxLuck} Luck`}
+                      </span>
                     )}
                   </div>
                 );

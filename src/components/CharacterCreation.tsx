@@ -9,7 +9,7 @@ import RollSkill from "@/components/RollSkill.tsx";
 
 interface CharacterCreationProps {
     martialArts?: MartialArt[];
-    startingInventory?: InventoryItem[];
+    startingInventory?: Item[];
     startingSkills?: {
         skill: number | null;
         health: number | null;
@@ -18,7 +18,7 @@ interface CharacterCreationProps {
     onComplete: (
         stats: { health: number; maxHealth: number; skill: number; luck: number; maxLuck: number },
         selectedMartialArt?: MartialArt,
-        inventory?: InventoryItem[]
+        inventory?: Item[]
     ) => void;
 }
 
@@ -69,28 +69,12 @@ const CharacterCreation = ({
 
         if (!stats.skill || !stats.health || !stats.luck) return;
 
-        // Combine starting inventory with martial art items, converting to InventoryItem format
+        // Combine starting inventory with martial art items
         const combinedInventory = [...startingInventory];
         if (art.items && art.items.length > 0) {
             art.items.forEach((item) => {
-                if (item.type === 'weapon') {
-                    combinedInventory.push({
-                        name: item.name,
-                        quantity: item.quantity,
-                        type: 'weapon',
-                        modifiers: {
-                            damage: item.damage,
-                            reusable: item.reusable
-                        }
-                    });
-                } else if (item.type === 'food') {
-                    combinedInventory.push({
-                        name: item.name,
-                        quantity: item.quantity,
-                        type: 'food'
-                    });
-                }
-                // Skip 'gold' and 'companion' types as they don't map to InventoryItem
+                // Add all item types to inventory
+                combinedInventory.push(item);
             });
         }
 
