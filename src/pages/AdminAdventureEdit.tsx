@@ -348,9 +348,8 @@ const AdminAdventureEdit = () => {
 
               <div className="pt-4 border-t">
                 <Tabs defaultValue="character" className="w-full">
-                  <TabsList className="grid w-full grid-cols-3">
+                  <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="character">Karakter adatai</TabsTrigger>
-                    <TabsTrigger value="resources">Erőforrások</TabsTrigger>
                     <TabsTrigger value="abilities">Különleges képességek</TabsTrigger>
                   </TabsList>
 

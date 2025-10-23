@@ -71,8 +71,6 @@ const CharacterCreationPage = () => {
           max_luck: stats.maxLuck,
           honor: adventure?.starting_honor || 10,
           max_honor: adventure?.starting_honor || 10,
-          gold: adventure?.starting_gold || 10,
-          provisions: adventure?.starting_provisions || 10,
           inventory: (inventory || []) as any,
           selected_martial_art: selectedMartialArt?.name || null,
           current_section: 1,
