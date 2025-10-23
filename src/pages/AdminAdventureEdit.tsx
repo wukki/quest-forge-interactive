@@ -34,8 +34,6 @@ const AdminAdventureEdit = () => {
     starting_skill: 9,
     starting_health: 20,
     starting_luck: 10,
-    starting_gold: 10,
-    starting_provisions: 10,
     martial_arts: [] as any[],
     published: false,
   });
@@ -389,26 +387,6 @@ const AdminAdventureEdit = () => {
                   </TabsContent>
 
                   <TabsContent value="resources" className="mt-6">
-                    <div className="grid grid-cols-2 gap-4 max-w-md">
-                      <div>
-                        <Label htmlFor="gold">Arany</Label>
-                        <Input
-                          id="gold"
-                          type="number"
-                          value={adventure.starting_gold}
-                          onChange={(e) => setAdventure({ ...adventure, starting_gold: parseInt(e.target.value) })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="provisions">Élelmiszer</Label>
-                        <Input
-                          id="provisions"
-                          type="number"
-                          value={adventure.starting_provisions}
-                          onChange={(e) => setAdventure({ ...adventure, starting_provisions: parseInt(e.target.value) })}
-                        />
-                      </div>
-                    </div>
                   </TabsContent>
 
                   <TabsContent value="abilities" className="mt-6">

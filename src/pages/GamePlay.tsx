@@ -34,8 +34,6 @@ const GamePlay = () => {
         maxSkill: 12,
         luck: 10,
         maxLuck: 10,
-        gold: 0,
-        provisions: 10,
         honor: 10,
         maxHonor: 10
     });
@@ -60,8 +58,6 @@ const GamePlay = () => {
                 maxSkill: adventure.starting_skill,
                 luck: adventure.starting_luck,
                 maxLuck: adventure.starting_luck,
-                gold: adventure.starting_gold,
-                provisions: adventure.starting_provisions,
                 honor: adventure.starting_honor,
                 maxHonor: adventure.starting_honor
             });
@@ -178,8 +174,6 @@ const GamePlay = () => {
                         maxSkill: saveData.max_skill || saveData.skill,
                         luck: saveData.luck,
                         maxLuck: saveData.max_luck || adventureData.starting_luck,
-                        gold: saveData.gold,
-                        provisions: saveData.provisions,
                         honor: saveData.honor,
                         maxHonor: saveData.max_honor || saveData.honor
                     });
@@ -235,10 +229,6 @@ const GamePlay = () => {
         }
 
         if (choice.required_item && !inventory.includes(choice.required_item)) {
-            return;
-        }
-
-        if (choice.required_gold && playerStats.gold < choice.required_gold) {
             return;
         }
 
@@ -309,8 +299,6 @@ const GamePlay = () => {
                             max_skill: playerStats.maxSkill,
                             luck: playerStats.luck + (choice.consequence_luck || 0),
                             max_luck: playerStats.maxLuck,
-                            gold: playerStats.gold,
-                            provisions: playerStats.provisions,
                             honor: playerStats.honor + (choice.consequence_honor || 0),
                             max_honor: playerStats.maxHonor,
                             inventory: inventory as any,
@@ -455,8 +443,7 @@ const GamePlay = () => {
                                                 })
                                                 .map((choice: any, index: number) => {
                                                     const hasRequiredItem = !choice.required_item || inventory.includes(choice.required_item);
-                                                    const hasRequiredGold = !choice.required_gold || playerStats.gold >= choice.required_gold;
-                                                    const isEnabled = hasRequiredItem && hasRequiredGold;
+                                                    const isEnabled = hasRequiredItem;
 
                                                     if (choice.input_required) {
                                                         return (
@@ -515,12 +502,6 @@ const GamePlay = () => {
                                                                         <span
                                                                             className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
                                     (Szükséges: {choice.required_item})
-                                  </span>
-                                                                    )}
-                                                                    {!hasRequiredGold && (
-                                                                        <span
-                                                                            className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
-                                    (Szükséges arany: {choice.required_gold})
                                   </span>
                                                                     )}
                               </span>

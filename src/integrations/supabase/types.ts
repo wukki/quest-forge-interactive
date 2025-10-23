@@ -23,11 +23,9 @@ export type Database = {
           id: string
           martial_arts: Json | null
           published: boolean | null
-          starting_gold: number
           starting_health: number
           starting_honor: number
           starting_luck: number
-          starting_provisions: number
           starting_skill: number
           title: string
           updated_at: string | null
@@ -40,11 +38,9 @@ export type Database = {
           id?: string
           martial_arts?: Json | null
           published?: boolean | null
-          starting_gold?: number
           starting_health?: number
           starting_honor?: number
           starting_luck?: number
-          starting_provisions?: number
           starting_skill?: number
           title: string
           updated_at?: string | null
@@ -57,11 +53,9 @@ export type Database = {
           id?: string
           martial_arts?: Json | null
           published?: boolean | null
-          starting_gold?: number
           starting_health?: number
           starting_honor?: number
           starting_luck?: number
-          starting_provisions?: number
           starting_skill?: number
           title?: string
           updated_at?: string | null
@@ -223,7 +217,6 @@ export type Database = {
           adventure_id: string
           created_at: string | null
           current_section: number
-          gold: number
           health: number
           honor: number
           id: string
@@ -233,7 +226,6 @@ export type Database = {
           max_honor: number | null
           max_luck: number | null
           max_skill: number | null
-          provisions: number
           save_name: string
           selected_martial_art: string | null
           skill: number
@@ -244,7 +236,6 @@ export type Database = {
           adventure_id: string
           created_at?: string | null
           current_section?: number
-          gold?: number
           health: number
           honor?: number
           id?: string
@@ -254,7 +245,6 @@ export type Database = {
           max_honor?: number | null
           max_luck?: number | null
           max_skill?: number | null
-          provisions?: number
           save_name: string
           selected_martial_art?: string | null
           skill: number
@@ -265,7 +255,6 @@ export type Database = {
           adventure_id?: string
           created_at?: string | null
           current_section?: number
-          gold?: number
           health?: number
           honor?: number
           id?: string
@@ -275,7 +264,6 @@ export type Database = {
           max_honor?: number | null
           max_luck?: number | null
           max_skill?: number | null
-          provisions?: number
           save_name?: string
           selected_martial_art?: string | null
           skill?: number

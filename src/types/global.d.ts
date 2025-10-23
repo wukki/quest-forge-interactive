@@ -53,8 +53,6 @@ declare global {
         maxSkill: number;
         luck: number;
         maxLuck: number;
-        gold: number;
-        provisions: number;
         honor: number;
         maxHonor: number;
         inventory?: Item[];

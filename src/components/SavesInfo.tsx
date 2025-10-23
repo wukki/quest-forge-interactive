@@ -26,8 +26,6 @@ interface GameSave {
     skill: number;
     luck: number;
     honor: number;
-    gold: number;
-    provisions: number;
     inventory: Item[];
     selected_martial_art: string | null;
     created_at: string;
@@ -121,10 +119,6 @@ const SavesInfo = ({saves, onSavesChange}: SavesInfoProps) => {
                                       actualValue={save.luck}/>
                             <StatInfo title={"Becsület"}
                                       actualValue={save.honor}/>
-                            <StatInfo title={"Arany"}
-                                      actualValue={save.gold}/>
-                            <StatInfo title={"Élelem"}
-                                      actualValue={save.provisions}/>
                         </div>
 
                         {/* Martial Art */}

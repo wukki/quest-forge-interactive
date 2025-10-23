@@ -61,19 +61,6 @@ const CharacterSheet = ({ playerStats, inventory, selectedMartialArt }: Characte
           </div>
         )}
 
-        {/* Resources */}
-        <div className="border-t pt-4 space-y-3">
-          <h4 className="font-semibold text-sm mb-3">Erőforrások</h4>
-
-            <StatInfo
-                title={"Arany"}
-                actualValue={playerStats.gold}
-            />
-            <StatInfo
-                title={"Élelem"}
-                actualValue={playerStats.provisions}
-            />
-        </div>
 
         {/* Inventory */}
         {inventory.length > 0 && (

@@ -21,8 +21,6 @@ interface GameSave {
     skill: number;
     luck: number;
     honor: number;
-    gold: number;
-    provisions: number;
     inventory: any;
     selected_martial_art: string | null;
     created_at: string;
