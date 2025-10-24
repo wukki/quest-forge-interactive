@@ -16,6 +16,7 @@ interface ItemEditorV2Props {
 
 const ItemsEditor = ({items, setItems}: ItemEditorV2Props) => {
     const [editingReward, setEditingReward] = useState<Item | null>(null);
+    const [editingRewardIndex, setEditingRewardIndex] = useState<number | null>(null);
     const [isRewardDialogOpen, setIsRewardDialogOpen] = useState(false);
 
     const handleAddRewardToSection = () => {
@@ -24,16 +25,18 @@ const ItemsEditor = ({items, setItems}: ItemEditorV2Props) => {
             quantity: 1,
             type: 'weapon'
         });
+        setEditingRewardIndex(null);
         setIsRewardDialogOpen(true);
     };
 
-    const handleEditRewardInSection = (reward: Item) => {
+    const handleEditRewardInSection = (reward: Item, index: number) => {
         setEditingReward(reward);
+        setEditingRewardIndex(index);
         setIsRewardDialogOpen(true);
     };
 
-    const handleDeleteRewardFromSection = (itemName: string) => {
-        setItems(items.filter(r => r.name !== itemName));
+    const handleDeleteRewardFromSection = (index: number) => {
+        setItems(items.filter((_, i) => i !== index));
     };
 
     const handleSaveRewardToSection = () => {
@@ -44,20 +47,19 @@ const ItemsEditor = ({items, setItems}: ItemEditorV2Props) => {
             return;
         }
 
-        // Ha arany típusú jutalom és már van arany, akkor frissítjük
+        // Ha arany típusú jutalom és már van arany (és nem ugyanazt szerkesztjük)
         if (editingReward.type === 'gold') {
-            const existingGold = items.find(r => r.type === 'gold');
-            if (existingGold && existingGold.name !== editingReward.name) {
+            const existingGoldIndex = items.findIndex(r => r.type === 'gold');
+            if (existingGoldIndex >= 0 && existingGoldIndex !== editingRewardIndex) {
                 toast.error("Már van arany jutalom! Szerkeszd azt inkább.");
                 return;
             }
         }
 
-        const existingIndex = items.findIndex(r => r.name === editingReward.name);
-        if (existingIndex >= 0) {
+        if (editingRewardIndex !== null) {
             // Frissítés
-            setItems(items.map(r =>
-                r.name === editingReward.name ? editingReward : r
+            setItems(items.map((item, i) =>
+                i === editingRewardIndex ? editingReward : item
             ));
         } else {
             // Hozzáadás
@@ -66,6 +68,7 @@ const ItemsEditor = ({items, setItems}: ItemEditorV2Props) => {
 
         setIsRewardDialogOpen(false);
         setEditingReward(null);
+        setEditingRewardIndex(null);
     };
 
     return (
@@ -109,14 +112,14 @@ const ItemsEditor = ({items, setItems}: ItemEditorV2Props) => {
                                         <Button
                                             variant="outline"
                                             size="sm"
-                                            onClick={() => handleEditRewardInSection(reward)}
+                                            onClick={() => handleEditRewardInSection(reward, index)}
                                         >
                                             <Pencil className="h-4 w-4"/>
                                         </Button>
                                         <Button
                                             variant="destructive"
                                             size="sm"
-                                            onClick={() => handleDeleteRewardFromSection(reward.name)}
+                                            onClick={() => handleDeleteRewardFromSection(index)}
                                         >
                                             <Trash2 className="h-4 w-4"/>
                                         </Button>
