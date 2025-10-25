@@ -41,6 +41,7 @@ const GamePlay = () => {
     const [multipleCombat, setMultipleCombat] = useState<any>(null);
     const [combatStatus, setCombatStatus] = useState<CombatStatus>(null);
     const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
+    const [processedRewards, setProcessedRewards] = useState<Set<number>>(new Set());
 
     const currentStory = sections[currentSection];
 
@@ -69,8 +70,8 @@ const GamePlay = () => {
     useEffect(() => {
         if (!currentStory) return;
 
-        // Add section rewards to inventory
-        if (currentStory.reward_items && Array.isArray(currentStory.reward_items)) {
+        // Add section rewards to inventory (only if not already processed)
+        if (!processedRewards.has(currentSection) && currentStory.reward_items && Array.isArray(currentStory.reward_items)) {
             const rewardItems = currentStory.reward_items as unknown as Item[];
             if (rewardItems.length > 0) {
                 setInventory(prev => {
@@ -88,6 +89,7 @@ const GamePlay = () => {
                     });
                     return newInventory;
                 });
+                setProcessedRewards(prev => new Set([...prev, currentSection]));
                 toast.success("Jutalmakat kaptál!");
             }
         }
@@ -104,7 +106,7 @@ const GamePlay = () => {
             setCombatStatus(CombatStatus.NO);
             setMultipleCombat(null);
         }
-    }, [currentSection, currentStory]);
+    }, [currentSection, currentStory, processedRewards]);
 
     // All functions
     const loadAdventure = async () => {
