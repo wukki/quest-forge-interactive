@@ -78,13 +78,18 @@ const CharacterCreation = ({
             });
         }
 
+        // Add martial art bonuses to stats
+        const finalSkill = stats.skill + (art.skillBonus || 0);
+        const finalHealth = stats.health + (art.healthBonus || 0);
+        const finalLuck = stats.luck + (art.luckBonus || 0);
+
         onComplete(
             {
-                skill: stats.skill,
-                health: stats.health,
-                maxHealth: stats.health,
-                luck: stats.luck,
-                maxLuck: stats.luck,
+                skill: finalSkill,
+                health: finalHealth,
+                maxHealth: finalHealth,
+                luck: finalLuck,
+                maxLuck: finalLuck,
             },
             art,
             combinedInventory
