@@ -8,6 +8,7 @@ import {Pencil, Plus, Save, Trash2} from "lucide-react";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {Checkbox} from "@/components/ui/checkbox.tsx";
 import {toast} from "sonner";
+import Icon from "@/components/Icon.tsx";
 
 interface ItemsEditorProps {
     items: Item[],
@@ -93,17 +94,14 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                 <div className="flex justify-between items-start">
                                     <div className="space-y-1">
                                         <h4 className="font-semibold">
-                                            {reward.type === 'gold' && '💰 '}
-                                            {reward.type === 'weapon' && '⚔️ '}
-                                            {reward.type === 'tool' && '🔧 '}
-                                            {reward.type === 'food' && '🍖 '}
-                                            {reward.type === 'companion' && '👥 '}
-                                            {reward.name}
+                                            <div className="flex items-center gap-2">
+                                                <Icon type={reward.type}/> {reward.name}
+                                            </div>
                                         </h4>
                                         <p className="text-sm text-muted-foreground">
-                                            {reward.type === 'gold' && `${reward.quantity} arany`}
                                             {reward.type === 'weapon' && `Sebzés: ${reward.damage || 0}, ${reward.weaponType || 'N/A'}`}
-                                            {reward.type === 'tool' && `Módosítók: +${reward.modifiers?.maxSkill || 0} Skill, +${reward.modifiers?.maxHealth || 0} HP`}
+                                            {reward.type === 'tool' && `Módosítók: +${reward.modifiers?.maxSkill || 0} ügyesség, +${reward.modifiers?.maxHealth || 0} élet, +${reward.modifiers?.maxLuck || 0} szerencse`}
+                                            {reward.type === 'gold' && `Mennyiség: ${reward.quantity}`}
                                             {reward.type === 'food' && `Mennyiség: ${reward.quantity}`}
                                             {reward.type === 'companion' && reward.name}
                                         </p>
