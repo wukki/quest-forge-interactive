@@ -9,12 +9,12 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/c
 import {Checkbox} from "@/components/ui/checkbox.tsx";
 import {toast} from "sonner";
 
-interface ItemEditorV2Props {
+interface ItemsEditorProps {
     items: Item[],
     setItems: (sectionRewards: Item[]) => void;
 }
 
-const ItemsEditor = ({items, setItems}: ItemEditorV2Props) => {
+const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
     const [editingReward, setEditingReward] = useState<Item | null>(null);
     const [editingRewardIndex, setEditingRewardIndex] = useState<number | null>(null);
     const [isRewardDialogOpen, setIsRewardDialogOpen] = useState(false);

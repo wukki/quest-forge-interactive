@@ -35,6 +35,7 @@ const AdminAdventureEdit = () => {
     starting_skill: 9,
     starting_health: 20,
     starting_luck: 10,
+    starting_honor: 10,
     martial_arts: [] as any[],
     published: false,
   });
@@ -381,6 +382,15 @@ const AdminAdventureEdit = () => {
                           type="number"
                           value={adventure.starting_luck}
                           onChange={(e) => setAdventure({ ...adventure, starting_luck: parseInt(e.target.value) })}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="luck">Becsület</Label>
+                        <Input
+                          id="luck"
+                          type="number"
+                          value={adventure.starting_honor}
+                          onChange={(e) => setAdventure({ ...adventure, starting_honor: parseInt(e.target.value) })}
                         />
                       </div>
                     </div>
