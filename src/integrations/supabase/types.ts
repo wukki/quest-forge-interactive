@@ -312,7 +312,6 @@ export type Database = {
           adventure_id: string
           created_at: string | null
           id: string
-          reward_gold: number | null
           reward_items: Json | null
           section_number: number
           text: string
@@ -322,7 +321,6 @@ export type Database = {
           adventure_id: string
           created_at?: string | null
           id?: string
-          reward_gold?: number | null
           reward_items?: Json | null
           section_number: number
           text: string
@@ -332,7 +330,6 @@ export type Database = {
           adventure_id?: string
           created_at?: string | null
           id?: string
-          reward_gold?: number | null
           reward_items?: Json | null
           section_number?: number
           text?: string

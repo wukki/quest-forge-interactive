@@ -19,7 +19,6 @@ interface Section {
   id: string;
   section_number: number;
   text: string;
-  reward_gold: number;
   reward_items: Item[];
 }
 
@@ -131,7 +130,6 @@ const AdminSectionEditor = () => {
         id: s.id,
         section_number: s.section_number,
         text: s.text,
-        reward_gold: s.reward_gold || 0,
         reward_items: Array.isArray(s.reward_items) ? (s.reward_items as unknown as Item[]) : []
       })));
     }
@@ -147,7 +145,6 @@ const AdminSectionEditor = () => {
       id: "new",
       section_number: nextNumber,
       text: "",
-      reward_gold: 0,
       reward_items: [],
     });
     setSectionEnemies([]);
@@ -169,21 +166,7 @@ const AdminSectionEditor = () => {
   };
 
   const loadSectionRewards = (section: Section) => {
-    const rewards: Item[] = [];
-
-    if (section.reward_gold > 0) {
-      rewards.push({
-        name: 'Arany',
-        quantity: section.reward_gold,
-        type: 'gold'
-      });
-    }
-
-    section.reward_items.forEach((item) => {
-      rewards.push(item);
-    });
-
-    setSectionRewards(rewards);
+    setSectionRewards(section.reward_items || []);
   };
 
   const loadSectionEnemies = async (sectionId: string) => {
@@ -246,11 +229,7 @@ const AdminSectionEditor = () => {
     try {
       let savedSectionId = editingSection.id;
 
-      // Összegyűjtjük a jutalmakat
-      const goldReward = sectionRewards.find(r => r.type === 'gold');
-      const itemRewards = sectionRewards.filter(r => r.type !== 'gold');
-
-      // 1. Mentjük a fejezetet
+      // 1. Mentjük a fejezetet (minden jutalom a reward_items-be)
       if (editingSection.id === "new") {
         const { data, error } = await supabase
           .from("sections")
@@ -258,8 +237,7 @@ const AdminSectionEditor = () => {
             adventure_id: adventureId,
             section_number: editingSection.section_number,
             text: editingSection.text,
-            reward_gold: goldReward ? goldReward.quantity : 0,
-            reward_items: itemRewards as unknown as Json,
+            reward_items: sectionRewards as unknown as Json,
           }])
           .select()
           .single();
@@ -273,8 +251,7 @@ const AdminSectionEditor = () => {
           .update({
             section_number: editingSection.section_number,
             text: editingSection.text,
-            reward_gold: goldReward ? goldReward.quantity : 0,
-            reward_items: itemRewards as unknown as Json,
+            reward_items: sectionRewards as unknown as Json,
           })
           .eq("id", editingSection.id);
 

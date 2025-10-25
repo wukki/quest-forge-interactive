@@ -69,6 +69,28 @@ const GamePlay = () => {
     useEffect(() => {
         if (!currentStory) return;
 
+        // Add section rewards to inventory
+        if (currentStory.reward_items && Array.isArray(currentStory.reward_items)) {
+            const rewardItems = currentStory.reward_items as unknown as Item[];
+            if (rewardItems.length > 0) {
+                setInventory(prev => {
+                    const newInventory = [...prev];
+                    rewardItems.forEach(reward => {
+                        const existingItem = newInventory.find(item => 
+                            item.name === reward.name && item.type === reward.type
+                        );
+                        if (existingItem) {
+                            existingItem.quantity += reward.quantity;
+                        } else {
+                            newInventory.push({...reward});
+                        }
+                    });
+                    return newInventory;
+                });
+                toast.success("Jutalmakat kaptál!");
+            }
+        }
+
         if (currentStory.enemies && currentStory.enemies.length > 0) {
             const combatInfo = currentStory.combat_info?.[0];
 
