@@ -61,10 +61,28 @@ const GamePlay = () => {
                 honor: adventure.starting_honor,
                 maxHonor: adventure.starting_honor
             });
-            setInventory(adventure.starting_inventory);
+            setInventory(mergeInventory(Array.isArray(adventure.starting_inventory) ? adventure.starting_inventory : []));
             setCharacterCreated(true);
         }
     }, [adventure, characterCreated]);
+
+    function mergeInventory(rewardItems: Item[]) {
+        return (prev: Item[]) => {
+            const currentInventory = Array.isArray(prev) ? prev : [];
+            const newInventory = [...currentInventory];
+            rewardItems.forEach(reward => {
+                const existingItem = newInventory.find(item =>
+                    item.name === reward.name && item.type === reward.type
+                );
+                if (existingItem) {
+                    existingItem.quantity += reward.quantity;
+                } else {
+                    newInventory.push({...reward});
+                }
+            });
+            return newInventory;
+        };
+    }
 
     useEffect(() => {
         if (!currentStory) return;
@@ -73,21 +91,7 @@ const GamePlay = () => {
         if (currentStory.reward_items && Array.isArray(currentStory.reward_items)) {
             const rewardItems = currentStory.reward_items as unknown as Item[];
             if (rewardItems.length > 0) {
-                setInventory(prev => {
-                    const currentInventory = Array.isArray(prev) ? prev : [];
-                    const newInventory = [...currentInventory];
-                    rewardItems.forEach(reward => {
-                        const existingItem = newInventory.find(item => 
-                            item.name === reward.name && item.type === reward.type
-                        );
-                        if (existingItem) {
-                            existingItem.quantity += reward.quantity;
-                        } else {
-                            newInventory.push({...reward});
-                        }
-                    });
-                    return newInventory;
-                });
+                setInventory(mergeInventory(Array.isArray(rewardItems) ? rewardItems : []));
                 toast.success("Jutalmakat kaptál!");
             }
         }
@@ -201,7 +205,7 @@ const GamePlay = () => {
                         maxHonor: saveData.max_honor || saveData.honor
                     });
                     const inventoryData = saveData.inventory as unknown as Item[];
-                    setInventory(Array.isArray(inventoryData) ? inventoryData : []);
+                    setInventory(mergeInventory(Array.isArray(inventoryData) ? inventoryData : []));
                     setCharacterCreated(true);
 
                     // Restore martial art if exists
@@ -267,7 +271,7 @@ const GamePlay = () => {
                 case 'szerencse':
                     playerValue = playerStats.luck;
                     setPlayerStats(prev => ({...prev, luck: Math.max(0, prev.luck - 1)}));
-                    success = (playerValue ) >= diceRoll;
+                    success = (playerValue) >= diceRoll;
                     break;
                 case 'kitartás':
                     playerValue = playerStats.health;
