@@ -74,7 +74,8 @@ const GamePlay = () => {
             const rewardItems = currentStory.reward_items as unknown as Item[];
             if (rewardItems.length > 0) {
                 setInventory(prev => {
-                    const newInventory = [...prev];
+                    const currentInventory = Array.isArray(prev) ? prev : [];
+                    const newInventory = [...currentInventory];
                     rewardItems.forEach(reward => {
                         const existingItem = newInventory.find(item => 
                             item.name === reward.name && item.type === reward.type
