@@ -1,5 +1,5 @@
 import {
-    Apple,
+    Apple, CircleQuestionMark,
     Clover,
     Coins,
     Drumstick,
@@ -19,6 +19,9 @@ interface IconProps {
 }
 
 const Icon = ({type}: IconProps) => {
+    if (type === undefined) {
+        return <CircleQuestionMark className="w-4 h-4 text-indigo-950"/>;
+    }
 
     switch (type.toLowerCase()) {
         case "életerő":
@@ -50,7 +53,7 @@ const Icon = ({type}: IconProps) => {
         case "companion":
             return <User className="w-4 h-4 text-primary"/>;
         default:
-            return <ShieldQuestion className="w-4 h-4 text-indigo-950"/>;
+            return <CircleQuestionMark className="w-4 h-4 text-primary"/>;
     }
 };
 
