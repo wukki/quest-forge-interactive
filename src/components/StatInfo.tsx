@@ -4,14 +4,21 @@ import Icon from "@/components/Icon.tsx";
 interface StatInfoProps {
     title: string,
     actualValue?: number,
-    maxValue?: number
+    maxValue?: number,
+    onClick?: () => void,
+    disabled?: boolean
 }
 
-const StatInfo = ({title = '', actualValue, maxValue}: StatInfoProps) => {
+const StatInfo = ({title = '', actualValue, maxValue, onClick, disabled = false}: StatInfoProps) => {
     const valuePercent = (actualValue / maxValue) * 100;
+    const isClickable = onClick && !disabled;
 
     return (
-        <div>
+        <div 
+            className={isClickable ? "cursor-pointer hover:bg-muted/50 rounded-md p-2 -m-2 transition-colors" : ""}
+            onClick={isClickable ? onClick : undefined}
+            style={disabled ? { opacity: 0.5, pointerEvents: 'none' } : {}}
+        >
             <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                     <Icon type={title}/>

@@ -7,16 +7,20 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {CombatStatus} from "@/types/CombatStatus.ts";
 
 interface CharacterSheetProps {
     playerStats: PlayerStats;
     inventory: Item[];
     selectedMartialArt?: MartialArt | null;
+    combatStatus?: CombatStatus | null;
+    onUseFood?: () => void;
 }
 
-const CharacterSheet = ({playerStats, inventory, selectedMartialArt}: CharacterSheetProps) => {
+const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatus, onUseFood}: CharacterSheetProps) => {
 
     const martialArtName = selectedMartialArt?.name;
+    const isCombatActive = combatStatus === CombatStatus.IN_PROGRESS;
 
     const martialArtDetails = selectedMartialArt !== null
         ? selectedMartialArt
@@ -97,6 +101,8 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt}: CharacterS
                     <StatInfo
                         title={"Élelem"}
                         actualValue={food.quantity}
+                        onClick={onUseFood}
+                        disabled={isCombatActive || food.quantity <= 0 || playerStats.health >= playerStats.maxHealth}
                     />
                 </div>
 

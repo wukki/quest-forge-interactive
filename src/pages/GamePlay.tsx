@@ -84,6 +84,34 @@ const GamePlay = () => {
         };
     }
 
+    const handleUseFood = () => {
+        const food = inventory.find(item => item.type === 'food');
+        if (!food || food.quantity <= 0) {
+            toast.error("Nincs elég élelem!");
+            return;
+        }
+
+        if (playerStats.health >= playerStats.maxHealth) {
+            toast.info("Életerőd már maximális!");
+            return;
+        }
+
+        // Csökkentjük az élelem mennyiségét
+        setInventory(prev => prev.map(item => 
+            item.type === 'food' 
+                ? {...item, quantity: item.quantity - 1}
+                : item
+        ));
+
+        // Növeljük az életerőt 4-gyel, de nem mehetünk maxHealth fölé
+        setPlayerStats(prev => ({
+            ...prev,
+            health: Math.min(prev.health + 4, prev.maxHealth)
+        }));
+
+        toast.success("Élelem elfogyasztva! +4 Életerő");
+    };
+
     useEffect(() => {
         if (!currentStory) return;
 
@@ -402,6 +430,8 @@ const GamePlay = () => {
                                 playerStats={playerStats}
                                 inventory={inventory}
                                 selectedMartialArt={selectedMartialArt}
+                                combatStatus={combatStatus}
+                                onUseFood={handleUseFood}
                             />
                         </div>
 
