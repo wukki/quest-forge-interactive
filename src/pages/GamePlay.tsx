@@ -41,7 +41,6 @@ const GamePlay = () => {
     const [multipleCombat, setMultipleCombat] = useState<any>(null);
     const [combatStatus, setCombatStatus] = useState<CombatStatus>(null);
     const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
-    const [activeWeapon, setActiveWeapon] = useState<Item | null>(null);
 
     const currentStory = sections[currentSection];
 
@@ -111,24 +110,6 @@ const GamePlay = () => {
         }));
 
         toast.success("Élelem elfogyasztva! +4 Életerő");
-    };
-
-    const handleSelectWeapon = (weapon: Item) => {
-        if (activeWeapon?.name === weapon.name) {
-            setActiveWeapon(null);
-            toast.info("Fegyver levéve");
-        } else {
-            setActiveWeapon(weapon);
-            toast.success(`${weapon.name} kiválasztva! ${weapon.damage ? `+${weapon.damage} sebzés` : ''}`);
-        }
-    };
-
-    const handleUseWeapon = (weapon: Item) => {
-        setInventory(prev => prev.map(item => 
-            item.name === weapon.name && item.type === weapon.type
-                ? {...item, quantity: item.quantity - 1}
-                : item
-        ));
     };
 
     useEffect(() => {
@@ -451,8 +432,6 @@ const GamePlay = () => {
                                 selectedMartialArt={selectedMartialArt}
                                 combatStatus={combatStatus}
                                 onUseFood={handleUseFood}
-                                onSelectWeapon={handleSelectWeapon}
-                                activeWeapon={activeWeapon}
                             />
                         </div>
 
@@ -505,7 +484,6 @@ const GamePlay = () => {
                                                         luck: Math.max(0, Math.min(prev.luck + change, prev.maxLuck))
                                                     }));
                                                 }}
-                                                onUseWeapon={handleUseWeapon}
                                             />
                                         </div>
                                     )}
