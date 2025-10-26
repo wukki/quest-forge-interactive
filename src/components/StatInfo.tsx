@@ -19,7 +19,7 @@ const StatInfo = ({title = '', actualValue, maxValue, onClick, disabled = false}
             onClick={isClickable ? onClick : undefined}
             style={disabled ? { opacity: 0.5, pointerEvents: 'none' } : {}}
         >
-            <div className="flex items-center justify-between mb-2">
+            <div className={`flex items-center justify-between ${maxValue? "mb-2":""}`}>
                 <div className="flex items-center gap-2">
                     <Icon type={title}/>
                     <span className="font-semibold text-sm">{title}</span>
