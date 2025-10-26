@@ -15,9 +15,11 @@ interface CharacterSheetProps {
     selectedMartialArt?: MartialArt | null;
     combatStatus?: CombatStatus | null;
     onUseFood?: () => void;
+    onSelectWeapon?: (weapon: Item) => void;
+    activeWeapon?: Item | null;
 }
 
-const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatus, onUseFood}: CharacterSheetProps) => {
+const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatus, onUseFood, onSelectWeapon, activeWeapon}: CharacterSheetProps) => {
 
     const martialArtName = selectedMartialArt?.name;
     const isCombatActive = combatStatus === CombatStatus.IN_PROGRESS;
@@ -120,11 +122,17 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatu
                                     .map((item, index) => {
                                         const hasDetails = (item.type === 'weapon' && item.damage !== undefined) || 
                                                          (item.type === 'tool' && item.modifiers);
+                                        const isWeapon = item.type === 'weapon';
+                                        const isActive = activeWeapon?.name === item.name;
+                                        const canUseWeapon = isWeapon && isCombatActive && item.quantity > 0;
                                         
                                         const itemContent = (
                                             <div
                                                 key={index}
-                                                className="p-2 rounded-md bg-muted/50 text-sm flex items-center justify-between cursor-help"
+                                                onClick={canUseWeapon && onSelectWeapon ? () => onSelectWeapon(item) : undefined}
+                                                className={`p-2 rounded-md text-sm flex items-center justify-between ${
+                                                    canUseWeapon ? 'cursor-pointer hover:bg-primary/20 transition-colors' : 'cursor-help'
+                                                } ${isActive ? 'bg-primary/30 border border-primary' : 'bg-muted/50'}`}
                                             >
                                                 <span>{item.quantity} x {item.name}</span>
                                                 {hasDetails && <Info className="w-3 h-3 text-muted-foreground"/>}

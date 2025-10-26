@@ -13,6 +13,7 @@ interface MultipleCombatProps {
     onPlayerDamage: (damage: number) => void;
     onLuckChange?: (change: number) => void;
     martialArt?: MartialArt;
+    onUseWeapon?: (weapon: Item) => void;
 }
 
 interface CombatMessage {
@@ -27,6 +28,7 @@ const MultipleCombat = ({
                             onPlayerDamage,
                             onLuckChange,
                             martialArt,
+                            onUseWeapon,
                         }: MultipleCombatProps) => {
     const [enemies, setEnemies] = useState<Enemy[]>(
         initialEnemies.map((enemy, index) => ({
@@ -49,6 +51,7 @@ const MultipleCombat = ({
     const [firstEnemyThisRound, setFirstEnemyThisRound] = useState<number | null>(null);
     const [playerRoll, setPlayerRoll] = useState<CombatRoll | null>(null);
     const [enemyRoll, setEnemyRoll] = useState<CombatRoll | null>(null);
+    const [activeWeapon, setActiveWeapon] = useState<Item | null>(null);
     const aliveEnemies = enemies.filter(e => e.isAlive);
 
     const fightEnemy = (enemyIndex: number, isAttack: boolean, withLuck: boolean = false) => {
@@ -84,7 +87,11 @@ const MultipleCombat = ({
                 // TÁMADÁS
                 if (playerHitEnemy) {
                     // Játékos sebez
-                    newEnemies[enemyIndex].health -= 2;
+                    let damage = 2;
+                    if (activeWeapon && activeWeapon.damage) {
+                        damage += activeWeapon.damage;
+                    }
+                    newEnemies[enemyIndex].health -= damage;
                     if (newEnemies[enemyIndex].health <= 0) {
                         newEnemies[enemyIndex].isAlive = false;
                         combatMessages.push({icon: Skull, text: `Legyőzted ${enemy.name}-t!`});
