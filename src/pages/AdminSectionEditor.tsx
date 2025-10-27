@@ -7,13 +7,14 @@ import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
 import {Textarea} from "@/components/ui/textarea";
 import {toast} from "sonner";
-import {ArrowLeft, Edit, Loader2, Pencil, Plus, Save, Trash2} from "lucide-react";
+import {ArrowLeft, Edit, Loader2, Network, Pencil, Plus, Save, Trash2} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import {Dialog, DialogContent, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import {Checkbox} from "@/components/ui/checkbox";
 import type {Json} from "@/integrations/supabase/types";
 import ItemsEditor from "@/components/ItemsEditor.tsx";
+import {SectionFlowDiagram} from "@/components/SectionFlowDiagram";
 
 interface Section {
   id: string;
@@ -71,11 +72,14 @@ const AdminSectionEditor = () => {
   const [editingChoice, setEditingChoice] = useState<Choice | null>(null);
   const [isChoiceDialogOpen, setIsChoiceDialogOpen] = useState(false);
   const [sectionRewards, setSectionRewards] = useState<Item[]>([]);
+  const [isFlowDiagramOpen, setIsFlowDiagramOpen] = useState(false);
+  const [allChoices, setAllChoices] = useState<Choice[]>([]);
 
   useEffect(() => {
     checkAuth();
     loadAdventure();
     loadSections();
+    loadAllChoices();
   }, [adventureId]);
 
   const checkAuth = async () => {
@@ -497,6 +501,54 @@ const AdminSectionEditor = () => {
     setSectionChoices(sectionChoices.filter(c => c.id !== choiceId));
   };
 
+  const loadAllChoices = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("choices")
+        .select("*")
+        .eq("section_id", adventureId);
+
+      if (error) throw error;
+      
+      // Csak a section_id-hez tartozó összes választást töltjük be
+      const { data: sectionsData } = await supabase
+        .from("sections")
+        .select("id, section_number")
+        .eq("adventure_id", adventureId);
+
+      if (sectionsData) {
+        const sectionIds = sectionsData.map(s => s.id);
+        const { data: choicesData } = await supabase
+          .from("choices")
+          .select("*")
+          .in("section_id", sectionIds);
+
+        if (choicesData) {
+          setAllChoices(choicesData.map(c => ({
+            id: c.id,
+            section_id: c.section_id,
+            choice_id: c.choice_id,
+            text: c.text,
+            next_section: c.next_section,
+            next_section_on_failure: c.next_section_on_failure,
+            consequence_health: c.consequence_health || 0,
+            consequence_skill: c.consequence_skill || 0,
+            consequence_luck: c.consequence_luck || 0,
+            consequence_honor: c.consequence_honor || 0,
+            test_type: c.test_type || "",
+            required_item: c.required_item || "",
+            required_gold: c.required_gold || 0,
+            input_required: c.input_required || false,
+            expected_input: c.expected_input || "",
+            show_during_combat: c.show_during_combat || false,
+          })));
+        }
+      }
+    } catch (error) {
+      console.error("Error loading all choices:", error);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -521,10 +573,16 @@ const AdminSectionEditor = () => {
                 <p className="text-muted-foreground">{adventureTitle}</p>
               </div>
             </div>
-            <Button onClick={handleNewSection}>
-              <Plus className="w-4 h-4 mr-2" />
-              Új fejezet
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setIsFlowDiagramOpen(true)}>
+                <Network className="w-4 h-4 mr-2" />
+                Gráf megjelenítése
+              </Button>
+              <Button onClick={handleNewSection}>
+                <Plus className="w-4 h-4 mr-2" />
+                Új fejezet
+              </Button>
+            </div>
           </div>
 
           <div className="grid gap-4">
@@ -1080,6 +1138,14 @@ const AdminSectionEditor = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Gráf megjelenítő Dialog */}
+      <SectionFlowDiagram
+        open={isFlowDiagramOpen}
+        onOpenChange={setIsFlowDiagramOpen}
+        sections={sections}
+        choices={allChoices}
+      />
     </div>
   );
 };
