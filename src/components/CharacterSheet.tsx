@@ -111,15 +111,15 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatu
                     <div className="p-2 rounded-md text-sm">
                         <StatInfo
                             title={"Arany"}
-                            actualValue={gold.quantity}
+                            actualValue={gold?.quantity || 0}
                         />
                     </div>
                     <div className="p-2 rounded-md bg-muted/50 text-sm">
                         <StatInfo
                             title={"Élelem"}
-                            actualValue={food.quantity}
+                            actualValue={food?.quantity || 0}
                             onClick={onUseFood}
-                            disabled={isCombatActive || food.quantity <= 0 || playerStats.health >= playerStats.maxHealth}
+                            disabled={isCombatActive || (food?.quantity || 0) <= 0 || playerStats.health >= playerStats.maxHealth}
                         />
                     </div>
                 </div>
