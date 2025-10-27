@@ -23,7 +23,7 @@ const itemOrder: Record<string, number> = {
     'gold': 6,
 };
 
-const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatus, onUseFood}: CharacterSheetProps) => {
+const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatus, onUseFood, onSelectWeapon, activeWeapon}: CharacterSheetProps) => {
 
     const martialArtName = selectedMartialArt?.name;
     const isCombatActive = combatStatus === CombatStatus.IN_PROGRESS || combatStatus === CombatStatus.ESCAPE;
@@ -134,10 +134,21 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatu
                         <div className="space-y-2 max-h-40 overflow-y-auto">
                             {items.sort((a, b) => itemOrder[a.type] - itemOrder[b.type]).map((item, index) => {
                                 const hasDetails = (item.type === 'weapon' && item.damage !== undefined);
+                                const isWeapon = item.type === 'weapon';
+                                const isActiveWeapon = activeWeapon?.name === item.name;
+                                const canUseWeapon = isCombatActive && isWeapon && item.quantity > 0 && onSelectWeapon;
 
                                 return <div
                                     key={index}
-                                    className="p-2 rounded-md bg-muted/50 text-sm flex items-center justify-between">
+                                    className={`p-2 rounded-md text-sm flex items-center justify-between transition-all ${
+                                        isActiveWeapon 
+                                            ? 'bg-primary text-primary-foreground border-2 border-primary shadow-md' 
+                                            : canUseWeapon
+                                                ? 'bg-muted/50 cursor-pointer hover:bg-primary/20 hover:border-primary/50 border-2 border-transparent'
+                                                : 'bg-muted/50'
+                                    }`}
+                                    onClick={() => canUseWeapon && onSelectWeapon(isActiveWeapon ? null : item)}
+                                >
                                     <div className="flex items-center justify-between gap-1">
                                         <Icon type={item.type}/><span>{item.name} x {item.quantity}</span>
                                     </div>

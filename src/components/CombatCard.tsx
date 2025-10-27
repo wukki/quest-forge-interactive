@@ -21,6 +21,7 @@ interface CombatCardProps {
     firstEnemyThisRound?: number
     isProcessing?: boolean
     fightEnemy?: (enemyIndex: number, isAttack: boolean, withLuck: boolean) => void;
+    activeWeapon?: Item | null;
 }
 
 const CombatCard = ({
@@ -30,7 +31,8 @@ const CombatCard = ({
                         processedEnemiesThisRound,
                         firstEnemyThisRound,
                         isProcessing,
-                        fightEnemy
+                        fightEnemy,
+                        activeWeapon
                     }: CombatCardProps) => {
     const characterIsHero = character.type == "hero";
     const iconType = characterIsHero ? "hős" : character.isAlive ? "élő" : "halott";
@@ -62,8 +64,14 @@ const CombatCard = ({
 
             <div className="flex justify-between text-sm">
                 <span>Ügyesség:</span>
-                <span className="font-bold">{character.skill}</span>
+                <span className="font-bold">{character.skill}{activeWeapon && characterIsHero ? ` +${activeWeapon.damage}` : ''}</span>
             </div>
+            
+            {activeWeapon && characterIsHero && (
+                <div className="text-xs text-primary font-semibold p-2 bg-primary/10 rounded">
+                    🗡️ {activeWeapon.name} ({activeWeapon.damage} sebzés)
+                </div>
+            )}
 
             <div className="flex items-center gap-2">
                 <Heart className="w-3 h-3 text-destructive"/>

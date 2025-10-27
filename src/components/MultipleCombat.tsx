@@ -13,6 +13,8 @@ interface MultipleCombatProps {
     onPlayerDamage: (damage: number) => void;
     onLuckChange?: (change: number) => void;
     martialArt?: MartialArt;
+    onUseWeapon?: (weapon: Item) => void;
+    activeWeapon?: Item | null;
 }
 
 interface CombatMessage {
@@ -27,6 +29,8 @@ const MultipleCombat = ({
                             onPlayerDamage,
                             onLuckChange,
                             martialArt,
+                            onUseWeapon,
+                            activeWeapon,
                         }: MultipleCombatProps) => {
     const [enemies, setEnemies] = useState<Enemy[]>(
         initialEnemies.map((enemy, index) => ({
@@ -62,7 +66,8 @@ const MultipleCombat = ({
         const enemyRoll = rollDices(2);
         const playerRoll = rollDices(2);
         const enemyStrength = enemy.skill + enemyRoll;
-        const playerStrength = playerStats.skill + playerRoll;
+        const weaponDamage = activeWeapon?.damage || 0;
+        const playerStrength = playerStats.skill + playerRoll + weaponDamage;
 
         setPlayerRoll({roll: playerRoll, strength: playerStrength, index: null});
         setEnemyRoll({roll: enemyRoll, strength: enemyStrength, index: enemyIndex});
@@ -87,12 +92,17 @@ const MultipleCombat = ({
                     newEnemies[enemyIndex].health -= 2;
                     if (newEnemies[enemyIndex].health <= 0) {
                         newEnemies[enemyIndex].isAlive = false;
-                        combatMessages.push({icon: Skull, text: `Legyőzted ${enemy.name}-t!`});
+                        combatMessages.push({icon: Skull, text: `Legyőzted ${enemy.name}-t!${activeWeapon ? ` (${activeWeapon.name})` : ''}`});
                     } else {
                         combatMessages.push({
                             icon: Swords,
-                            text: `Sebzést okoztál ${enemy.name}-nak! (${newEnemies[enemyIndex].health}/${newEnemies[enemyIndex].maxHealth} ÉP)`
+                            text: `Sebzést okoztál ${enemy.name}-nak!${activeWeapon ? ` (${activeWeapon.name})` : ''} (${newEnemies[enemyIndex].health}/${newEnemies[enemyIndex].maxHealth} ÉP)`
                         });
+                    }
+                    
+                    // Fegyver használat kezelése
+                    if (activeWeapon && onUseWeapon) {
+                        onUseWeapon(activeWeapon);
                     }
                 } else if (playerWasDamaged) {
                     // Ellenség sebez
@@ -300,7 +310,8 @@ const MultipleCombat = ({
                                 maxHealth: playerStats.maxHealth,
                                 isAlive: playerStats.health > 0
                             }}
-                            characterRoll={playerRoll}/>
+                            characterRoll={playerRoll}
+                            activeWeapon={activeWeapon}/>
                 </div>
 
                 {/* Enemies Column */}

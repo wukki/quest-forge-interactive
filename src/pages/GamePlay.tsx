@@ -41,6 +41,7 @@ const GamePlay = () => {
     const [multipleCombat, setMultipleCombat] = useState<any>(null);
     const [combatStatus, setCombatStatus] = useState<CombatStatus>(null);
     const [inputAnswers, setInputAnswers] = useState<Record<string, string>>({});
+    const [activeWeapon, setActiveWeapon] = useState<Item | null>(null);
 
     const currentStory = sections[currentSection];
 
@@ -110,6 +111,34 @@ const GamePlay = () => {
         }));
 
         toast.success("Élelem elfogyasztva! +4 Életerő");
+    };
+
+    const handleSelectWeapon = (weapon: Item | null) => {
+        if (weapon === null) {
+            setActiveWeapon(null);
+            toast.info("Fegyver visszatéve");
+            return;
+        }
+        
+        setActiveWeapon(weapon);
+        toast.success(`${weapon.name} kiválasztva! (+${weapon.damage} sebzés)`);
+    };
+
+    const handleUseWeapon = (weapon: Item) => {
+        // Ha a fegyver nem újrahasználható, csökkentjük a mennyiségét
+        if (!weapon.reusable) {
+            setInventory(prev => prev.map(item => 
+                item.name === weapon.name && item.type === weapon.type
+                    ? {...item, quantity: Math.max(0, item.quantity - 1)}
+                    : item
+            ).filter(item => item.quantity > 0 || item.type === 'gold' || item.type === 'food'));
+            
+            // Ha elfogyott a fegyver, töröljük az aktív fegyvert
+            const updatedWeapon = inventory.find(i => i.name === weapon.name && i.type === weapon.type);
+            if (updatedWeapon && updatedWeapon.quantity <= 1) {
+                setActiveWeapon(null);
+            }
+        }
     };
 
     useEffect(() => {
@@ -432,6 +461,8 @@ const GamePlay = () => {
                                 selectedMartialArt={selectedMartialArt}
                                 combatStatus={combatStatus}
                                 onUseFood={handleUseFood}
+                                onSelectWeapon={handleSelectWeapon}
+                                activeWeapon={activeWeapon}
                             />
                         </div>
 
@@ -484,6 +515,8 @@ const GamePlay = () => {
                                                         luck: Math.max(0, Math.min(prev.luck + change, prev.maxLuck))
                                                     }));
                                                 }}
+                                                onUseWeapon={handleUseWeapon}
+                                                activeWeapon={activeWeapon}
                                             />
                                         </div>
                                     )}
