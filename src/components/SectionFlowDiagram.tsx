@@ -1,4 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useEffect, useRef } from "react";
+import mermaid from "mermaid";
 
 interface Section {
   id: string;
@@ -21,6 +23,34 @@ interface SectionFlowDiagramProps {
 }
 
 export const SectionFlowDiagram = ({ open, onOpenChange, sections, choices }: SectionFlowDiagramProps) => {
+  const mermaidRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    mermaid.initialize({ 
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        primaryColor: '#1e293b',
+        primaryTextColor: '#e2e8f0',
+        primaryBorderColor: '#334155',
+        lineColor: '#64748b',
+        secondaryColor: '#059669',
+        tertiaryColor: '#0f172a',
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (open && mermaidRef.current) {
+      const diagram = generateMermaidDiagram();
+      mermaid.render('mermaid-diagram', diagram).then(({ svg }) => {
+        if (mermaidRef.current) {
+          mermaidRef.current.innerHTML = svg;
+        }
+      });
+    }
+  }, [open, sections, choices]);
+
   const generateMermaidDiagram = () => {
     const sectionMap = new Map(sections.map(s => [s.id, s.section_number]));
     const lines: string[] = ['graph TD'];
@@ -74,9 +104,8 @@ export const SectionFlowDiagram = ({ open, onOpenChange, sections, choices }: Se
         </DialogHeader>
         <div className="mt-4">
           <div 
-            dangerouslySetInnerHTML={{
-              __html: `<lov-mermaid>${generateMermaidDiagram()}</lov-mermaid>`
-            }}
+            ref={mermaidRef}
+            className="flex justify-center items-center min-h-[400px] bg-muted/20 rounded-lg p-4"
           />
           <p className="text-sm text-muted-foreground mt-4">
             A diagram a fejezetek közötti választási útvonalakat mutatja. A zöld színű az első fejezet.
