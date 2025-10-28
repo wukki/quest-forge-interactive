@@ -915,18 +915,33 @@ const AdminSectionEditor = () => {
                                     <Label htmlFor="input-test" className="cursor-pointer">Input alapú választás
                                         (játékos írja be a választ)</Label>
                                 </div>
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id="luck-test"
-                                        checked={editingChoice.test_type === "Szerencse"}
-                                        onCheckedChange={(checked) =>
-                                            setEditingChoice({
-                                                ...editingChoice,
-                                                test_type: checked ? "Szerencse" : null,
-                                            })
-                                        }
-                                    />
-                                    <Label htmlFor="luck-test" className="cursor-pointer">Szerencse próba</Label>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="flex items-center space-x-2">
+                                        <Checkbox
+                                            id="luck-test"
+                                            checked={editingChoice.test_type === "Szerencse"}
+                                            onCheckedChange={(checked) =>
+                                                setEditingChoice({
+                                                    ...editingChoice,
+                                                    test_type: checked ? "Szerencse" : null,
+                                                })
+                                            }
+                                        />
+                                        <Label htmlFor="luck-test" className="cursor-pointer">Szerencse próba</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <Checkbox
+                                            id="luck-test"
+                                            checked={editingChoice.test_type === "Ügyesség"}
+                                            onCheckedChange={(checked) =>
+                                                setEditingChoice({
+                                                    ...editingChoice,
+                                                    test_type: checked ? "Ügyesség" : null,
+                                                })
+                                            }
+                                        />
+                                        <Label htmlFor="luck-test" className="cursor-pointer">Ügyesség próba</Label>
+                                    </div>
                                 </div>
 
                                 {editingChoice.test_type === "Input" && (

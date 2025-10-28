@@ -324,6 +324,7 @@ const GamePlay = () => {
             switch (choice.test_type.toLowerCase()) {
                 case 'ügyesség':
                     playerValue = playerStats.skill;
+                    success = (playerValue) >= diceRoll;
                     break;
                 case 'szerencse':
                     playerValue = playerStats.luck;
