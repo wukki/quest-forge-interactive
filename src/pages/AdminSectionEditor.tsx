@@ -41,10 +41,6 @@ interface Choice {
   text: string;
   next_section: number;
   next_section_on_failure?: number;
-  consequence_health: number;
-  consequence_skill: number;
-  consequence_luck: number;
-  consequence_honor: number;
   test_type: string;
   required_item: string;
   required_gold: number;
@@ -207,10 +203,6 @@ const AdminSectionEditor = () => {
         text: c.text,
         next_section: c.next_section,
         next_section_on_failure: c.next_section_on_failure,
-        consequence_health: c.consequence_health || 0,
-        consequence_skill: c.consequence_skill || 0,
-        consequence_luck: c.consequence_luck || 0,
-        consequence_honor: c.consequence_honor || 0,
         test_type: c.test_type || "",
         required_item: c.required_item || "",
         required_gold: c.required_gold || 0,
@@ -338,10 +330,6 @@ const AdminSectionEditor = () => {
               text: c.text,
               next_section: c.next_section,
               next_section_on_failure: c.next_section_on_failure || null,
-              consequence_health: c.consequence_health || 0,
-              consequence_skill: c.consequence_skill || 0,
-              consequence_luck: c.consequence_luck || 0,
-              consequence_honor: c.consequence_honor || 0,
               test_type: c.test_type || null,
               required_item: c.required_item || null,
               required_gold: c.required_gold || null,
@@ -362,10 +350,6 @@ const AdminSectionEditor = () => {
               text: choice.text,
               next_section: choice.next_section,
               next_section_on_failure: choice.next_section_on_failure || null,
-              consequence_health: choice.consequence_health || 0,
-              consequence_skill: choice.consequence_skill || 0,
-              consequence_luck: choice.consequence_luck || 0,
-              consequence_honor: choice.consequence_honor || 0,
               test_type: choice.test_type || null,
               required_item: choice.required_item || null,
               required_gold: choice.required_gold || null,
@@ -463,10 +447,6 @@ const AdminSectionEditor = () => {
       text: "",
       next_section: 1,
       next_section_on_failure: undefined,
-      consequence_health: 0,
-      consequence_skill: 0,
-      consequence_luck: 0,
-      consequence_honor: 0,
       test_type: "",
       required_item: "",
       required_gold: 0,
@@ -539,10 +519,6 @@ const AdminSectionEditor = () => {
             text: c.text,
             next_section: c.next_section,
             next_section_on_failure: c.next_section_on_failure,
-            consequence_health: c.consequence_health || 0,
-            consequence_skill: c.consequence_skill || 0,
-            consequence_luck: c.consequence_luck || 0,
-            consequence_honor: c.consequence_honor || 0,
             test_type: c.test_type || "",
             required_item: c.required_item || "",
             required_gold: c.required_gold || 0,
@@ -753,15 +729,6 @@ const AdminSectionEditor = () => {
                               <p className="text-sm text-muted-foreground">
                                 Következő fejezet: #{choice.next_section}
                               </p>
-                              {(choice.consequence_health !== 0 || choice.consequence_skill !== 0 || choice.consequence_luck !== 0 || choice.consequence_honor !== 0) && (
-                                <p className="text-sm text-muted-foreground">
-                                  Következmények:
-                                  {choice.consequence_health !== 0 && ` Élet: ${choice.consequence_health > 0 ? '+' : ''}${choice.consequence_health}`}
-                                  {choice.consequence_skill !== 0 && ` Ügyesség: ${choice.consequence_skill > 0 ? '+' : ''}${choice.consequence_skill}`}
-                                  {choice.consequence_luck !== 0 && ` Szerencse: ${choice.consequence_luck > 0 ? '+' : ''}${choice.consequence_luck}`}
-                                  {choice.consequence_honor !== 0 && ` Becsület: ${choice.consequence_honor > 0 ? '+' : ''}${choice.consequence_honor}`}
-                                </p>
-                              )}
                             </div>
                             <div className="flex gap-2">
                               <Button
@@ -1032,64 +999,6 @@ const AdminSectionEditor = () => {
                   </div>
                 </div>
               )}
-
-              <div>
-                <Label>Következmények (opcionális)</Label>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="consequence_health">Életerő</Label>
-                    <Input
-                      id="consequence_health"
-                      type="number"
-                      value={editingChoice.consequence_health}
-                      onChange={(e) => setEditingChoice({
-                        ...editingChoice,
-                        consequence_health: parseInt(e.target.value) || 0
-                      })}
-                      placeholder="0"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="consequence_skill">Ügyesség</Label>
-                    <Input
-                      id="consequence_skill"
-                      type="number"
-                      value={editingChoice.consequence_skill}
-                      onChange={(e) => setEditingChoice({
-                        ...editingChoice,
-                        consequence_skill: parseInt(e.target.value) || 0
-                      })}
-                      placeholder="0"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="consequence_luck">Szerencse</Label>
-                    <Input
-                      id="consequence_luck"
-                      type="number"
-                      value={editingChoice.consequence_luck}
-                      onChange={(e) => setEditingChoice({
-                        ...editingChoice,
-                        consequence_luck: parseInt(e.target.value) || 0
-                      })}
-                      placeholder="0"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="consequence_honor">Becsület</Label>
-                    <Input
-                      id="consequence_honor"
-                      type="number"
-                      value={editingChoice.consequence_honor}
-                      onChange={(e) => setEditingChoice({
-                        ...editingChoice,
-                        consequence_honor: parseInt(e.target.value) || 0
-                      })}
-                      placeholder="0"
-                    />
-                  </div>
-                </div>
-              </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>

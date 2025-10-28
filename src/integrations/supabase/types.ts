@@ -65,10 +65,6 @@ export type Database = {
       choices: {
         Row: {
           choice_id: string
-          consequence_health: number | null
-          consequence_honor: number | null
-          consequence_luck: number | null
-          consequence_skill: number | null
           created_at: string | null
           expected_input: string | null
           health_threshold: number | null
@@ -88,10 +84,6 @@ export type Database = {
         }
         Insert: {
           choice_id: string
-          consequence_health?: number | null
-          consequence_honor?: number | null
-          consequence_luck?: number | null
-          consequence_skill?: number | null
           created_at?: string | null
           expected_input?: string | null
           health_threshold?: number | null
@@ -111,10 +103,6 @@ export type Database = {
         }
         Update: {
           choice_id?: string
-          consequence_health?: number | null
-          consequence_honor?: number | null
-          consequence_luck?: number | null
-          consequence_skill?: number | null
           created_at?: string | null
           expected_input?: string | null
           health_threshold?: number | null
