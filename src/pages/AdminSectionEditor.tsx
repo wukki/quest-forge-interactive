@@ -41,7 +41,7 @@ interface Choice {
     text: string;
     next_section: number;
     next_section_on_failure?: number;
-    test_type: string;
+    test_type?: string;
     required_item: string;
     required_gold: number;
     required_martial_art?: string;
@@ -542,7 +542,6 @@ const AdminSectionEditor = () => {
         );
     }
 
-    const hasFailureOption = editingChoice.input_required || editingChoice.test_type;
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted/20">
             <Navbar/>
@@ -901,19 +900,19 @@ const AdminSectionEditor = () => {
 
                             <div className="space-y-4">
                                 <Label htmlFor="choice_text">Választás típusa</Label>
+
                                 <div className="flex items-center space-x-2">
                                     <Checkbox
-                                        id="input-required"
-                                        checked={editingChoice.input_required || false}
+                                        id="input-test"
+                                        checked={editingChoice.test_type === "Input"}
                                         onCheckedChange={(checked) =>
                                             setEditingChoice({
                                                 ...editingChoice,
-                                                input_required: !!checked,
-                                                expected_input: checked ? editingChoice.expected_input : undefined,
+                                                test_type: checked ? "Input" : null,
                                             })
                                         }
                                     />
-                                    <Label htmlFor="input-required" className="cursor-pointer">Input alapú választás
+                                    <Label htmlFor="input-test" className="cursor-pointer">Input alapú választás
                                         (játékos írja be a választ)</Label>
                                 </div>
                                 <div className="flex items-center space-x-2">
@@ -923,14 +922,14 @@ const AdminSectionEditor = () => {
                                         onCheckedChange={(checked) =>
                                             setEditingChoice({
                                                 ...editingChoice,
-                                                test_type: checked ? "Szerencse" : "",
+                                                test_type: checked ? "Szerencse" : null,
                                             })
                                         }
                                     />
                                     <Label htmlFor="luck-test" className="cursor-pointer">Szerencse próba</Label>
                                 </div>
 
-                                {editingChoice.input_required && (
+                                {editingChoice.test_type === "Input" && (
                                     <div>
                                         <Label htmlFor="expected_input">Várt válasz(ok)</Label>
                                         <Input
@@ -954,7 +953,7 @@ const AdminSectionEditor = () => {
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <Label htmlFor="next_section_success">
-                                        Következő fejezet {hasFailureOption ? '(sikeres)' : ''}
+                                        Következő fejezet {editingChoice.test_type ? '(sikeres)' : ''}
                                     </Label>
                                     <Input
                                         id="next_section_success"
@@ -966,7 +965,7 @@ const AdminSectionEditor = () => {
                                         })}
                                     />
                                 </div>
-                                {hasFailureOption && (
+                                {editingChoice.test_type && (
                                     <div>
                                         <Label htmlFor="next_section_failure">
                                             Következő fejezet (sikertelen)
