@@ -540,11 +540,11 @@ const GamePlay = () => {
                                                         return (
                                                             <div key={choice.choice_id}
                                                                  className="border rounded-lg p-4 space-y-3">
-                                                                <div className="flex items-start gap-2">
+                                                                 <div className="flex items-start gap-2">
                                 <span className="font-semibold text-primary shrink-0">
                                 {String.fromCharCode(65 + index)}.
                                 </span>
-                                                                    <span className="flex-1">{choice.text}</span>
+                                                                    <span className="flex-1 break-words whitespace-normal">{choice.text}</span>
                                                                 </div>
                                                                 <div className="flex gap-2">
                                                                     <Input
@@ -582,12 +582,12 @@ const GamePlay = () => {
                                                             onClick={() => handleChoice(choice)}
                                                             disabled={!isEnabled}
                                                         >
-                                                            <div
-                                                                className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
+                                                             <div
+                                                                 className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
                               <span className="font-semibold text-primary shrink-0">
                                 {String.fromCharCode(65 + index)}.
                               </span>
-                                                                <span>
+                                                                 <span className="break-words whitespace-normal">
                                 {choice.text}
                                                                     {!hasRequiredItem && (
                                                                         <span
@@ -596,7 +596,7 @@ const GamePlay = () => {
                                   </span>
                                                                     )}
                               </span>
-                                                            </div>
+                                                             </div>
                                                             {choice.test_type && (
                                                                 <Badge variant="secondary"
                                                                        className="self-start sm:self-center sm:ml-auto">
