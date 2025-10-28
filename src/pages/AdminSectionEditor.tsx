@@ -8,6 +8,7 @@ import {Label} from "@/components/ui/label";
 import {Textarea} from "@/components/ui/textarea";
 import {toast} from "sonner";
 import {ArrowLeft, Edit, Loader2, Network, Pencil, Plus, Save, Trash2} from "lucide-react";
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 import Navbar from "@/components/Navbar";
 import {Dialog, DialogContent, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
@@ -47,6 +48,7 @@ interface Choice {
   test_type: string;
   required_item: string;
   required_gold: number;
+  required_martial_art?: string;
   input_required?: boolean;
   luck_required?: boolean;
   expected_input?: string;
@@ -74,6 +76,7 @@ const AdminSectionEditor = () => {
   const [sectionRewards, setSectionRewards] = useState<Item[]>([]);
   const [isFlowDiagramOpen, setIsFlowDiagramOpen] = useState(false);
   const [allChoices, setAllChoices] = useState<Choice[]>([]);
+  const [martialArts, setMartialArts] = useState<MartialArt[]>([]);
 
   useEffect(() => {
     checkAuth();
@@ -107,7 +110,7 @@ const AdminSectionEditor = () => {
   const loadAdventure = async () => {
     const { data, error } = await supabase
       .from("adventures")
-      .select("title")
+      .select("title, martial_arts")
       .eq("id", adventureId)
       .single();
 
@@ -116,6 +119,7 @@ const AdminSectionEditor = () => {
       navigate("/admin");
     } else {
       setAdventureTitle(data.title);
+      setMartialArts(Array.isArray(data.martial_arts) ? (data.martial_arts as unknown as MartialArt[]) : []);
     }
   };
 
@@ -210,6 +214,7 @@ const AdminSectionEditor = () => {
         test_type: c.test_type || "",
         required_item: c.required_item || "",
         required_gold: c.required_gold || 0,
+        required_martial_art: c.required_martial_art || "",
         input_required: c.input_required || false,
         expected_input: c.expected_input || "",
         show_during_combat: c.show_during_combat || false,
@@ -340,6 +345,7 @@ const AdminSectionEditor = () => {
               test_type: c.test_type || null,
               required_item: c.required_item || null,
               required_gold: c.required_gold || null,
+              required_martial_art: c.required_martial_art || null,
               input_required: c.input_required || false,
               expected_input: c.expected_input || null,
               show_during_combat: c.show_during_combat || false,
@@ -363,6 +369,7 @@ const AdminSectionEditor = () => {
               test_type: choice.test_type || null,
               required_item: choice.required_item || null,
               required_gold: choice.required_gold || null,
+              required_martial_art: choice.required_martial_art || null,
               input_required: choice.input_required || false,
               expected_input: choice.expected_input || null,
               show_during_combat: choice.show_during_combat || false,
@@ -463,6 +470,7 @@ const AdminSectionEditor = () => {
       test_type: "",
       required_item: "",
       required_gold: 0,
+      required_martial_art: "",
       input_required: false,
       expected_input: "",
     });
@@ -538,6 +546,7 @@ const AdminSectionEditor = () => {
             test_type: c.test_type || "",
             required_item: c.required_item || "",
             required_gold: c.required_gold || 0,
+            required_martial_art: c.required_martial_art || "",
             input_required: c.input_required || false,
             expected_input: c.expected_input || "",
             show_during_combat: c.show_during_combat || false,
@@ -1107,6 +1116,29 @@ const AdminSectionEditor = () => {
                     })}
                   />
                 </div>
+              </div>
+
+              <div>
+                <Label htmlFor="required_martial_art">Szükséges harci művészet (opcionális)</Label>
+                <Select
+                  value={editingChoice.required_martial_art || ""}
+                  onValueChange={(value) => setEditingChoice({
+                    ...editingChoice,
+                    required_martial_art: value === "none" ? "" : value
+                  })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Válassz harci művészetet..." />
+                  </SelectTrigger>
+                  <SelectContent className="bg-background border border-border z-50">
+                    <SelectItem value="none">Nincs előfeltétel</SelectItem>
+                    {martialArts.map((ma) => (
+                      <SelectItem key={ma.name} value={ma.name}>
+                        {ma.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-4 border-t pt-4 mt-4">

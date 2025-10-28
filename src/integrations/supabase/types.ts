@@ -78,6 +78,7 @@ export type Database = {
           next_section_on_failure: number | null
           required_gold: number | null
           required_item: string | null
+          required_martial_art: string | null
           section_id: string
           show_during_combat: boolean | null
           target_enemy_name: string | null
@@ -100,6 +101,7 @@ export type Database = {
           next_section_on_failure?: number | null
           required_gold?: number | null
           required_item?: string | null
+          required_martial_art?: string | null
           section_id: string
           show_during_combat?: boolean | null
           target_enemy_name?: string | null
@@ -122,6 +124,7 @@ export type Database = {
           next_section_on_failure?: number | null
           required_gold?: number | null
           required_item?: string | null
+          required_martial_art?: string | null
           section_id?: string
           show_during_combat?: boolean | null
           target_enemy_name?: string | null
