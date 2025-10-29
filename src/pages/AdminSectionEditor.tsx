@@ -16,6 +16,14 @@ import {Checkbox} from "@/components/ui/checkbox";
 import type {Json} from "@/integrations/supabase/types";
 import ItemsEditor from "@/components/ItemsEditor.tsx";
 import {SectionFlowDiagram} from "@/components/SectionFlowDiagram";
+import {
+    Pagination,
+    PaginationContent,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+} from "@/components/ui/pagination";
 
 interface Section {
     id: string;
@@ -73,6 +81,8 @@ const AdminSectionEditor = () => {
     const [isFlowDiagramOpen, setIsFlowDiagramOpen] = useState(false);
     const [allChoices, setAllChoices] = useState<Choice[]>([]);
     const [martialArts, setMartialArts] = useState<MartialArt[]>([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(10);
 
     useEffect(() => {
         checkAuth();
@@ -571,42 +581,112 @@ const AdminSectionEditor = () => {
                         </div>
                     </div>
 
+                    {sections.length > 0 && (
+                        <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-2">
+                                <Label htmlFor="items-per-page">Megjelenítés:</Label>
+                                <Select
+                                    value={itemsPerPage.toString()}
+                                    onValueChange={(value) => {
+                                        setItemsPerPage(Number(value));
+                                        setCurrentPage(1);
+                                    }}
+                                >
+                                    <SelectTrigger id="items-per-page" className="w-[100px]">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="10">10</SelectItem>
+                                        <SelectItem value="25">25</SelectItem>
+                                        <SelectItem value="50">50</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                                Összesen: {sections.length} fejezet
+                            </p>
+                        </div>
+                    )}
+
                     <div className="grid gap-4">
                         {sections.length === 0 ? (
                             <Card className="p-8 text-center">
                                 <p className="text-muted-foreground">Még nincsenek fejezetek. Hozd létre az elsőt!</p>
                             </Card>
                         ) : (
-                            sections.map((section) => (
-                                <Card key={section.id} className="p-6">
-                                    <div className="flex items-start justify-between gap-4">
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <span className="font-bold text-lg">#{section.section_number}</span>
+                            sections
+                                .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+                                .map((section) => (
+                                    <Card key={section.id} className="p-6">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <span className="font-bold text-lg">#{section.section_number}</span>
+                                                </div>
+                                                <p className="text-muted-foreground line-clamp-3">{section.text}</p>
                                             </div>
-                                            <p className="text-muted-foreground line-clamp-3">{section.text}</p>
+                                            <div className="flex gap-2">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => handleEditSection(section)}
+                                                >
+                                                    <Edit className="w-4 h-4"/>
+                                                </Button>
+                                                <Button
+                                                    variant="destructive"
+                                                    size="sm"
+                                                    onClick={() => handleDeleteSection(section.id)}
+                                                >
+                                                    <Trash2 className="w-4 h-4"/>
+                                                </Button>
+                                            </div>
                                         </div>
-                                        <div className="flex gap-2">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => handleEditSection(section)}
-                                            >
-                                                <Edit className="w-4 h-4"/>
-                                            </Button>
-                                            <Button
-                                                variant="destructive"
-                                                size="sm"
-                                                onClick={() => handleDeleteSection(section.id)}
-                                            >
-                                                <Trash2 className="w-4 h-4"/>
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </Card>
-                            ))
+                                    </Card>
+                                ))
                         )}
                     </div>
+
+                    {sections.length > itemsPerPage && (
+                        <Pagination className="mt-6">
+                            <PaginationContent>
+                                <PaginationItem>
+                                    <PaginationPrevious
+                                        href="#"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            setCurrentPage(prev => Math.max(1, prev - 1));
+                                        }}
+                                        className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
+                                    />
+                                </PaginationItem>
+                                {Array.from({ length: Math.ceil(sections.length / itemsPerPage) }, (_, i) => i + 1).map((page) => (
+                                    <PaginationItem key={page}>
+                                        <PaginationLink
+                                            href="#"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setCurrentPage(page);
+                                            }}
+                                            isActive={currentPage === page}
+                                        >
+                                            {page}
+                                        </PaginationLink>
+                                    </PaginationItem>
+                                ))}
+                                <PaginationItem>
+                                    <PaginationNext
+                                        href="#"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            setCurrentPage(prev => Math.min(Math.ceil(sections.length / itemsPerPage), prev + 1));
+                                        }}
+                                        className={currentPage === Math.ceil(sections.length / itemsPerPage) ? "pointer-events-none opacity-50" : ""}
+                                    />
+                                </PaginationItem>
+                            </PaginationContent>
+                        </Pagination>
+                    )}
                 </div>
             </main>
 
