@@ -15,6 +15,7 @@ interface MultipleCombatProps {
     martialArt?: MartialArt;
     onUseWeapon?: (weapon: Item) => void;
     activeWeapon?: Item | null;
+    onNavigateToSection?: (sectionNumber: number) => void;
 }
 
 interface CombatMessage {
@@ -31,16 +32,19 @@ const MultipleCombat = ({
                             martialArt,
                             onUseWeapon,
                             activeWeapon,
+                            onNavigateToSection,
                         }: MultipleCombatProps) => {
     const [enemies, setEnemies] = useState<Enemy[]>(
-        initialEnemies.map((enemy, index) => ({
+        initialEnemies.map((enemy: any, index: number) => ({
             id: index,
             name: enemy.name,
             health: enemy.health,
             maxHealth: enemy.health,
             escape_health: enemy.escape_health,
             skill: enemy.skill,
-            isAlive: true
+            isAlive: true,
+            requires_luck_test_on_hit: enemy.requires_luck_test_on_hit || false,
+            luck_failure_section: enemy.luck_failure_section || undefined
         }))
     );
     const [round, setRound] = useState(1);
@@ -108,6 +112,42 @@ const MultipleCombat = ({
                     // Ellenség sebez
                     damageToPlayer = 2;
                     combatMessages.push({icon: HeartCrack, text: `${enemy.name} sebzést okozott neked!`});
+                    
+                    // Szerencse próba ha az ellenség megköveteli
+                    if (enemy.requires_luck_test_on_hit && enemy.luck_failure_section) {
+                        setTimeout(() => {
+                            if (playerStats.luck > 0) {
+                                const luckRoll = rollDices(2);
+                                const success = luckRoll <= playerStats.luck;
+                                
+                                if (onLuckChange) onLuckChange(-1);
+                                
+                                setTimeout(() => {
+                                    if (success) {
+                                        setMessages(prev => [...prev, {icon: Clover, text: "SZERENCSÉD volt! Harcolhatsz tovább!"}]);
+                                        setTimeout(() => {
+                                            setIsProcessing(false);
+                                        }, 1500);
+                                    } else {
+                                        setMessages(prev => [...prev, {icon: Frown, text: `Nincs SZERENCSÉD! Lapozz a ${enemy.luck_failure_section} fejezetre.`}]);
+                                        setTimeout(() => {
+                                            if (onNavigateToSection) {
+                                                onNavigateToSection(enemy.luck_failure_section!);
+                                            }
+                                        }, 2000);
+                                    }
+                                }, 1000);
+                            } else {
+                                setMessages(prev => [...prev, {icon: Frown, text: `Nincs SZERENCSÉD! Lapozz a ${enemy.luck_failure_section} fejezetre.`}]);
+                                setTimeout(() => {
+                                    if (onNavigateToSection) {
+                                        onNavigateToSection(enemy.luck_failure_section!);
+                                    }
+                                }, 2000);
+                            }
+                        }, 1500);
+                        return; // Ne folytassuk a szokásos folyamatot
+                    }
                 } else {
                     // Egyenlő
                     combatMessages.push({icon: Shield, text: `Kivédted ${enemy.name} támadását!`});

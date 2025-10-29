@@ -168,8 +168,10 @@ export type Database = {
           escape_health: number | null
           health: number
           id: string
+          luck_failure_section: number | null
           name: string
           pre_combat_damage: number
+          requires_luck_test_on_hit: boolean
           section_id: string
           skill: number
         }
@@ -178,8 +180,10 @@ export type Database = {
           escape_health?: number | null
           health: number
           id?: string
+          luck_failure_section?: number | null
           name: string
           pre_combat_damage?: number
+          requires_luck_test_on_hit?: boolean
           section_id: string
           skill: number
         }
@@ -188,8 +192,10 @@ export type Database = {
           escape_health?: number | null
           health?: number
           id?: string
+          luck_failure_section?: number | null
           name?: string
           pre_combat_damage?: number
+          requires_luck_test_on_hit?: boolean
           section_id?: string
           skill?: number
         }

@@ -40,6 +40,8 @@ interface Enemy {
     health: number;
     pre_combat_damage: number;
     escape_health?: number;
+    requires_luck_test_on_hit?: boolean;
+    luck_failure_section?: number;
 }
 
 interface Choice {
@@ -296,7 +298,9 @@ const AdminSectionEditor = () => {
                             name: e.name,
                             skill: e.skill,
                             health: e.health,
-                            escape_health: e.escape_health
+                            escape_health: e.escape_health,
+                            requires_luck_test_on_hit: e.requires_luck_test_on_hit || false,
+                            luck_failure_section: e.luck_failure_section || null
                         }))
                     );
                 }
@@ -310,7 +314,9 @@ const AdminSectionEditor = () => {
                             name: enemy.name,
                             skill: enemy.skill,
                             health: enemy.health,
-                            escape_health: enemy.escape_health
+                            escape_health: enemy.escape_health,
+                            requires_luck_test_on_hit: enemy.requires_luck_test_on_hit || false,
+                            luck_failure_section: enemy.luck_failure_section || null
                         })
                         .eq("id", enemy.id);
                 }
@@ -937,6 +943,42 @@ const AdminSectionEditor = () => {
                                         })}
                                     />
                                 </div>
+                            </div>
+
+                            <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+                                <div className="flex items-center space-x-2">
+                                    <Checkbox
+                                        id="requires_luck_test"
+                                        checked={editingEnemy.requires_luck_test_on_hit || false}
+                                        onCheckedChange={(checked) => setEditingEnemy({
+                                            ...editingEnemy,
+                                            requires_luck_test_on_hit: checked as boolean,
+                                            luck_failure_section: checked ? editingEnemy.luck_failure_section : undefined
+                                        })}
+                                    />
+                                    <Label htmlFor="requires_luck_test" className="cursor-pointer">
+                                        Szerencse próba, amikor eltalál
+                                    </Label>
+                                </div>
+                                
+                                {editingEnemy.requires_luck_test_on_hit && (
+                                    <div>
+                                        <Label htmlFor="luck_failure_section">Fejezet, ha nincs szerencséd</Label>
+                                        <Input
+                                            id="luck_failure_section"
+                                            type="number"
+                                            value={editingEnemy.luck_failure_section || ''}
+                                            placeholder="pl: 15"
+                                            onChange={(e) => setEditingEnemy({
+                                                ...editingEnemy,
+                                                luck_failure_section: e.target.value ? parseInt(e.target.value) : undefined
+                                            })}
+                                        />
+                                        <p className="text-xs text-muted-foreground mt-1">
+                                            Ha szerencséd van - a harc folytatódik. Ha nincs - erre a fejezetre lapoz.
+                                        </p>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="flex justify-end gap-2">

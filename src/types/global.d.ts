@@ -38,6 +38,8 @@ declare global {
         escape_health: number;
         skill: number;
         isAlive: boolean;
+        requires_luck_test_on_hit?: boolean;
+        luck_failure_section?: number;
     }
 
     interface CombatRoll {

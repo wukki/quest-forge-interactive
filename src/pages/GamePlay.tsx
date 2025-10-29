@@ -518,6 +518,10 @@ const GamePlay = () => {
                                                 }}
                                                 onUseWeapon={handleUseWeapon}
                                                 activeWeapon={activeWeapon}
+                                                onNavigateToSection={(sectionNumber) => {
+                                                    setCurrentSection(sectionNumber);
+                                                    setCombatStatus(CombatStatus.NO);
+                                                }}
                                             />
                                         </div>
                                     )}
