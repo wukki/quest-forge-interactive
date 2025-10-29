@@ -640,7 +640,7 @@ const AdminSectionEditor = () => {
                                         setCurrentPage(1);
                                     }}
                                 >
-                                    <SelectTrigger id="items-per-page" className="w-[100px]">
+                                    <SelectTrigger id="items-per-page" className="w-[75px]">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -650,9 +650,47 @@ const AdminSectionEditor = () => {
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <p className="text-sm text-muted-foreground">
+                            <Pagination>
+                                <PaginationContent>
+                                    <PaginationItem>
+                                        <PaginationPrevious
+                                            href="#"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setCurrentPage(prev => Math.max(1, prev - 1));
+                                            }}
+                                            className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
+                                        />
+                                    </PaginationItem>
+                                    {Array.from({ length: Math.ceil(sections.length / itemsPerPage) }, (_, i) => i + 1).map((page) => (
+                                        <PaginationItem key={page}>
+                                            <PaginationLink
+                                                href="#"
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    setCurrentPage(page);
+                                                }}
+                                                isActive={currentPage === page}
+                                            >
+                                                {page}
+                                            </PaginationLink>
+                                        </PaginationItem>
+                                    ))}
+                                    <PaginationItem>
+                                        <PaginationNext
+                                            href="#"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setCurrentPage(prev => Math.min(Math.ceil(sections.length / itemsPerPage), prev + 1));
+                                            }}
+                                            className={currentPage === Math.ceil(sections.length / itemsPerPage) ? "pointer-events-none opacity-50" : ""}
+                                        />
+                                    </PaginationItem>
+                                </PaginationContent>
+                            </Pagination>
+                            <div className="text-sm text-muted-foreground">
                                 Összesen: {sections.length} fejezet
-                            </p>
+                            </div>
                         </div>
                     )}
 
@@ -695,45 +733,69 @@ const AdminSectionEditor = () => {
                         )}
                     </div>
 
-                    {sections.length > itemsPerPage && (
-                        <Pagination className="mt-6">
-                            <PaginationContent>
-                                <PaginationItem>
-                                    <PaginationPrevious
-                                        href="#"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            setCurrentPage(prev => Math.max(1, prev - 1));
-                                        }}
-                                        className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
-                                    />
-                                </PaginationItem>
-                                {Array.from({ length: Math.ceil(sections.length / itemsPerPage) }, (_, i) => i + 1).map((page) => (
-                                    <PaginationItem key={page}>
-                                        <PaginationLink
+                    {sections.length > 0 && (
+                        <div className="flex items-center justify-between mt-4">
+                            <div className="flex items-center gap-2">
+                                <Label htmlFor="items-per-page">Megjelenítés:</Label>
+                                <Select
+                                    value={itemsPerPage.toString()}
+                                    onValueChange={(value) => {
+                                        setItemsPerPage(Number(value));
+                                        setCurrentPage(1);
+                                    }}
+                                >
+                                    <SelectTrigger id="items-per-page" className="w-[75px]">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="10">10</SelectItem>
+                                        <SelectItem value="25">25</SelectItem>
+                                        <SelectItem value="50">50</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <Pagination>
+                                <PaginationContent>
+                                    <PaginationItem>
+                                        <PaginationPrevious
                                             href="#"
                                             onClick={(e) => {
                                                 e.preventDefault();
-                                                setCurrentPage(page);
+                                                setCurrentPage(prev => Math.max(1, prev - 1));
                                             }}
-                                            isActive={currentPage === page}
-                                        >
-                                            {page}
-                                        </PaginationLink>
+                                            className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
+                                        />
                                     </PaginationItem>
-                                ))}
-                                <PaginationItem>
-                                    <PaginationNext
-                                        href="#"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            setCurrentPage(prev => Math.min(Math.ceil(sections.length / itemsPerPage), prev + 1));
-                                        }}
-                                        className={currentPage === Math.ceil(sections.length / itemsPerPage) ? "pointer-events-none opacity-50" : ""}
-                                    />
-                                </PaginationItem>
-                            </PaginationContent>
-                        </Pagination>
+                                    {Array.from({ length: Math.ceil(sections.length / itemsPerPage) }, (_, i) => i + 1).map((page) => (
+                                        <PaginationItem key={page}>
+                                            <PaginationLink
+                                                href="#"
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    setCurrentPage(page);
+                                                }}
+                                                isActive={currentPage === page}
+                                            >
+                                                {page}
+                                            </PaginationLink>
+                                        </PaginationItem>
+                                    ))}
+                                    <PaginationItem>
+                                        <PaginationNext
+                                            href="#"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setCurrentPage(prev => Math.min(Math.ceil(sections.length / itemsPerPage), prev + 1));
+                                            }}
+                                            className={currentPage === Math.ceil(sections.length / itemsPerPage) ? "pointer-events-none opacity-50" : ""}
+                                        />
+                                    </PaginationItem>
+                                </PaginationContent>
+                            </Pagination>
+                            <div className="text-sm text-muted-foreground">
+                                Összesen: {sections.length} fejezet
+                            </div>
+                        </div>
                     )}
                 </div>
             </main>

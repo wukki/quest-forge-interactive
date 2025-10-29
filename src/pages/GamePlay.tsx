@@ -354,16 +354,6 @@ const GamePlay = () => {
             }
         }
 
-        if (choice.consequence_health || choice.consequence_skill || choice.consequence_luck || choice.consequence_honor) {
-            setPlayerStats(prev => ({
-                ...prev,
-                health: Math.max(0, Math.min(prev.health + (choice.consequence_health || 0), prev.maxHealth)),
-                skill: Math.max(0, prev.skill + (choice.consequence_skill || 0)),
-                luck: Math.max(0, Math.min(prev.luck + (choice.consequence_luck || 0), prev.maxLuck)),
-                honor: Math.max(0, prev.honor + (choice.consequence_honor || 0))
-            }));
-        }
-
         setCurrentSection(choice.next_section);
 
         setInputAnswers(prev => {
