@@ -146,9 +146,14 @@ const GamePlay = () => {
 
         // Add section rewards to inventory
         if (currentStory.reward_items && Array.isArray(currentStory.reward_items)) {
-            const rewardItems = currentStory.reward_items as unknown as Item[];
+            const rewardItems = currentStory.reward_items.map((r: any) => ({
+                name: r.name,
+                type: 'weapon' as const,
+                quantity: 1,
+                damage: r.damage || 0
+            }));
             if (rewardItems.length > 0) {
-                setInventory(mergeInventory(Array.isArray(rewardItems) ? rewardItems : []));
+                setInventory(mergeInventory(rewardItems));
                 toast.success("Jutalmakat kaptál!");
             }
         }
@@ -212,7 +217,8 @@ const GamePlay = () => {
           *,
           choices(*),
           enemies(*),
-          combat_info(*)
+          combat_info(*),
+          reward_items:reward_items(*)
         `)
                 .eq("adventure_id", id)
                 .order("section_number");

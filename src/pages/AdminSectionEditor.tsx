@@ -146,7 +146,7 @@ const AdminSectionEditor = () => {
                 id: s.id,
                 section_number: s.section_number,
                 text: s.text,
-                reward_items: Array.isArray(s.reward_items) ? (s.reward_items as unknown as Item[]) : []
+                reward_items: []
             })));
         }
         setLoading(false);
@@ -172,7 +172,7 @@ const AdminSectionEditor = () => {
         if (section.id !== "new") {
             await loadSectionEnemies(section.id);
             await loadSectionChoices(section.id);
-            loadSectionRewards(section);
+            await loadSectionRewards(section.id);
         } else {
             setSectionEnemies([]);
             setSectionChoices([]);
@@ -181,8 +181,24 @@ const AdminSectionEditor = () => {
         setIsDialogOpen(true);
     };
 
-    const loadSectionRewards = (section: Section) => {
-        setSectionRewards(section.reward_items || []);
+    const loadSectionRewards = async (sectionId: string) => {
+        try {
+            const {data, error} = await supabase
+                .from("reward_items")
+                .select("*")
+                .eq("section_id", sectionId);
+
+            if (error) throw error;
+            setSectionRewards((data || []).map(r => ({
+                name: r.name,
+                type: 'weapon' as const,
+                quantity: 1,
+                damage: r.damage || 0
+            })));
+        } catch (error) {
+            console.error("Error loading rewards:", error);
+            toast.error("A jutalmak betöltése sikertelen");
+        }
     };
 
     const loadSectionEnemies = async (sectionId: string) => {
@@ -242,7 +258,7 @@ const AdminSectionEditor = () => {
         try {
             let savedSectionId = editingSection.id;
 
-            // 1. Mentjük a fejezetet (minden jutalom a reward_items-be)
+            // 1. Mentjük a fejezetet
             if (editingSection.id === "new") {
                 const {data, error} = await supabase
                     .from("sections")
@@ -250,7 +266,6 @@ const AdminSectionEditor = () => {
                         adventure_id: adventureId,
                         section_number: editingSection.section_number,
                         text: editingSection.text,
-                        reward_items: sectionRewards as unknown as Json,
                     }])
                     .select()
                     .single();
@@ -264,12 +279,31 @@ const AdminSectionEditor = () => {
                     .update({
                         section_number: editingSection.section_number,
                         text: editingSection.text,
-                        reward_items: sectionRewards as unknown as Json,
                     })
                     .eq("id", editingSection.id);
 
                 if (error) throw error;
                 toast.success("Fejezet frissítve!");
+            }
+
+            // 1a. Mentjük a jutalmakat a külön táblába
+            if (savedSectionId !== "new") {
+                // Töröljük az összes meglévő jutalmat
+                await supabase
+                    .from("reward_items")
+                    .delete()
+                    .eq("section_id", savedSectionId);
+
+                // Beszúrjuk az új jutalmakat
+                if (sectionRewards.length > 0) {
+                    await supabase.from("reward_items").insert(
+                        sectionRewards.map(r => ({
+                            section_id: savedSectionId,
+                            name: r.name,
+                            damage: r.damage || null
+                        }))
+                    );
+                }
             }
 
             // 2. Mentjük az ellenségeket

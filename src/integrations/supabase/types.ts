@@ -304,12 +304,43 @@ export type Database = {
         }
         Relationships: []
       }
+      reward_items: {
+        Row: {
+          created_at: string
+          damage: number | null
+          id: string
+          name: string
+          section_id: string
+        }
+        Insert: {
+          created_at?: string
+          damage?: number | null
+          id?: string
+          name: string
+          section_id: string
+        }
+        Update: {
+          created_at?: string
+          damage?: number | null
+          id?: string
+          name?: string
+          section_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_items_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sections: {
         Row: {
           adventure_id: string
           created_at: string | null
           id: string
-          reward_items: Json | null
           section_number: number
           text: string
           updated_at: string | null
@@ -318,7 +349,6 @@ export type Database = {
           adventure_id: string
           created_at?: string | null
           id?: string
-          reward_items?: Json | null
           section_number: number
           text: string
           updated_at?: string | null
@@ -327,7 +357,6 @@ export type Database = {
           adventure_id?: string
           created_at?: string | null
           id?: string
-          reward_items?: Json | null
           section_number?: number
           text?: string
           updated_at?: string | null
