@@ -79,7 +79,6 @@ export const SectionFlowDiagram = ({
     };
 
     const generateMermaidDiagram = () => {
-        const sectionMap = new Map(sections.map((s) => [s.id, s.section_number]));
         const lines: string[] = ["graph TD"];
 
         const choicesBySection = new Map<string, Choice[]>();
@@ -91,25 +90,19 @@ export const SectionFlowDiagram = ({
 
         sections.forEach((section) => {
             const sectionNum = section.section_number;
-            const shortText =
-                section.text.substring(0, 30).replace(/"/g, "'") +
-                (section.text.length > 30 ? "..." : "");
-            lines.push(`S${sectionNum}["#${sectionNum}: ${shortText}"]`);
+            lines.push(`S${sectionNum}["#${sectionNum}"]`);
 
             const sectionChoices = choicesBySection.get(section.id) || [];
             sectionChoices.forEach((choice) => {
                 const targetNum = choice.next_section;
-                const choiceText =
-                    choice.text.substring(0, 25).replace(/"/g, "'") +
-                    (choice.text.length > 25 ? "..." : "");
-                lines.push(`S${sectionNum} -->|"${choiceText}"| S${targetNum}`);
+                lines.push(`S${sectionNum} --> S${targetNum}`);
 
                 if (
                     choice.next_section_on_failure &&
                     choice.next_section_on_failure !== targetNum
                 ) {
                     lines.push(
-                        `S${sectionNum} -.->|"Kudarc"| S${choice.next_section_on_failure}`
+                        `S${sectionNum} -.-> S${choice.next_section_on_failure}`
                     );
                 }
             });
