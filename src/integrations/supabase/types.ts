@@ -172,6 +172,8 @@ export type Database = {
           name: string
           pre_combat_damage: number
           requires_luck_test_on_hit: boolean
+          reward_gold: number
+          reward_items: Json
           section_id: string
           skill: number
         }
@@ -184,6 +186,8 @@ export type Database = {
           name: string
           pre_combat_damage?: number
           requires_luck_test_on_hit?: boolean
+          reward_gold?: number
+          reward_items?: Json
           section_id: string
           skill: number
         }
@@ -196,6 +200,8 @@ export type Database = {
           name?: string
           pre_combat_damage?: number
           requires_luck_test_on_hit?: boolean
+          reward_gold?: number
+          reward_items?: Json
           section_id?: string
           skill?: number
         }
@@ -309,22 +315,37 @@ export type Database = {
           created_at: string
           damage: number | null
           id: string
+          modifiers: Json | null
           name: string
+          quantity: number
+          reusable: boolean | null
           section_id: string
+          type: string
+          weapon_type: string | null
         }
         Insert: {
           created_at?: string
           damage?: number | null
           id?: string
+          modifiers?: Json | null
           name: string
+          quantity?: number
+          reusable?: boolean | null
           section_id: string
+          type?: string
+          weapon_type?: string | null
         }
         Update: {
           created_at?: string
           damage?: number | null
           id?: string
+          modifiers?: Json | null
           name?: string
+          quantity?: number
+          reusable?: boolean | null
           section_id?: string
+          type?: string
+          weapon_type?: string | null
         }
         Relationships: [
           {
