@@ -191,9 +191,12 @@ const AdminSectionEditor = () => {
             if (error) throw error;
             setSectionRewards((data || []).map(r => ({
                 name: r.name,
-                type: 'weapon' as const,
-                quantity: 1,
-                damage: r.damage || 0
+                type: (r.type || 'tool') as Item['type'],
+                quantity: r.quantity || 1,
+                weaponType: r.weapon_type as Item['weaponType'],
+                damage: r.damage || undefined,
+                reusable: r.reusable || undefined,
+                modifiers: r.modifiers ? (typeof r.modifiers === 'string' ? JSON.parse(r.modifiers) : r.modifiers) : undefined
             })));
         } catch (error) {
             console.error("Error loading rewards:", error);
@@ -300,7 +303,12 @@ const AdminSectionEditor = () => {
                         sectionRewards.map(r => ({
                             section_id: savedSectionId,
                             name: r.name,
-                            damage: r.damage || null
+                            quantity: r.quantity,
+                            type: r.type,
+                            weapon_type: r.weaponType || null,
+                            damage: r.damage || null,
+                            reusable: r.reusable || null,
+                            modifiers: r.modifiers || null
                         }))
                     );
                 }
