@@ -1,7 +1,7 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { useEffect, useRef, useState } from "react";
-import { Plus, Minus, RotateCcw } from "lucide-react";
+import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import {Button} from "@/components/ui/button";
+import {useEffect, useRef, useState} from "react";
+import {Minus, Plus, RotateCcw} from "lucide-react";
 import mermaid from "mermaid";
 
 interface Section {
@@ -35,7 +35,7 @@ export const SectionFlowDiagram = ({
     const initialized = useRef(false);
     const [scale, setScale] = useState(5); // nagyobb kezdő zoom
     const [isPanning, setIsPanning] = useState(false);
-    const [position, setPosition] = useState({ x: 0, y: 0 });
+    const [position, setPosition] = useState({x: 0, y: 0});
     const [lastMouse, setLastMouse] = useState<{ x: number; y: number } | null>(null);
 
     // === Mermaid init ===
@@ -71,7 +71,7 @@ export const SectionFlowDiagram = ({
         if (!mermaidRef.current) return;
         try {
             const diagram = generateMermaidDiagram();
-            const { svg } = await mermaid.render("section-flow-diagram", diagram);
+            const {svg} = await mermaid.render("section-flow-diagram", diagram);
             mermaidRef.current.innerHTML = svg;
         } catch (error) {
             console.error("Mermaid render error:", error);
@@ -133,13 +133,13 @@ export const SectionFlowDiagram = ({
 
     const resetZoom = () => {
         setScale(5);
-        setPosition({ x: 0, y: 0 });
+        setPosition({x: 0, y: 0});
     };
 
     // === Egérhúzásos mozgatás (pan) ===
     const handleMouseDown = (e: React.MouseEvent) => {
         setIsPanning(true);
-        setLastMouse({ x: e.clientX, y: e.clientY });
+        setLastMouse({x: e.clientX, y: e.clientY});
         if (containerRef.current) containerRef.current.style.cursor = "grabbing";
     };
 
@@ -147,8 +147,8 @@ export const SectionFlowDiagram = ({
         if (!isPanning || !lastMouse) return;
         const dx = e.clientX - lastMouse.x;
         const dy = e.clientY - lastMouse.y;
-        setPosition((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
-        setLastMouse({ x: e.clientX, y: e.clientY });
+        setPosition((prev) => ({x: prev.x + dx, y: prev.y + dy}));
+        setLastMouse({x: e.clientX, y: e.clientY});
     };
 
     const handleMouseUp = () => {
@@ -156,6 +156,7 @@ export const SectionFlowDiagram = ({
         if (containerRef.current) containerRef.current.style.cursor = "grab";
     };
 
+    const zoomSize = 1;
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden">
@@ -173,7 +174,7 @@ export const SectionFlowDiagram = ({
                         onMouseMove={handleMouseMove}
                         onMouseUp={handleMouseUp}
                         onMouseLeave={handleMouseUp}
-                        onWheel={(e) => zoom(e.deltaY > 0 ? -0.5 : 0.5)}
+                        onWheel={(e) => zoom(e.deltaY > 0 ? -1 * zoomSize : zoomSize)}
                         className="relative w-full h-[70vh] overflow-hidden rounded-lg border bg-white cursor-grab"
                     >
                         <div
@@ -184,22 +185,23 @@ export const SectionFlowDiagram = ({
                             }}
                             className="flex justify-center items-center min-h-[500px] transition-transform duration-100 ease-linear"
                         />
-                        <div className="absolute bottom-2 right-2 z-10 flex gap-2 bg-white/80 backdrop-blur-sm rounded-lg shadow p-1">
+                        <div
+                            className="absolute bottom-2 right-2 z-10 flex gap-2 bg-white/80 backdrop-blur-sm rounded-lg shadow p-1">
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={() => zoom(0.5)}
+                                onClick={() => zoom(zoomSize)}
                                 title="Nagyítás"
                             >
-                                <Plus className="h-4 w-4" />
+                                <Plus className="h-4 w-4"/>
                             </Button>
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={() => zoom(-0.5)}
+                                onClick={() => zoom(-1 * zoomSize)}
                                 title="Kicsinyítés"
                             >
-                                <Minus className="h-4 w-4" />
+                                <Minus className="h-4 w-4"/>
                             </Button>
                             <Button
                                 variant="ghost"
@@ -207,7 +209,7 @@ export const SectionFlowDiagram = ({
                                 onClick={resetZoom}
                                 title="Alaphelyzet"
                             >
-                                <RotateCcw className="h-4 w-4" />
+                                <RotateCcw className="h-4 w-4"/>
                             </Button>
                         </div>
                     </div>
