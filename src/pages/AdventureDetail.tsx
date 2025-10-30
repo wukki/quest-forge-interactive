@@ -1,3 +1,4 @@
+import * as React from "react";
 import {useEffect, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
 import {Button} from "@/components/ui/button";
@@ -12,14 +13,13 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {ArrowLeft, BookOpen, Milestone, Play, Skull, Star, Swords, Users} from "lucide-react";
+import {ArrowLeft, BookOpen, Play, SignpostBig, Skull, Star, Swords, Users} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import {supabase} from "@/integrations/supabase/client";
 import {useToast} from "@/hooks/use-toast";
 import fantasyImg from "@/assets/adventure-fantasy-1.jpg";
 import StatInfo from "@/components/StatInfo.tsx";
-import * as React from "react";
 
 const staticData = {
     difficulty: 3.5,
@@ -355,7 +355,7 @@ const AdventureDetail = () => {
                                             <div className="text-sm text-muted-foreground">Fejezet</div>
                                         </div>
                                         <div className="text-center p-4 rounded-lg bg-muted/50">
-                                            <Milestone className="w-8 h-8 mx-auto mb-2 text-amber-900"/>
+                                            <SignpostBig className="w-8 h-8 mx-auto mb-2 text-amber-900"/>
                                             <div className="text-2xl font-bold">{stats.totalChoices}</div>
                                             <div className="text-sm text-muted-foreground">Döntés</div>
                                         </div>
@@ -405,12 +405,12 @@ const AdventureDetail = () => {
                                     <h3 className="font-bold mb-4">Kezdő statisztikák</h3>
                                     <div className="space-y-4">
                                         <StatInfo
-                                            title={"Életerő"}
-                                            actualValue={adventure.starting_health}
-                                        />
-                                        <StatInfo
                                             title={"Ügyesség"}
                                             actualValue={adventure.starting_skill}
+                                        />
+                                        <StatInfo
+                                            title={"Életerő"}
+                                            actualValue={adventure.starting_health}
                                         />
                                         <StatInfo
                                             title={"Szerencse"}
