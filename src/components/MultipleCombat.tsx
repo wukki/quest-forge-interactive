@@ -112,42 +112,6 @@ const MultipleCombat = ({
                     // Ellenség sebez
                     damageToPlayer = 2;
                     combatMessages.push({icon: HeartCrack, text: `${enemy.name} sebzést okozott neked!`});
-                    
-                    // Szerencse próba ha az ellenség megköveteli
-                    if (enemy.requires_luck_test_on_hit && enemy.luck_failure_section) {
-                        setTimeout(() => {
-                            if (playerStats.luck > 0) {
-                                const luckRoll = rollDices(2);
-                                const success = luckRoll <= playerStats.luck;
-                                
-                                if (onLuckChange) onLuckChange(-1);
-                                
-                                setTimeout(() => {
-                                    if (success) {
-                                        setMessages(prev => [...prev, {icon: Clover, text: "SZERENCSÉD volt! Harcolhatsz tovább!"}]);
-                                        setTimeout(() => {
-                                            setIsProcessing(false);
-                                        }, 1500);
-                                    } else {
-                                        setMessages(prev => [...prev, {icon: Frown, text: `Nincs SZERENCSÉD! Lapozz a ${enemy.luck_failure_section} fejezetre.`}]);
-                                        setTimeout(() => {
-                                            if (onNavigateToSection) {
-                                                onNavigateToSection(enemy.luck_failure_section!);
-                                            }
-                                        }, 2000);
-                                    }
-                                }, 1000);
-                            } else {
-                                setMessages(prev => [...prev, {icon: Frown, text: `Nincs SZERENCSÉD! Lapozz a ${enemy.luck_failure_section} fejezetre.`}]);
-                                setTimeout(() => {
-                                    if (onNavigateToSection) {
-                                        onNavigateToSection(enemy.luck_failure_section!);
-                                    }
-                                }, 2000);
-                            }
-                        }, 1500);
-                        return; // Ne folytassuk a szokásos folyamatot
-                    }
                 } else {
                     // Egyenlő
                     combatMessages.push({icon: Shield, text: `Kivédted ${enemy.name} támadását!`});
@@ -174,6 +138,42 @@ const MultipleCombat = ({
 
             // Mark enemy as processed
             setProcessedEnemiesThisRound(prev => new Set(prev).add(enemyIndex));
+            
+            // Szerencse próba ha az ellenség megköveteli ÉS a játékost találat érte
+            if (isAttack && playerWasDamaged && damageToPlayer > 0 && enemy.requires_luck_test_on_hit && enemy.luck_failure_section) {
+                setTimeout(() => {
+                    if (playerStats.luck > 0) {
+                        const luckRoll = rollDices(2);
+                        const success = luckRoll <= playerStats.luck;
+                        
+                        if (onLuckChange) onLuckChange(-1);
+                        
+                        setTimeout(() => {
+                            if (success) {
+                                setMessages(prev => [...prev, {icon: Clover, text: "SZERENCSÉD volt! Harcolhatsz tovább!"}]);
+                                setTimeout(() => {
+                                    finishCombatTurn(newEnemies, damageToPlayer);
+                                }, 1000);
+                            } else {
+                                setMessages(prev => [...prev, {icon: Frown, text: `Nincs SZERENCSÉD! Lapozz a ${enemy.luck_failure_section} fejezetre.`}]);
+                                setTimeout(() => {
+                                    if (onNavigateToSection) {
+                                        onNavigateToSection(enemy.luck_failure_section!);
+                                    }
+                                }, 2000);
+                            }
+                        }, 1000);
+                    } else {
+                        setMessages(prev => [...prev, {icon: Frown, text: `Nincs SZERENCSÉD! Lapozz a ${enemy.luck_failure_section} fejezetre.`}]);
+                        setTimeout(() => {
+                            if (onNavigateToSection) {
+                                onNavigateToSection(enemy.luck_failure_section!);
+                            }
+                        }, 2000);
+                    }
+                }, 1500);
+                return; // Ne folytassuk a szokásos szerencse próbákat
+            }
 
             // Automatikus szerencse használat
             if (withLuck && playerStats.luck > 0) {
