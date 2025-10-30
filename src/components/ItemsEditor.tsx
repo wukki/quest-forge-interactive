@@ -43,7 +43,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
     const handleSaveRewardToSection = () => {
         if (!editingReward) return;
 
-        if (!editingReward.name.trim()) {
+        if (!editingReward.name || !editingReward.name.trim()) {
             toast.error("Add meg a tárgy nevét!");
             return;
         }
@@ -149,7 +149,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                             setEditingReward({
                                                 ...editingReward,
                                                 type: value,
-                                                name: value === 'gold' ? 'Arany' : (value === 'food' ? 'Élelem' : undefined),
+                                                name: value === 'gold' ? 'Arany' : (value === 'food' ? 'Élelem' : (editingReward.name || '')),
                                                 weaponType: value === 'weapon' ? 'long_sword' : undefined,
                                                 damage: value === 'weapon' ? 0 : undefined,
                                                 reusable: value === 'weapon' ? true : undefined,
@@ -177,7 +177,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                     <Label htmlFor="reward_name">Tárgy neve</Label>
                                     <Input
                                         id="reward_name"
-                                        value={editingReward.name}
+                                        value={editingReward.name || ''}
                                         onChange={(e) => setEditingReward({
                                             ...editingReward,
                                             name: e.target.value
