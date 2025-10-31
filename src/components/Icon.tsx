@@ -1,11 +1,13 @@
 import {
-    Apple, CircleQuestionMark,
+    Apple,
+    CircleQuestionMark,
+    CircleStar,
     Clover,
     Coins,
     Drumstick,
-    Gem, Hammer,
+    Gem,
+    Hammer,
     Heart,
-    Scroll,
     Shield,
     Skull,
     Sword,
@@ -30,7 +32,7 @@ const Icon = ({type}: IconProps) => {
         case "szerencse":
             return <Clover className="w-4 h-4 text-lime-500"/>;
         case "becsület":
-            return <Scroll className="w-4 h-4 text-muted-foreground"/>;
+            return <CircleStar className="w-4 h-4 text-muted-foreground"/>;
         case "arany":
             return <Coins className="w-4 h-4 text-accent"/>;
         case "élelem":

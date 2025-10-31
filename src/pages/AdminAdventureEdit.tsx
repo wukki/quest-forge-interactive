@@ -12,6 +12,7 @@ import {toast} from "sonner";
 import {ArrowLeft, Loader2, Plus, Save, Trash2, X} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import ItemsEditor from "@/components/ItemsEditor.tsx";
+import Icon from "@/components/Icon.tsx";
 
 const AdminAdventureEdit = () => {
   const navigate = useNavigate();
@@ -491,7 +492,7 @@ const AdminAdventureEdit = () => {
                   <TabsContent value="character" className="mt-6">
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                       <div>
-                        <Label htmlFor="skill">Ügyesség</Label>
+                          <Label htmlFor="skill" className="flex justify-start gap-1 mb-1"><Icon type={"Ügyesség"}/>Ügyesség</Label>
                         <Input
                           id="skill"
                           type="number"
@@ -500,7 +501,7 @@ const AdminAdventureEdit = () => {
                         />
                       </div>
                       <div>
-                        <Label htmlFor="health">Életerő</Label>
+                          <Label htmlFor="health" className="flex justify-start gap-1 mb-1"><Icon type={"Életerő"}/>Életerő</Label>
                         <Input
                           id="health"
                           type="number"
@@ -509,7 +510,7 @@ const AdminAdventureEdit = () => {
                         />
                       </div>
                       <div>
-                        <Label htmlFor="luck">Szerencse</Label>
+                          <Label htmlFor="luck" className="flex justify-start gap-1 mb-1"><Icon type={"Szerencse"}/>Szerencse</Label>
                         <Input
                           id="luck"
                           type="number"
@@ -518,9 +519,9 @@ const AdminAdventureEdit = () => {
                         />
                       </div>
                       <div>
-                        <Label htmlFor="luck">Becsület</Label>
+                          <Label htmlFor="honor" className="flex justify-start gap-1 mb-1"><Icon type={"Becsület"}/>Becsület</Label>
                         <Input
-                          id="luck"
+                          id="honor"
                           type="number"
                           value={adventure.starting_honor}
                           onChange={(e) => setAdventure({ ...adventure, starting_honor: parseInt(e.target.value) })}
@@ -577,7 +578,7 @@ const AdminAdventureEdit = () => {
                             </div>
                             <div className="grid grid-cols-3 gap-2">
                               <div>
-                                <Label>Skill bónusz</Label>
+                                  <Label className="flex justify-start gap-1 mb-1"><Icon type={"Ügyesség"}/>Ügyesség bónusz</Label>
                                 <Input
                                   type="number"
                                   value={ability.skillBonus || 0}
@@ -588,26 +589,26 @@ const AdminAdventureEdit = () => {
                                   }}
                                 />
                               </div>
+                                <div>
+                                    <Label className="flex justify-start gap-1 mb-1"><Icon type={"Életerő"}/>Életerő bónusz</Label>
+                                    <Input
+                                        type="number"
+                                        value={ability.healthBonus || 0}
+                                        onChange={(e) => {
+                                            const newAbilities = [...specialSkills];
+                                            newAbilities[index] = { ...newAbilities[index], healthBonus: parseInt(e.target.value) || 0 };
+                                            setSpecialSkills(newAbilities);
+                                        }}
+                                    />
+                                </div>
                               <div>
-                                <Label>Luck bónusz</Label>
+                                  <Label className="flex justify-start gap-1 mb-1"><Icon type={"Szerencse"}/>Szerencse bónusz</Label>
                                 <Input
                                   type="number"
                                   value={ability.luckBonus || 0}
                                   onChange={(e) => {
                                     const newAbilities = [...specialSkills];
                                     newAbilities[index] = { ...newAbilities[index], luckBonus: parseInt(e.target.value) || 0 };
-                                    setSpecialSkills(newAbilities);
-                                  }}
-                                />
-                              </div>
-                              <div>
-                                <Label>Health bónusz</Label>
-                                <Input
-                                  type="number"
-                                  value={ability.healthBonus || 0}
-                                  onChange={(e) => {
-                                    const newAbilities = [...specialSkills];
-                                    newAbilities[index] = { ...newAbilities[index], healthBonus: parseInt(e.target.value) || 0 };
                                     setSpecialSkills(newAbilities);
                                   }}
                                 />
