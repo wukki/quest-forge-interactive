@@ -36,9 +36,10 @@ const AdminAdventureEdit = () => {
     starting_health: 20,
     starting_luck: 10,
     starting_honor: 10,
-    martial_arts: [] as any[],
     published: false,
   });
+
+  const [specialSkills, setSpecialSkills] = useState<any[]>([]);
 
   useEffect(() => {
     checkAuth();
@@ -74,7 +75,13 @@ const AdminAdventureEdit = () => {
 
     const { data, error } = await supabase
       .from("adventures")
-      .select("*")
+      .select(`
+        *,
+        special_skills (
+          *,
+          reward_items:reward_items!special_skill_id (*)
+        )
+      `)
       .eq("id", id)
       .single();
 
@@ -85,9 +92,29 @@ const AdminAdventureEdit = () => {
     } else {
       setAdventure({
         ...data,
-        martial_arts: Array.isArray(data.martial_arts) ? data.martial_arts as unknown as MartialArt[] : [],
         categories: Array.isArray(data.categories) ? data.categories as string[] : [],
       });
+      
+      // Convert special_skills from DB to UI format
+      const skills = (data.special_skills || []).map((skill: any) => ({
+        id: skill.id,
+        name: skill.name,
+        description: skill.description,
+        skillBonus: skill.skill_bonus,
+        luckBonus: skill.luck_bonus,
+        healthBonus: skill.health_bonus,
+        items: (skill.reward_items || []).map((item: any) => ({
+          name: item.name,
+          quantity: item.quantity,
+          type: item.type,
+          weaponType: item.weapon_type,
+          damage: item.damage,
+          reusable: item.reusable,
+          modifiers: item.modifiers,
+        })),
+      }));
+      setSpecialSkills(skills);
+      
       await loadStats();
     }
     setLoading(false);
@@ -211,17 +238,28 @@ const AdminAdventureEdit = () => {
 
     try {
       const adventureData = {
-        ...adventure,
-        martial_arts: adventure.martial_arts as any,
+        title: adventure.title,
+        description: adventure.description,
+        cover_image: adventure.cover_image,
         categories: adventure.categories as any,
+        starting_skill: adventure.starting_skill,
+        starting_health: adventure.starting_health,
+        starting_luck: adventure.starting_luck,
+        starting_honor: adventure.starting_honor,
+        published: adventure.published,
       };
 
+      let adventureId = id;
+
       if (isNew) {
-        const { error } = await supabase
+        const { data: newAdventure, error } = await supabase
           .from("adventures")
-          .insert([adventureData]);
+          .insert([adventureData])
+          .select()
+          .single();
 
         if (error) throw error;
+        adventureId = newAdventure.id;
         toast.success("Kaland sikeresen létrehozva!");
       } else {
         const { error } = await supabase
@@ -230,9 +268,104 @@ const AdminAdventureEdit = () => {
           .eq("id", id);
 
         if (error) throw error;
-        toast.success("Kaland sikeresen frissítve!");
       }
 
+      // Save special skills
+      for (const skill of specialSkills) {
+        if (skill.id) {
+          // Update existing skill
+          const { error: skillError } = await supabase
+            .from("special_skills")
+            .update({
+              name: skill.name,
+              description: skill.description,
+              skill_bonus: skill.skillBonus || 0,
+              luck_bonus: skill.luckBonus || 0,
+              health_bonus: skill.healthBonus || 0,
+            })
+            .eq("id", skill.id);
+
+          if (skillError) throw skillError;
+
+          // Delete old items
+          await supabase
+            .from("reward_items")
+            .delete()
+            .eq("special_skill_id", skill.id);
+
+          // Insert new items
+          if (skill.items && skill.items.length > 0) {
+            const { error: itemsError } = await supabase
+              .from("reward_items")
+              .insert(
+                skill.items.map((item: Item) => ({
+                  special_skill_id: skill.id,
+                  name: item.name,
+                  quantity: item.quantity,
+                  type: item.type,
+                  weapon_type: item.weaponType,
+                  damage: item.damage,
+                  reusable: item.reusable,
+                  modifiers: item.modifiers,
+                }))
+              );
+
+            if (itemsError) throw itemsError;
+          }
+        } else {
+          // Insert new skill
+          const { data: newSkill, error: skillError } = await supabase
+            .from("special_skills")
+            .insert({
+              adventure_id: adventureId,
+              name: skill.name,
+              description: skill.description,
+              skill_bonus: skill.skillBonus || 0,
+              luck_bonus: skill.luckBonus || 0,
+              health_bonus: skill.healthBonus || 0,
+            })
+            .select()
+            .single();
+
+          if (skillError) throw skillError;
+
+          // Insert items
+          if (skill.items && skill.items.length > 0) {
+            const { error: itemsError } = await supabase
+              .from("reward_items")
+              .insert(
+                skill.items.map((item: Item) => ({
+                  special_skill_id: newSkill.id,
+                  name: item.name,
+                  quantity: item.quantity,
+                  type: item.type,
+                  weapon_type: item.weaponType,
+                  damage: item.damage,
+                  reusable: item.reusable,
+                  modifiers: item.modifiers,
+                }))
+              );
+
+            if (itemsError) throw itemsError;
+          }
+        }
+      }
+
+      // Delete removed skills
+      if (!isNew) {
+        const existingSkillIds = specialSkills.filter(s => s.id).map(s => s.id);
+        const { error: deleteError } = await supabase
+          .from("special_skills")
+          .delete()
+          .eq("adventure_id", id)
+          .not("id", "in", `(${existingSkillIds.join(",")})`);
+
+        if (deleteError && existingSkillIds.length > 0) {
+          console.error("Error deleting removed skills:", deleteError);
+        }
+      }
+
+      toast.success(isNew ? "Kaland sikeresen létrehozva!" : "Kaland sikeresen frissítve!");
       navigate("/admin");
     } catch (error) {
       console.error("Error saving adventure:", error);
@@ -401,7 +534,7 @@ const AdminAdventureEdit = () => {
 
                   <TabsContent value="abilities" className="mt-6">
                     <div className="space-y-4">
-                      {adventure.martial_arts.map((ability, index) => (
+                      {specialSkills.map((ability, index) => (
                         <Card key={index} className="p-4">
                           <div className="space-y-3">
                             <div className="flex gap-2">
@@ -410,9 +543,9 @@ const AdminAdventureEdit = () => {
                                 <Input
                                   value={ability.name || ""}
                                   onChange={(e) => {
-                                    const newAbilities = [...adventure.martial_arts];
+                                    const newAbilities = [...specialSkills];
                                     newAbilities[index] = { ...newAbilities[index], name: e.target.value };
-                                    setAdventure({ ...adventure, martial_arts: newAbilities });
+                                    setSpecialSkills(newAbilities);
                                   }}
                                   placeholder="Képesség neve"
                                 />
@@ -422,8 +555,8 @@ const AdminAdventureEdit = () => {
                                 size="icon"
                                 className="mt-6"
                                 onClick={() => {
-                                  const newAbilities = adventure.martial_arts.filter((_, i) => i !== index);
-                                  setAdventure({ ...adventure, martial_arts: newAbilities });
+                                  const newAbilities = specialSkills.filter((_, i) => i !== index);
+                                  setSpecialSkills(newAbilities);
                                 }}
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -434,9 +567,9 @@ const AdminAdventureEdit = () => {
                               <Textarea
                                 value={ability.description || ""}
                                 onChange={(e) => {
-                                  const newAbilities = [...adventure.martial_arts];
+                                  const newAbilities = [...specialSkills];
                                   newAbilities[index] = { ...newAbilities[index], description: e.target.value };
-                                  setAdventure({ ...adventure, martial_arts: newAbilities });
+                                  setSpecialSkills(newAbilities);
                                 }}
                                 placeholder="Képesség leírása"
                                 rows={2}
@@ -449,9 +582,9 @@ const AdminAdventureEdit = () => {
                                   type="number"
                                   value={ability.skillBonus || 0}
                                   onChange={(e) => {
-                                    const newAbilities = [...adventure.martial_arts];
+                                    const newAbilities = [...specialSkills];
                                     newAbilities[index] = { ...newAbilities[index], skillBonus: parseInt(e.target.value) || 0 };
-                                    setAdventure({ ...adventure, martial_arts: newAbilities });
+                                    setSpecialSkills(newAbilities);
                                   }}
                                 />
                               </div>
@@ -461,9 +594,9 @@ const AdminAdventureEdit = () => {
                                   type="number"
                                   value={ability.luckBonus || 0}
                                   onChange={(e) => {
-                                    const newAbilities = [...adventure.martial_arts];
+                                    const newAbilities = [...specialSkills];
                                     newAbilities[index] = { ...newAbilities[index], luckBonus: parseInt(e.target.value) || 0 };
-                                    setAdventure({ ...adventure, martial_arts: newAbilities });
+                                    setSpecialSkills(newAbilities);
                                   }}
                                 />
                               </div>
@@ -473,20 +606,20 @@ const AdminAdventureEdit = () => {
                                   type="number"
                                   value={ability.healthBonus || 0}
                                   onChange={(e) => {
-                                    const newAbilities = [...adventure.martial_arts];
+                                    const newAbilities = [...specialSkills];
                                     newAbilities[index] = { ...newAbilities[index], healthBonus: parseInt(e.target.value) || 0 };
-                                    setAdventure({ ...adventure, martial_arts: newAbilities });
+                                    setSpecialSkills(newAbilities);
                                   }}
                                 />
                               </div>
                             </div>
                             <div className="space-y-4 mt-4">
                                 <ItemsEditor
-                                    items={ability.items}
+                                    items={ability.items || []}
                                     setItems={(newItems: Item[]): void => {
-                                        const newAbilities = [...adventure.martial_arts];
+                                        const newAbilities = [...specialSkills];
                                         newAbilities[index] = { ...newAbilities[index], items: newItems };
-                                        setAdventure({ ...adventure, martial_arts: newAbilities });
+                                        setSpecialSkills(newAbilities);
                                     }}/>
                             </div>
                           </div>
@@ -495,10 +628,10 @@ const AdminAdventureEdit = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setAdventure({ 
-                          ...adventure, 
-                          martial_arts: [...adventure.martial_arts, { name: "", description: "", skillBonus: 0, luckBonus: 0, healthBonus: 0, items: [] }] 
-                        })}
+                        onClick={() => setSpecialSkills([
+                          ...specialSkills, 
+                          { name: "", description: "", skillBonus: 0, luckBonus: 0, healthBonus: 0, items: [] }
+                        ])}
                       >
                         <Plus className="w-4 h-4 mr-2" />
                         Képesség hozzáadása

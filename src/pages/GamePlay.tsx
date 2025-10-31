@@ -218,7 +218,7 @@ const GamePlay = () => {
           choices(*),
           enemies(*),
           combat_info(*),
-          reward_items:reward_items(*)
+          reward_items:reward_items!section_id(*)
         `)
                 .eq("adventure_id", id)
                 .order("section_number");
@@ -271,18 +271,51 @@ const GamePlay = () => {
                     setInventory(mergeInventory(Array.isArray(inventoryData) ? inventoryData : []));
                     setCharacterCreated(true);
 
-                    // Restore martial art if exists
-                    const martialArtsData = adventureData.martial_arts as unknown as MartialArt[];
-                    if (saveData.selected_martial_art && Array.isArray(martialArtsData)) {
-                        const martialArt = martialArtsData.find(
-                            (ma) => ma.name === saveData.selected_martial_art
-                        );
-                        if (martialArt) {
+                    // Restore martial art if exists - load from special_skills
+                    if (saveData.selected_martial_art) {
+                        const { data: skillData } = await supabase
+                            .from("special_skills")
+                            .select(`
+                                *,
+                                reward_items:reward_items!special_skill_id (*)
+                            `)
+                            .eq("adventure_id", id)
+                            .eq("name", saveData.selected_martial_art)
+                            .maybeSingle();
+
+                        if (skillData) {
+                            const martialArt: MartialArt = {
+                                id: skillData.id,
+                                name: skillData.name,
+                                description: skillData.description,
+                                skillBonus: skillData.skill_bonus,
+                                luckBonus: skillData.luck_bonus,
+                                healthBonus: skillData.health_bonus,
+                                items: (skillData.reward_items || []).map((item: any) => ({
+                                    name: item.name,
+                                    quantity: item.quantity,
+                                    type: item.type,
+                                    weaponType: item.weapon_type,
+                                    damage: item.damage,
+                                    reusable: item.reusable,
+                                    modifiers: item.modifiers,
+                                })),
+                            };
                             setSelectedMartialArt(martialArt);
                             setMartialArtSelected(true);
+                        } else {
+                            setMartialArtSelected(true);
                         }
-                    } else if (!Array.isArray(martialArtsData) || martialArtsData.length === 0) {
-                        setMartialArtSelected(true);
+                    } else {
+                        // Check if adventure has special skills
+                        const { count } = await supabase
+                            .from("special_skills")
+                            .select("*", { count: "exact", head: true })
+                            .eq("adventure_id", id);
+                        
+                        if (!count || count === 0) {
+                            setMartialArtSelected(true);
+                        }
                     }
 
                     toast.success("Játék betöltve!");

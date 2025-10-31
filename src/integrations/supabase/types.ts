@@ -319,7 +319,8 @@ export type Database = {
           name: string
           quantity: number
           reusable: boolean | null
-          section_id: string
+          section_id: string | null
+          special_skill_id: string | null
           type: string
           weapon_type: string | null
         }
@@ -331,7 +332,8 @@ export type Database = {
           name: string
           quantity?: number
           reusable?: boolean | null
-          section_id: string
+          section_id?: string | null
+          special_skill_id?: string | null
           type?: string
           weapon_type?: string | null
         }
@@ -343,7 +345,8 @@ export type Database = {
           name?: string
           quantity?: number
           reusable?: boolean | null
-          section_id?: string
+          section_id?: string | null
+          special_skill_id?: string | null
           type?: string
           weapon_type?: string | null
         }
@@ -353,6 +356,13 @@ export type Database = {
             columns: ["section_id"]
             isOneToOne: false
             referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reward_items_special_skill_id_fkey"
+            columns: ["special_skill_id"]
+            isOneToOne: false
+            referencedRelation: "special_skills"
             referencedColumns: ["id"]
           },
         ]
@@ -385,6 +395,47 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "sections_adventure_id_fkey"
+            columns: ["adventure_id"]
+            isOneToOne: false
+            referencedRelation: "adventures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      special_skills: {
+        Row: {
+          adventure_id: string
+          created_at: string | null
+          description: string
+          health_bonus: number | null
+          id: string
+          luck_bonus: number | null
+          name: string
+          skill_bonus: number | null
+        }
+        Insert: {
+          adventure_id: string
+          created_at?: string | null
+          description: string
+          health_bonus?: number | null
+          id?: string
+          luck_bonus?: number | null
+          name: string
+          skill_bonus?: number | null
+        }
+        Update: {
+          adventure_id?: string
+          created_at?: string | null
+          description?: string
+          health_bonus?: number | null
+          id?: string
+          luck_bonus?: number | null
+          name?: string
+          skill_bonus?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "special_skills_adventure_id_fkey"
             columns: ["adventure_id"]
             isOneToOne: false
             referencedRelation: "adventures"

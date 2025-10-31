@@ -20,12 +20,41 @@ const CharacterCreationPage = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from("adventures")
-        .select("*")
+        .select(`
+          *,
+          special_skills (
+            *,
+            reward_items:reward_items!special_skill_id (*)
+          )
+        `)
         .eq("id", id)
         .single();
 
       if (error) throw error;
-      setAdventure(data);
+      
+      // Convert special_skills to martial_arts format for compatibility
+      const adventureWithMartialArts = {
+        ...data,
+        martial_arts: (data.special_skills || []).map((skill: any) => ({
+          id: skill.id,
+          name: skill.name,
+          description: skill.description,
+          skillBonus: skill.skill_bonus,
+          luckBonus: skill.luck_bonus,
+          healthBonus: skill.health_bonus,
+          items: (skill.reward_items || []).map((item: any) => ({
+            name: item.name,
+            quantity: item.quantity,
+            type: item.type,
+            weaponType: item.weapon_type,
+            damage: item.damage,
+            reusable: item.reusable,
+            modifiers: item.modifiers,
+          })),
+        })),
+      };
+      
+      setAdventure(adventureWithMartialArts);
     } catch (error) {
       console.error("Error loading adventure:", error);
       toast({
