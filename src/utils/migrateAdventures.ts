@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import adventuresData from "@/data/adventures.json";
+import adventuresData from "@/data/specialSkills.json";
 
 /**
  * Migrálja a JSON fájlból az adatokat az adatbázisba

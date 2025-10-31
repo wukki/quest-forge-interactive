@@ -3,11 +3,10 @@ import {
     Clover,
     Coins,
     Drumstick,
-    Gem,
+    Gem, Hammer,
     Heart,
     Scroll,
     Shield,
-    ShieldQuestion,
     Skull,
     Sword,
     User,
@@ -47,11 +46,15 @@ const Icon = ({type}: IconProps) => {
         case "weapon":
             return <Sword className="w-4 h-4 text-primary"/>;
         case "tool":
+            return <Hammer className="w-4 h-4 text-primary"/>;
+        case "jewelry":
             return <Gem className="w-4 h-4 text-primary"/>;
         case "food":
             return <Drumstick className="w-4 h-4 text-primary"/>;
         case "companion":
             return <User className="w-4 h-4 text-primary"/>;
+        case "protection":
+            return <Shield className="w-4 h-4 text-primary"/>;
         default:
             return <CircleQuestionMark className="w-4 h-4 text-primary"/>;
     }

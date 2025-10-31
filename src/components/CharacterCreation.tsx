@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StatInfo from "@/components/StatInfo.tsx";
 import RollSkill from "@/components/RollSkill.tsx";
+import {ItemType} from "@/types/item-type.ts";
 
 interface CharacterCreationProps {
     martialArts?: MartialArt[];
@@ -225,7 +226,7 @@ const CharacterCreation = ({
                                                             {art.items.map((item, idx) => (
                                                                  <div key={idx} className="text-sm">
                                                                      {item.quantity} x {item.name}
-                                                                     {item.type === 'weapon' && item.damage !== undefined && (
+                                                                     {item.type === ItemType.weapon && item.damage !== undefined && (
                                                                          <span
                                                                              className="text-muted-foreground"> (Sebzés: {item.damage})</span>
                                                                      )}

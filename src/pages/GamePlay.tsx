@@ -12,6 +12,7 @@ import MultipleCombat from "@/components/MultipleCombat";
 import {supabase} from "@/integrations/supabase/client";
 import {CombatStatus} from "@/types/CombatStatus.ts";
 import {rollDices} from "@/utils/rollDice.ts";
+import {ItemType} from "@/types/item-type.ts";
 
 const GamePlay = () => {
     const {id} = useParams();
@@ -86,7 +87,7 @@ const GamePlay = () => {
     }
 
     const handleUseFood = () => {
-        const food = inventory.find(item => item.type === 'food');
+        const food = inventory.find(item => item.type === ItemType.food);
         if (!food || food.quantity <= 0) {
             toast.error("Nincs elég élelem!");
             return;
@@ -99,7 +100,7 @@ const GamePlay = () => {
 
         // Csökkentjük az élelem mennyiségét
         setInventory(prev => prev.map(item => 
-            item.type === 'food' 
+            item.type === ItemType.food
                 ? {...item, quantity: item.quantity - 1}
                 : item
         ));
@@ -131,7 +132,7 @@ const GamePlay = () => {
                 item.name === weapon.name && item.type === weapon.type
                     ? {...item, quantity: Math.max(0, item.quantity - 1)}
                     : item
-            ).filter(item => item.quantity > 0 || item.type === 'gold' || item.type === 'food'));
+            ).filter(item => item.quantity > 0 || item.type === ItemType.gold || item.type === ItemType.food));
             
             // Ha elfogyott a fegyver, töröljük az aktív fegyvert
             const updatedWeapon = inventory.find(i => i.name === weapon.name && i.type === weapon.type);
@@ -146,9 +147,9 @@ const GamePlay = () => {
 
         // Add section rewards to inventory
         if (currentStory.reward_items && Array.isArray(currentStory.reward_items)) {
-            const rewardItems = currentStory.reward_items.map((r: any) => ({
+            const rewardItems = currentStory.reward_items.map((r: Item) => ({
                 name: r.name,
-                type: 'weapon' as const,
+                type: r.type,
                 quantity: 1,
                 damage: r.damage || 0
             }));

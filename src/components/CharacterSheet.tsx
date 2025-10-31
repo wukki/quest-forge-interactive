@@ -4,6 +4,7 @@ import StatInfo from "@/components/StatInfo.tsx";
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,} from "@/components/ui/tooltip";
 import {CombatStatus} from "@/types/CombatStatus.ts";
 import Icon from "@/components/Icon.tsx";
+import {ItemType} from "@/types/item-type.ts";
 
 interface CharacterSheetProps {
     playerStats: PlayerStats;
@@ -15,13 +16,6 @@ interface CharacterSheetProps {
     activeWeapon?: Item | null;
 }
 
-const itemOrder: Record<string, number> = {
-    'weapon': 1,
-    'companion': 2,
-    'tool': 3,
-    'food': 4,
-    'gold': 6,
-};
 
 const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatus, onUseFood, onSelectWeapon, activeWeapon}: CharacterSheetProps) => {
 
@@ -32,9 +26,9 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatu
         ? selectedMartialArt
         : null;
 
-    const items = inventory.filter(item => item.type !== 'gold' && item.type !== 'food');
-    const gold = inventory.find(item => item.type === 'gold');
-    const food = inventory.find(item => item.type === 'food');
+    const items = inventory.filter(item => item.type !== ItemType.gold && item.type !== ItemType.food);
+    const gold = inventory.find(item => item.type === ItemType.gold);
+    const food = inventory.find(item => item.type === ItemType.food);
 
     return (
         <Card className="p-6 shadow-lg sticky top-20">
@@ -132,9 +126,9 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatu
                             Felszerelés ({items.length})
                         </h4>
                         <div className="space-y-2 max-h-40 overflow-y-auto">
-                            {items.sort((a, b) => itemOrder[a.type] - itemOrder[b.type]).map((item, index) => {
-                                const hasDetails = (item.type === 'weapon' && item.damage !== undefined);
-                                const isWeapon = item.type === 'weapon';
+                            {items.map((item, index) => {
+                                const hasDetails = (item.type === ItemType.weapon && item.damage !== undefined);
+                                const isWeapon = item.type === ItemType.weapon;
                                 const isActiveWeapon = activeWeapon?.name === item.name;
                                 const canUseWeapon = isCombatActive && isWeapon && item.quantity > 0 && onSelectWeapon;
 
@@ -162,10 +156,10 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatu
                                                 </div>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                {item.type === 'weapon' && item.damage !== undefined && (
+                                                {item.type === ItemType.weapon && item.damage !== undefined && (
                                                     <p className="text-sm">Sebzés: {item.damage}</p>
                                                 )}
-                                                {item.type === 'tool' && item.modifiers && (
+                                                {item.type === ItemType.tool && item.modifiers && (
                                                     <div className="text-sm space-y-1">
                                                         {item.modifiers.maxSkill &&
                                                             <div>+{item.modifiers.maxSkill} Ügyesség</div>}

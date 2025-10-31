@@ -9,6 +9,8 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/c
 import {Checkbox} from "@/components/ui/checkbox.tsx";
 import {toast} from "sonner";
 import Icon from "@/components/Icon.tsx";
+import {ItemType} from "@/types/item-type.ts";
+import {WeaponType} from "@/types/weapon-type.ts";
 
 interface ItemsEditorProps {
     items: Item[],
@@ -24,7 +26,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
         setEditingReward({
             name: '',
             quantity: 1,
-            type: 'weapon'
+            type: ItemType.weapon
         });
         setEditingRewardIndex(null);
         setIsRewardDialogOpen(true);
@@ -49,8 +51,8 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
         }
 
         // Ha arany típusú jutalom és már van arany (és nem ugyanazt szerkesztjük)
-        if (editingReward.type === 'gold') {
-            const existingGoldIndex = items.findIndex(r => r.type === 'gold');
+        if (editingReward.type === ItemType.gold) {
+            const existingGoldIndex = items.findIndex(r => r.type === ItemType.gold);
             if (existingGoldIndex >= 0 && existingGoldIndex !== editingRewardIndex) {
                 toast.error("Már van arany jutalom! Szerkeszd azt inkább.");
                 return;
@@ -99,11 +101,10 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                             </div>
                                         </h4>
                                         <p className="text-sm text-muted-foreground">
-                                            {reward.type === 'weapon' && `Sebzés: ${reward.damage || 0}, ${reward.weaponType || 'N/A'}`}
-                                            {reward.type === 'tool' && `Módosítók: +${reward.modifiers?.maxSkill || 0} ügyesség, +${reward.modifiers?.maxHealth || 0} élet, +${reward.modifiers?.maxLuck || 0} szerencse`}
-                                            {reward.type === 'gold' && `Mennyiség: ${reward.quantity}`}
-                                            {reward.type === 'food' && `Mennyiség: ${reward.quantity}`}
-                                            {reward.type === 'companion' && reward.name}
+                                            {ItemType.weapon === reward.type && `Sebzés: ${reward.damage || 0}, ${reward.weaponType || 'N/A'}`}
+                                            {ItemType.tool === reward.type && `Módosítók: +${reward.modifiers?.maxSkill || 0} ügyesség, +${reward.modifiers?.maxHealth || 0} élet, +${reward.modifiers?.maxLuck || 0} szerencse`}
+                                            {ItemType.gold === reward.type && `Mennyiség: ${reward.quantity}`}
+                                            {ItemType.food === reward.type && `Mennyiség: ${reward.quantity}`}
                                         </p>
                                     </div>
                                     <div className="flex gap-2">
@@ -145,15 +146,15 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                     <Label htmlFor="item_type">Típus</Label>
                                     <Select
                                         value={editingReward.type}
-                                        onValueChange={(value: 'weapon' | 'tool' | 'food' | 'gold' | 'companion') =>
+                                        onValueChange={(value: ItemType) =>
                                             setEditingReward({
                                                 ...editingReward,
                                                 type: value,
-                                                name: value === 'gold' ? 'Arany' : (value === 'food' ? 'Élelem' : (editingReward.name || '')),
-                                                weaponType: value === 'weapon' ? 'long_sword' : undefined,
-                                                damage: value === 'weapon' ? 0 : undefined,
-                                                reusable: value === 'weapon' ? true : undefined,
-                                                modifiers: value === 'tool' ? {} : undefined,
+                                                name: value === ItemType.gold ? 'Arany' : (value === ItemType.food ? 'Élelem' : (editingReward.name || '')),
+                                                weaponType: value === ItemType.weapon ? WeaponType.longSword : undefined,
+                                                damage: value === ItemType.weapon ? 0 : undefined,
+                                                reusable: value === ItemType.weapon ? true : undefined,
+                                                modifiers: value === ItemType.tool ? {} : undefined,
                                             })
                                         }
                                     >
@@ -161,11 +162,13 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                             <SelectValue/>
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="weapon">Fegyver</SelectItem>
-                                            <SelectItem value="tool">Eszköz</SelectItem>
-                                            <SelectItem value="food">Élelem</SelectItem>
-                                            <SelectItem value="gold">Arany</SelectItem>
-                                            <SelectItem value="companion">Társ</SelectItem>
+                                            <SelectItem value={`${ItemType.weapon}`}>Fegyver</SelectItem>
+                                            <SelectItem value={`${ItemType.protection}`}>Védelem</SelectItem>
+                                            <SelectItem value={`${ItemType.companion}`}>Társ</SelectItem>
+                                            <SelectItem value={`${ItemType.tool}`}>Eszköz</SelectItem>
+                                            <SelectItem value={`${ItemType.jewelry}`}>Ékszer</SelectItem>
+                                            <SelectItem value={`${ItemType.food}`}>Élelem</SelectItem>
+                                            <SelectItem value={`${ItemType.gold}`}>Arany</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -173,18 +176,19 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                             </div>
                             <div className="grid grid-cols-2 gap-2">
 
-                                {(editingReward.type !== 'food' && editingReward.type !== 'gold') && (<div>
-                                    <Label htmlFor="reward_name">Tárgy neve</Label>
-                                    <Input
-                                        id="reward_name"
-                                        value={editingReward.name || ''}
-                                        onChange={(e) => setEditingReward({
-                                            ...editingReward,
-                                            name: e.target.value
-                                        })}
-                                        placeholder="pl. Mágikus kard"
-                                    />
-                                </div>)}
+                                {(editingReward.type !== ItemType.food && editingReward.type !== ItemType.gold) && (
+                                    <div>
+                                        <Label htmlFor="reward_name">Tárgy neve</Label>
+                                        <Input
+                                            id="reward_name"
+                                            value={editingReward.name || ''}
+                                            onChange={(e) => setEditingReward({
+                                                ...editingReward,
+                                                name: e.target.value
+                                            })}
+                                            placeholder="pl. Mágikus kard"
+                                        />
+                                    </div>)}
                                 <div>
                                     <Label htmlFor="quantity">Mennyiség</Label>
                                     <Input
@@ -200,14 +204,14 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                     />
                                 </div>
                             </div>
-                            {editingReward.type === 'weapon' && (
+                            {editingReward.type === ItemType.weapon && (
                                 <div className="grid grid-cols-2 gap-2">
 
                                     <div>
                                         <Label htmlFor="weapon_type">Fegyver típus</Label>
                                         <Select
-                                            value={editingReward.weaponType || 'long_sword'}
-                                            onValueChange={(value: 'long_sword' | 'short_sword' | 'arrow') =>
+                                            value={editingReward.weaponType || WeaponType.longSword}
+                                            onValueChange={(value: WeaponType) =>
                                                 setEditingReward({
                                                     ...editingReward,
                                                     weaponType: value,
@@ -218,9 +222,9 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                                 <SelectValue/>
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="long_sword">Hosszú kard</SelectItem>
-                                                <SelectItem value="short_sword">Rövid kard</SelectItem>
-                                                <SelectItem value="arrow">Nyílvessző</SelectItem>
+                                                <SelectItem value={`${WeaponType.longSword}`}>Hosszú kard</SelectItem>
+                                                <SelectItem value={`${WeaponType.shortSword}`}>Rövid kard</SelectItem>
+                                                <SelectItem value={`${WeaponType.arrow}`}>Nyílvessző</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
@@ -258,7 +262,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                 </div>
                             )}
 
-                            {editingReward.type === 'tool' && (
+                            {editingReward.type === ItemType.tool && (
                                 <div className="space-y-4">
                                     <Label>Módosítók</Label>
                                     <div className="grid grid-cols-3 gap-2">

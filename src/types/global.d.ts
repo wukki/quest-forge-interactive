@@ -1,3 +1,6 @@
+import {ItemType} from "@/types/item-type.ts";
+import {WeaponType} from "@/types/weapon-type.ts";
+
 export {}
 
 declare global {
@@ -5,8 +8,8 @@ declare global {
     interface Item {
         name: string;
         quantity: number;
-        type: 'weapon' | 'tool' | 'food' | 'gold' | 'companion';
-        weaponType?: 'long_sword' | 'short_sword' | 'arrow';
+        type: ItemType;
+        weaponType?: WeaponType;
         damage?: number;
         reusable?: boolean;
         modifiers?: {

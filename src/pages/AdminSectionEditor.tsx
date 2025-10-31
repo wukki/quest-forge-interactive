@@ -13,7 +13,6 @@ import Navbar from "@/components/Navbar";
 import {Dialog, DialogContent, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import {Checkbox} from "@/components/ui/checkbox";
-import type {Json} from "@/integrations/supabase/types";
 import ItemsEditor from "@/components/ItemsEditor.tsx";
 import {SectionFlowDiagram} from "@/components/SectionFlowDiagram";
 import {
@@ -24,6 +23,7 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from "@/components/ui/pagination";
+import {ItemType} from "@/types/item-type.ts";
 
 interface Section {
     id: string;
@@ -191,7 +191,7 @@ const AdminSectionEditor = () => {
             if (error) throw error;
             setSectionRewards((data || []).map(r => ({
                 name: r.name,
-                type: (r.type || 'tool') as Item['type'],
+                type: (r.type || ItemType.tool) as Item['type'],
                 quantity: r.quantity || 1,
                 weaponType: r.weapon_type as Item['weaponType'],
                 damage: r.damage || undefined,
