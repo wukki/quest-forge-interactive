@@ -19,7 +19,9 @@ export type Database = {
           categories: Json | null
           cover_image: string | null
           created_at: string | null
+          death_section: number | null
           description: string | null
+          dishonor_section: number | null
           id: string
           martial_arts: Json | null
           published: boolean | null
@@ -34,7 +36,9 @@ export type Database = {
           categories?: Json | null
           cover_image?: string | null
           created_at?: string | null
+          death_section?: number | null
           description?: string | null
+          dishonor_section?: number | null
           id?: string
           martial_arts?: Json | null
           published?: boolean | null
@@ -49,7 +53,9 @@ export type Database = {
           categories?: Json | null
           cover_image?: string | null
           created_at?: string | null
+          death_section?: number | null
           description?: string | null
+          dishonor_section?: number | null
           id?: string
           martial_arts?: Json | null
           published?: boolean | null

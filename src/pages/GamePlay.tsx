@@ -173,6 +173,25 @@ const GamePlay = () => {
         }
     }, [currentSection, currentStory]);
 
+    // Game over check for health and honor
+    useEffect(() => {
+        if (!adventure || !playerStats || !characterCreated) return;
+        
+        // Health check - immediate game over
+        if (playerStats.health <= 0 && adventure.death_section) {
+            toast.error("Életerőd elfogyott!");
+            setCurrentSection(adventure.death_section);
+            return;
+        }
+        
+        // Honor check - immediate game over
+        if (playerStats.honor <= 0 && adventure.dishonor_section) {
+            toast.error("Becsületed elveszett!");
+            setCurrentSection(adventure.dishonor_section);
+            return;
+        }
+    }, [playerStats, adventure, characterCreated]);
+
     // All functions
     const loadAdventure = async () => {
         try {

@@ -28,17 +28,19 @@ const AdminAdventureEdit = () => {
         totalChoices: 0,
     });
 
-    const [adventure, setAdventure] = useState({
-        title: "",
-        description: "",
-        cover_image: "",
-        categories: [] as string[],
-        starting_skill: 9,
-        starting_health: 20,
-        starting_luck: 10,
-        starting_honor: 10,
-        published: false,
-    });
+  const [adventure, setAdventure] = useState({
+    title: "",
+    description: "",
+    cover_image: "",
+    categories: [] as string[],
+    starting_skill: 9,
+    starting_health: 20,
+    starting_luck: 10,
+    starting_honor: 10,
+    published: false,
+    death_section: null as number | null,
+    dishonor_section: null as number | null,
+  });
 
     const [specialSkills, setSpecialSkills] = useState<any[]>([]);
 
@@ -91,10 +93,12 @@ const AdminAdventureEdit = () => {
             console.error(error);
             navigate("/admin");
         } else {
-            setAdventure({
-                ...data,
-                categories: Array.isArray(data.categories) ? data.categories as string[] : [],
-            });
+      setAdventure({
+        ...data,
+        categories: Array.isArray(data.categories) ? data.categories as string[] : [],
+        death_section: data.death_section || null,
+        dishonor_section: data.dishonor_section || null,
+      });
 
             // Convert special_skills from DB to UI format
             const skills = (data.special_skills || []).map((skill: any) => ({
@@ -238,17 +242,19 @@ const AdminAdventureEdit = () => {
         setSaving(true);
 
         try {
-            const adventureData = {
-                title: adventure.title,
-                description: adventure.description,
-                cover_image: adventure.cover_image,
-                categories: adventure.categories as any,
-                starting_skill: adventure.starting_skill,
-                starting_health: adventure.starting_health,
-                starting_luck: adventure.starting_luck,
-                starting_honor: adventure.starting_honor,
-                published: adventure.published,
-            };
+    const adventureData = {
+      title: adventure.title,
+      description: adventure.description,
+      cover_image: adventure.cover_image,
+      categories: adventure.categories as any,
+      starting_skill: adventure.starting_skill,
+      starting_health: adventure.starting_health,
+      starting_luck: adventure.starting_luck,
+      starting_honor: adventure.starting_honor,
+      published: adventure.published,
+      death_section: adventure.death_section,
+      dishonor_section: adventure.dishonor_section,
+    };
 
             let adventureId = id;
 
@@ -545,6 +551,49 @@ const AdminAdventureEdit = () => {
                                                         starting_honor: parseInt(e.target.value)
                                                     })}
                                                 />
+                                            </div>
+                                        </div>
+
+                                        <div className="col-span-2 md:col-span-3 border-t pt-4 mt-4">
+                                            <h3 className="font-semibold mb-4">Game Over szekciók</h3>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <Label htmlFor="death_section">
+                                                        Halál szekció (health = 0)
+                                                    </Label>
+                                                    <Input
+                                                        id="death_section"
+                                                        type="number"
+                                                        value={adventure.death_section || ""}
+                                                        onChange={(e) => setAdventure({
+                                                            ...adventure, 
+                                                            death_section: e.target.value ? parseInt(e.target.value) : null
+                                                        })}
+                                                        placeholder="pl. 999"
+                                                    />
+                                                    <p className="text-xs text-muted-foreground mt-1">
+                                                        Üresen hagyva: nincs automatikus átirányítás
+                                                    </p>
+                                                </div>
+                                                
+                                                <div>
+                                                    <Label htmlFor="dishonor_section">
+                                                        Becsületvesztés szekció (honor = 0)
+                                                    </Label>
+                                                    <Input
+                                                        id="dishonor_section"
+                                                        type="number"
+                                                        value={adventure.dishonor_section || ""}
+                                                        onChange={(e) => setAdventure({
+                                                            ...adventure, 
+                                                            dishonor_section: e.target.value ? parseInt(e.target.value) : null
+                                                        })}
+                                                        placeholder="pl. 998"
+                                                    />
+                                                    <p className="text-xs text-muted-foreground mt-1">
+                                                        Üresen hagyva: nincs automatikus átirányítás
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
                                     </TabsContent>
