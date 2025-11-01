@@ -4,7 +4,7 @@ import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import {useState} from "react";
 import {Button} from "@/components/ui/button.tsx";
-import {Pencil, Plus, Save, Sparkle, Trash2} from "lucide-react";
+import {Pencil, Plus, Save, Sparkles, Trash2} from "lucide-react";
 import {toast} from "sonner";
 import Icon from "@/components/Icon.tsx";
 import {Textarea} from "@/components/ui/textarea.tsx";
@@ -84,10 +84,10 @@ const SpecialSkillsEditor = ({specialSkills, setSpecialSkills}: SpecialSkillsEdi
                         <Card key={`${specialSkill.name}_${index}`}>
                             <CardContent className="p-4">
                                 <div className="flex justify-between items-start">
-                                    <div className="space-y-1">
+                                    <div className="mt-1">
                                         <h4 className="font-semibold">
                                             <div className="flex items-center gap-2">
-                                                <Sparkle/> {specialSkill.name}
+                                                <Sparkles/> {specialSkill.name}
                                             </div>
                                         </h4>
                                     </div>

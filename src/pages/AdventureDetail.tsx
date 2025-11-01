@@ -20,6 +20,7 @@ import {supabase} from "@/integrations/supabase/client";
 import {useToast} from "@/hooks/use-toast";
 import fantasyImg from "@/assets/adventure-fantasy-1.jpg";
 import StatInfo from "@/components/StatInfo.tsx";
+import AdventureStatistics from "@/components/AdventureStatistics.tsx";
 
 const staticData = {
     difficulty: 3.5,
@@ -345,27 +346,7 @@ const AdventureDetail = () => {
                                     </div>
                                 </Card>
 
-                                {/* Stats Overview */}
-                                <Card className="p-6">
-                                    <h2 className="text-2xl font-bold mb-4">Kaland statisztikák</h2>
-                                    <div className="grid md:grid-cols-3 gap-4">
-                                        <div className="text-center p-4 rounded-lg bg-muted/50">
-                                            <BookOpen className="w-8 h-8 mx-auto mb-2 text-primary"/>
-                                            <div className="text-2xl font-bold">{stats.totalSections}</div>
-                                            <div className="text-sm text-muted-foreground">Fejezet</div>
-                                        </div>
-                                        <div className="text-center p-4 rounded-lg bg-muted/50">
-                                            <SignpostBig className="w-8 h-8 mx-auto mb-2 text-amber-900"/>
-                                            <div className="text-2xl font-bold">{stats.totalChoices}</div>
-                                            <div className="text-sm text-muted-foreground">Döntés</div>
-                                        </div>
-                                        <div className="text-center p-4 rounded-lg bg-muted/50">
-                                            <Swords className="w-8 h-8 mx-auto mb-2 text-slate-600"/>
-                                            <div className="text-2xl font-bold">{stats.totalEnemies}</div>
-                                            <div className="text-sm text-muted-foreground">Ellenfél</div>
-                                        </div>
-                                    </div>
-                                </Card>
+                                <AdventureStatistics id={id}/>
                             </div>
 
                             {/* Sidebar */}

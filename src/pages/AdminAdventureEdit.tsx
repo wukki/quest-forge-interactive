@@ -1,3 +1,4 @@
+import * as React from "react";
 import {useEffect, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
 import {supabase} from "@/integrations/supabase/client";
@@ -13,6 +14,7 @@ import {ArrowLeft, Loader2, Save, X} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Icon from "@/components/Icon.tsx";
 import SpecialSkillsEditor from "@/components/SpecialSkillsEditor.tsx";
+import AdventureStatistics from "@/components/AdventureStatistics.tsx";
 
 const AdminAdventureEdit = () => {
     const navigate = useNavigate();
@@ -22,27 +24,20 @@ const AdminAdventureEdit = () => {
     const [loading, setLoading] = useState(!isNew);
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
-    const [stats, setStats] = useState({
-        totalSections: 0,
-        totalEnemies: 0,
-        totalChoices: 0,
+    const [adventure, setAdventure] = useState({
+        title: "",
+        description: "",
+        cover_image: "",
+        categories: [] as string[],
+        starting_skill: 9,
+        starting_health: 20,
+        starting_luck: 10,
+        starting_honor: 10,
+        published: false,
+        death_section: null as number | null,
+        dishonor_section: null as number | null,
     });
-
-  const [adventure, setAdventure] = useState({
-    title: "",
-    description: "",
-    cover_image: "",
-    categories: [] as string[],
-    starting_skill: 9,
-    starting_health: 20,
-    starting_luck: 10,
-    starting_honor: 10,
-    published: false,
-    death_section: null as number | null,
-    dishonor_section: null as number | null,
-  });
-
-    const [specialSkills, setSpecialSkills] = useState<any[]>([]);
+    const [specialSkills, setSpecialSkills] = useState<MartialArt[]>([]);
 
     useEffect(() => {
         checkAuth();
@@ -93,12 +88,12 @@ const AdminAdventureEdit = () => {
             console.error(error);
             navigate("/admin");
         } else {
-      setAdventure({
-        ...data,
-        categories: Array.isArray(data.categories) ? data.categories as string[] : [],
-        death_section: data.death_section || null,
-        dishonor_section: data.dishonor_section || null,
-      });
+            setAdventure({
+                ...data,
+                categories: Array.isArray(data.categories) ? data.categories as string[] : [],
+                death_section: data.death_section || null,
+                dishonor_section: data.dishonor_section || null,
+            });
 
             // Convert special_skills from DB to UI format
             const skills = (data.special_skills || []).map((skill: any) => ({
@@ -119,54 +114,8 @@ const AdminAdventureEdit = () => {
                 })),
             }));
             setSpecialSkills(skills);
-
-            await loadStats();
         }
         setLoading(false);
-    };
-
-    const loadStats = async () => {
-        if (!id || isNew) return;
-
-        try {
-            // Count sections
-            const {count: sectionsCount} = await supabase
-                .from("sections")
-                .select("*", {count: "exact", head: true})
-                .eq("adventure_id", id);
-
-            // Count enemies
-            const {count: enemiesCount} = await supabase
-                .from("enemies")
-                .select("*", {count: "exact", head: true})
-                .in("section_id",
-                    (await supabase
-                        .from("sections")
-                        .select("id")
-                        .eq("adventure_id", id))
-                        .data?.map(s => s.id) || []
-                );
-
-            // Count choices
-            const {count: choicesCount} = await supabase
-                .from("choices")
-                .select("*", {count: "exact", head: true})
-                .in("section_id",
-                    (await supabase
-                        .from("sections")
-                        .select("id")
-                        .eq("adventure_id", id))
-                        .data?.map(s => s.id) || []
-                );
-
-            setStats({
-                totalSections: sectionsCount || 0,
-                totalEnemies: enemiesCount || 0,
-                totalChoices: choicesCount || 0,
-            });
-        } catch (error) {
-            console.error("Error loading stats:", error);
-        }
     };
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -242,19 +191,19 @@ const AdminAdventureEdit = () => {
         setSaving(true);
 
         try {
-    const adventureData = {
-      title: adventure.title,
-      description: adventure.description,
-      cover_image: adventure.cover_image,
-      categories: adventure.categories as any,
-      starting_skill: adventure.starting_skill,
-      starting_health: adventure.starting_health,
-      starting_luck: adventure.starting_luck,
-      starting_honor: adventure.starting_honor,
-      published: adventure.published,
-      death_section: adventure.death_section,
-      dishonor_section: adventure.dishonor_section,
-    };
+            const adventureData = {
+                title: adventure.title,
+                description: adventure.description,
+                cover_image: adventure.cover_image,
+                categories: adventure.categories as any,
+                starting_skill: adventure.starting_skill,
+                starting_health: adventure.starting_health,
+                starting_luck: adventure.starting_luck,
+                starting_honor: adventure.starting_honor,
+                published: adventure.published,
+                death_section: adventure.death_section,
+                dishonor_section: adventure.dishonor_section,
+            };
 
             let adventureId = id;
 
@@ -566,7 +515,7 @@ const AdminAdventureEdit = () => {
                                                         type="number"
                                                         value={adventure.death_section || ""}
                                                         onChange={(e) => setAdventure({
-                                                            ...adventure, 
+                                                            ...adventure,
                                                             death_section: e.target.value ? parseInt(e.target.value) : null
                                                         })}
                                                         placeholder="pl. 999"
@@ -575,7 +524,7 @@ const AdminAdventureEdit = () => {
                                                         Üresen hagyva: nincs automatikus átirányítás
                                                     </p>
                                                 </div>
-                                                
+
                                                 <div>
                                                     <Label htmlFor="dishonor_section">
                                                         Becsületvesztés szekció (honor = 0)
@@ -585,7 +534,7 @@ const AdminAdventureEdit = () => {
                                                         type="number"
                                                         value={adventure.dishonor_section || ""}
                                                         onChange={(e) => setAdventure({
-                                                            ...adventure, 
+                                                            ...adventure,
                                                             dishonor_section: e.target.value ? parseInt(e.target.value) : null
                                                         })}
                                                         placeholder="pl. 998"
@@ -637,23 +586,9 @@ const AdminAdventureEdit = () => {
                     </Card>
 
                     {!isNew && (
-                        <Card className="p-6 mt-6">
-                            <h3 className="text-xl font-semibold mb-4">Statisztika</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                <div className="flex flex-col items-center p-4 bg-muted/50 rounded-lg">
-                                    <div className="text-3xl font-bold text-primary">{stats.totalSections}</div>
-                                    <div className="text-sm text-muted-foreground mt-1">Fejezet</div>
-                                </div>
-                                <div className="flex flex-col items-center p-4 bg-muted/50 rounded-lg">
-                                    <div className="text-3xl font-bold text-primary">{stats.totalEnemies}</div>
-                                    <div className="text-sm text-muted-foreground mt-1">Ellenség</div>
-                                </div>
-                                <div className="flex flex-col items-center p-4 bg-muted/50 rounded-lg">
-                                    <div className="text-3xl font-bold text-primary">{stats.totalChoices}</div>
-                                    <div className="text-sm text-muted-foreground mt-1">Választás</div>
-                                </div>
-                            </div>
-                        </Card>
+                        <div className="mt-6">
+                            <AdventureStatistics id={id}/>
+                        </div>
                     )}
                 </div>
             </main>
