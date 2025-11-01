@@ -508,7 +508,7 @@ const AdminAdventureEdit = () => {
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div>
                                                     <Label htmlFor="death_section">
-                                                        Halál szekció (health = 0)
+                                                        Halál fejezet
                                                     </Label>
                                                     <Input
                                                         id="death_section"
@@ -527,7 +527,7 @@ const AdminAdventureEdit = () => {
 
                                                 <div>
                                                     <Label htmlFor="dishonor_section">
-                                                        Becsületvesztés szekció (honor = 0)
+                                                        Becsületvesztés fejezet
                                                     </Label>
                                                     <Input
                                                         id="dishonor_section"
