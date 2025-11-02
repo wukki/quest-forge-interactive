@@ -8,6 +8,7 @@ interface Section {
     id: string;
     section_number: number;
     text: string;
+    section_type: string;
 }
 
 interface Choice {
@@ -71,6 +72,7 @@ export const SectionFlowDiagram = ({
         if (!mermaidRef.current) return;
         try {
             const diagram = generateMermaidDiagram();
+            console.log(diagram);
             const {svg} = await mermaid.render("section-flow-diagram", diagram);
             mermaidRef.current.innerHTML = svg;
         } catch (error) {
@@ -90,7 +92,15 @@ export const SectionFlowDiagram = ({
 
         sections.forEach((section) => {
             const sectionNum = section.section_number;
+            const sectionType = section.section_type;
+
             lines.push(`S${sectionNum}["#${sectionNum}"]`);
+            if (sectionType==='halál'){
+                lines.push(`class S${sectionNum} death`);
+            }
+            if (sectionType==='harc'){
+                lines.push(`class S${sectionNum} fight`);
+            }
 
             const sectionChoices = choicesBySection.get(section.id) || [];
             sectionChoices.forEach((choice) => {
@@ -109,10 +119,10 @@ export const SectionFlowDiagram = ({
         });
 
         lines.push(
-            `classDef default fill:#f8fafc,stroke:#94a3b8,color:#0f172a`
-        );
-        lines.push(
-            `classDef start fill:#3b82f6,stroke:#1e40af,stroke-width:3px,color:#fff`
+            `classDef default fill:#f8fafc,stroke:#94a3b8,color:#0f172a`,
+            `classDef start fill:#3b82f6,stroke:#1e40af,stroke-width:3px,color:#fff`,
+            `classDef fight fill:#bd284d,stroke:#7d1831,stroke-width:3px,color:#fff`,
+            `classDef death fill:#4b4b4b,stroke:#000000,stroke-width:3px,color:#fff`
         );
         lines.push(`class S1 start`);
 
