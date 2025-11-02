@@ -379,6 +379,7 @@ export type Database = {
           created_at: string | null
           id: string
           section_number: number
+          section_type: Database["public"]["Enums"]["section_type"]
           text: string
           updated_at: string | null
         }
@@ -387,6 +388,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           section_number: number
+          section_type?: Database["public"]["Enums"]["section_type"]
           text: string
           updated_at?: string | null
         }
@@ -395,6 +397,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           section_number?: number
+          section_type?: Database["public"]["Enums"]["section_type"]
           text?: string
           updated_at?: string | null
         }
@@ -485,6 +488,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      section_type: "default" | "harc" | "halál" | "győzelem"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -613,6 +617,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      section_type: ["default", "harc", "halál", "győzelem"],
     },
   },
 } as const

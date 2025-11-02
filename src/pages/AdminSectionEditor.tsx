@@ -29,6 +29,7 @@ interface Section {
     id: string;
     section_number: number;
     text: string;
+    section_type: 'default' | 'harc' | 'halál' | 'győzelem';
     reward_items: Item[];
 }
 
@@ -146,6 +147,7 @@ const AdminSectionEditor = () => {
                 id: s.id,
                 section_number: s.section_number,
                 text: s.text,
+                section_type: (s.section_type as 'default' | 'harc' | 'halál' | 'győzelem') || 'default',
                 reward_items: []
             })));
         }
@@ -161,6 +163,7 @@ const AdminSectionEditor = () => {
             id: "new",
             section_number: nextNumber,
             text: "",
+            section_type: 'default',
             reward_items: [],
         });
         setSectionEnemies([]);
@@ -269,6 +272,7 @@ const AdminSectionEditor = () => {
                         adventure_id: adventureId,
                         section_number: editingSection.section_number,
                         text: editingSection.text,
+                        section_type: editingSection.section_type,
                     }])
                     .select()
                     .single();
@@ -282,6 +286,7 @@ const AdminSectionEditor = () => {
                     .update({
                         section_number: editingSection.section_number,
                         text: editingSection.text,
+                        section_type: editingSection.section_type,
                     })
                     .eq("id", editingSection.id);
 
@@ -830,6 +835,27 @@ const AdminSectionEditor = () => {
                                             section_number: parseInt(e.target.value) || 1
                                         })}
                                     />
+                                </div>
+
+                                <div>
+                                    <Label htmlFor="section_type">Fejezet típusa</Label>
+                                    <Select
+                                        value={editingSection.section_type}
+                                        onValueChange={(value) => setEditingSection({
+                                            ...editingSection,
+                                            section_type: value as 'default' | 'harc' | 'halál' | 'győzelem'
+                                        })}
+                                    >
+                                        <SelectTrigger id="section_type">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="default">Alapértelmezett</SelectItem>
+                                            <SelectItem value="harc">Harc</SelectItem>
+                                            <SelectItem value="halál">Halál</SelectItem>
+                                            <SelectItem value="győzelem">Győzelem</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
 
                                 <div>
