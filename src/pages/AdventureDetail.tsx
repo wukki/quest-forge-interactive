@@ -13,7 +13,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {ArrowLeft, BookOpen, Play, SignpostBig, Skull, Star, Swords, Users} from "lucide-react";
+import {ArrowLeft, Play, Skull, Star, Users} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import {supabase} from "@/integrations/supabase/client";
@@ -38,12 +38,6 @@ const AdventureDetail = () => {
     const [loading, setLoading] = useState(true);
     const [showContinueDialog, setShowContinueDialog] = useState(false);
     const [existingSaves, setExistingSaves] = useState<any[]>([]);
-    const [stats, setStats] = useState({
-        totalSections: 0,
-        totalEnemies: 0,
-        totalChoices: 0,
-        ending: 0
-    });
 
 
     type Props = {
@@ -93,50 +87,6 @@ const AdventureDetail = () => {
         );
     };
 
-    const loadStats = async () => {
-
-        try {
-            // Count sections
-            const {count: sectionsCount} = await supabase
-                .from("sections")
-                .select("*", {count: "exact", head: true})
-                .eq("adventure_id", id);
-
-            // Count enemies
-            const {count: enemiesCount} = await supabase
-                .from("enemies")
-                .select("*", {count: "exact", head: true})
-                .in("section_id",
-                    (await supabase
-                        .from("sections")
-                        .select("id")
-                        .eq("adventure_id", id))
-                        .data?.map(s => s.id) || []
-                );
-
-            // Count choices
-            const {count: choicesCount} = await supabase
-                .from("choices")
-                .select("*", {count: "exact", head: true})
-                .in("section_id",
-                    (await supabase
-                        .from("sections")
-                        .select("id")
-                        .eq("adventure_id", id))
-                        .data?.map(s => s.id) || []
-                );
-
-            setStats({
-                totalSections: sectionsCount || 0,
-                totalEnemies: enemiesCount || 0,
-                totalChoices: choicesCount || 0,
-                ending: 0
-            });
-        } catch (error) {
-            console.error("Error loading stats:", error);
-        }
-    };
-
     useEffect(() => {
         checkAdminAndLoadAdventure();
     }, [id]);
@@ -181,7 +131,6 @@ const AdventureDetail = () => {
             if (error) throw error;
 
             setAdventure(data);
-            await loadStats();
         } catch (error) {
             console.error("Error loading adventure:", error);
             toast({

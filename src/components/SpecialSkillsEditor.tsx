@@ -87,7 +87,7 @@ const SpecialSkillsEditor = ({specialSkills, setSpecialSkills}: SpecialSkillsEdi
                                     <div className="mt-1">
                                         <h4 className="font-semibold">
                                             <div className="flex items-center gap-2">
-                                                <Sparkles/> {specialSkill.name}
+                                                <Sparkles className="text-primary"/> {specialSkill.name}
                                             </div>
                                         </h4>
                                     </div>

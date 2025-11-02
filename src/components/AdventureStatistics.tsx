@@ -1,4 +1,4 @@
-import {BookOpen, SignpostBig, Swords} from "lucide-react";
+import {BookOpen, Skull, Swords, Users} from "lucide-react";
 import {Card} from "@/components/ui/card.tsx";
 import * as React from "react";
 import {useEffect, useState} from "react";
@@ -13,6 +13,11 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
         totalSections: 0,
         totalEnemies: 0,
         totalChoices: 0,
+        deathSection: 0,
+        deathSectionPercentage: 0,
+        fightSection:0,
+        fightSectionPercentage:0,
+        relativeDifficultyLevel:0
     });
 
     const loadStats = async () => {
@@ -52,6 +57,11 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
                 totalSections: sectionsCount || 0,
                 totalEnemies: enemiesCount || 0,
                 totalChoices: choicesCount || 0,
+                deathSection: 0,
+                deathSectionPercentage: 0,
+                fightSection: 0,
+                fightSectionPercentage: 0,
+                relativeDifficultyLevel: 0,
             });
         } catch (error) {
             console.error("Error loading stats:", error);
@@ -72,14 +82,31 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
                     <div className="text-sm text-muted-foreground">Fejezet</div>
                 </div>
                 <div className="text-center p-4 rounded-lg bg-muted/50">
-                    <SignpostBig className="w-8 h-8 mx-auto mb-2 text-amber-900"/>
-                    <div className="text-2xl font-bold">{stats.totalChoices}</div>
-                    <div className="text-sm text-muted-foreground">Döntés</div>
+                    <Skull className="w-8 h-8 mx-auto mb-2 text-slate-600"/>
+                    <div className="text-2xl font-bold">{stats.deathSection}</div>
+                    <div className="text-sm text-muted-foreground">Halál Fejezet</div>
+                </div>
+                <div className="text-center p-4 rounded-lg bg-muted/50">
+                    <Skull className="w-8 h-8 mx-auto mb-2 text-amber-900"/>
+                    <div className="text-2xl font-bold">{stats.deathSectionPercentage}</div>
+                    <div className="text-sm text-muted-foreground">Halál Fejezet %</div>
+                </div>
+            </div>
+            <div className="grid md:grid-cols-3 gap-4 mt-4">
+                <div className="text-center p-4 rounded-lg bg-muted/50">
+                    <Users className="w-8 h-8 mx-auto mb-2 text-pretty"/>
+                    <div className="text-2xl font-bold">{stats.totalEnemies}</div>
+                    <div className="text-sm text-muted-foreground">Ellenfél</div>
                 </div>
                 <div className="text-center p-4 rounded-lg bg-muted/50">
                     <Swords className="w-8 h-8 mx-auto mb-2 text-slate-600"/>
-                    <div className="text-2xl font-bold">{stats.totalEnemies}</div>
-                    <div className="text-sm text-muted-foreground">Ellenfél</div>
+                    <div className="text-2xl font-bold">{stats.fightSection}</div>
+                    <div className="text-sm text-muted-foreground">Harci Fejezet</div>
+                </div>
+                <div className="text-center p-4 rounded-lg bg-muted/50">
+                    <Swords className="w-8 h-8 mx-auto mb-2 text-amber-900"/>
+                    <div className="text-2xl font-bold">{stats.fightSectionPercentage}</div>
+                    <div className="text-sm text-muted-foreground">Harci Fejezet %</div>
                 </div>
             </div>
         </Card>);
