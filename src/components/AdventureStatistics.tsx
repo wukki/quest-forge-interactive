@@ -29,6 +29,20 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
                 .select("*", {count: "exact", head: true})
                 .eq("adventure_id", id);
 
+            // Count death sections
+            const {count: deathCount} = await supabase
+                .from("sections")
+                .select("*", {count: "exact", head: true})
+                .eq("adventure_id", id)
+                .eq("section_type", "halál");
+
+            // Count fight sections
+            const {count: fightCount} = await supabase
+                .from("sections")
+                .select("*", {count: "exact", head: true})
+                .eq("adventure_id", id)
+                .eq("section_type", "harc");
+
             // Count enemies
             const {count: enemiesCount} = await supabase
                 .from("enemies")
@@ -53,14 +67,18 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
                         .data?.map(s => s.id) || []
                 );
 
+            const totalSections = sectionsCount || 0;
+            const deathSections = deathCount || 0;
+            const fightSections = fightCount || 0;
+
             setStats({
-                totalSections: sectionsCount || 0,
+                totalSections,
                 totalEnemies: enemiesCount || 0,
                 totalChoices: choicesCount || 0,
-                deathSection: 0,
-                deathSectionPercentage: 0,
-                fightSection: 0,
-                fightSectionPercentage: 0,
+                deathSection: deathSections,
+                deathSectionPercentage: totalSections > 0 ? Math.round((deathSections / totalSections) * 100) : 0,
+                fightSection: fightSections,
+                fightSectionPercentage: totalSections > 0 ? Math.round((fightSections / totalSections) * 100) : 0,
                 relativeDifficultyLevel: 0,
             });
         } catch (error) {
