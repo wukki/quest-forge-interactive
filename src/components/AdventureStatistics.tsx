@@ -1,4 +1,4 @@
-import {BookOpen, Skull, Swords, Users} from "lucide-react";
+import {BookOpen, SignpostBig, Skull, Swords, Users} from "lucide-react";
 import {Card} from "@/components/ui/card.tsx";
 import * as React from "react";
 import {useEffect, useState} from "react";
@@ -15,9 +15,9 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
         totalChoices: 0,
         deathSection: 0,
         deathSectionPercentage: 0,
-        fightSection:0,
-        fightSectionPercentage:0,
-        relativeDifficultyLevel:0
+        fightSection: 0,
+        fightSectionPercentage: 0,
+        relativeDifficultyLevel: 0
     });
 
     const loadStats = async () => {
@@ -70,16 +70,19 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
             const totalSections = sectionsCount || 0;
             const deathSections = deathCount || 0;
             const fightSections = fightCount || 0;
+            const deathSectionPercentage = totalSections > 0 ? Math.round((deathSections / totalSections) * 100) : 0;
+            const fightSectionPercentage = totalSections > 0 ? Math.round((fightSections / totalSections) * 100) : 0;
+            const relativeDifficultyLevel = (deathSectionPercentage + fightSectionPercentage) / 2;
 
             setStats({
                 totalSections,
                 totalEnemies: enemiesCount || 0,
                 totalChoices: choicesCount || 0,
                 deathSection: deathSections,
-                deathSectionPercentage: totalSections > 0 ? Math.round((deathSections / totalSections) * 100) : 0,
+                deathSectionPercentage: deathSectionPercentage,
                 fightSection: fightSections,
-                fightSectionPercentage: totalSections > 0 ? Math.round((fightSections / totalSections) * 100) : 0,
-                relativeDifficultyLevel: 0,
+                fightSectionPercentage: fightSectionPercentage,
+                relativeDifficultyLevel: relativeDifficultyLevel,
             });
         } catch (error) {
             console.error("Error loading stats:", error);
@@ -100,31 +103,52 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
                     <div className="text-sm text-muted-foreground">Fejezet</div>
                 </div>
                 <div className="text-center p-4 rounded-lg bg-muted/50">
-                    <Skull className="w-8 h-8 mx-auto mb-2 text-slate-600"/>
-                    <div className="text-2xl font-bold">{stats.deathSection}</div>
-                    <div className="text-sm text-muted-foreground">Halál Fejezet</div>
-                </div>
-                <div className="text-center p-4 rounded-lg bg-muted/50">
-                    <Skull className="w-8 h-8 mx-auto mb-2 text-amber-900"/>
-                    <div className="text-2xl font-bold">{stats.deathSectionPercentage}</div>
-                    <div className="text-sm text-muted-foreground">Halál Fejezet %</div>
-                </div>
-            </div>
-            <div className="grid md:grid-cols-3 gap-4 mt-4">
-                <div className="text-center p-4 rounded-lg bg-muted/50">
-                    <Users className="w-8 h-8 mx-auto mb-2 text-pretty"/>
-                    <div className="text-2xl font-bold">{stats.totalEnemies}</div>
-                    <div className="text-sm text-muted-foreground">Ellenfél</div>
+                    <SignpostBig className="w-8 h-8 mx-auto mb-2 text-amber-900"/>
+                    <div className="text-2xl font-bold">{stats.totalChoices}</div>
+                    <div className="text-sm text-muted-foreground">Döntés</div>
                 </div>
                 <div className="text-center p-4 rounded-lg bg-muted/50">
                     <Swords className="w-8 h-8 mx-auto mb-2 text-slate-600"/>
-                    <div className="text-2xl font-bold">{stats.fightSection}</div>
-                    <div className="text-sm text-muted-foreground">Harci Fejezet</div>
+                    <div className="text-2xl font-bold">{stats.totalEnemies}</div>
+                    <div className="text-sm text-muted-foreground">Ellenfél</div>
                 </div>
-                <div className="text-center p-4 rounded-lg bg-muted/50">
-                    <Swords className="w-8 h-8 mx-auto mb-2 text-amber-900"/>
-                    <div className="text-2xl font-bold">{stats.fightSectionPercentage}</div>
-                    <div className="text-sm text-muted-foreground">Harci Fejezet %</div>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-2 mt-4">
+                <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
+                    <BookOpen className="w-8 h-8 text-primary"/>
+                    <div className="font-bold">Fejezet: </div>
+                    <div>{stats.totalSections}</div>
+                </div>
+                <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
+                    <Users className="w-8 h-8 text-pretty"/>
+                    <div className="font-bold">Ellenfél: </div>
+                    <div>{stats.totalEnemies}</div>
+                </div>
+                <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
+                    <Skull className="w-8 h-8 text-slate-600"/>
+                    <div className="font-bold">Halál Fejezet: </div>
+                    <div>{stats.deathSection}</div>
+                </div>
+                <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
+                    <Skull className="w-8 h-8 text-amber-900"/>
+                    <div className="font-bold">Halál Fejezet %: </div>
+                    <div>{stats.deathSectionPercentage}</div>
+                </div>
+                <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
+                    <Swords className="w-8 h-8 text-slate-600"/>
+                    <div className="font-bold">Harci Fejezet: </div>
+                    <div>{stats.fightSection}</div>
+                </div>
+                <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
+                    <Swords className="w-8 h-8 text-amber-900"/>
+                    <div className="font-bold">Harci Fejezet %: </div>
+                    <div>{stats.fightSectionPercentage}</div>
+                </div>
+                <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
+                    <Skull className="w-8 h-8 text-pretty"/>
+                    <div className="font-bold">Relatív Nehézség %: </div>
+                    <div>{stats.relativeDifficultyLevel}</div>
                 </div>
             </div>
         </Card>);
