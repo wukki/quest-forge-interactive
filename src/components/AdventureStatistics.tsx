@@ -17,7 +17,8 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
         deathSectionPercentage: 0,
         fightSection: 0,
         fightSectionPercentage: 0,
-        relativeDifficultyLevel: 0
+        relativeDifficultyLevel: 0,
+        difficultyLevel: 0
     });
 
     const loadStats = async () => {
@@ -73,6 +74,7 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
             const deathSectionPercentage = totalSections > 0 ? Math.round((deathSections / totalSections) * 100) : 0;
             const fightSectionPercentage = totalSections > 0 ? Math.round((fightSections / totalSections) * 100) : 0;
             const relativeDifficultyLevel = (deathSectionPercentage + fightSectionPercentage) / 2;
+            const difficultyLevel = 5*(relativeDifficultyLevel / 100);
 
             setStats({
                 totalSections,
@@ -83,6 +85,7 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
                 fightSection: fightSections,
                 fightSectionPercentage: fightSectionPercentage,
                 relativeDifficultyLevel: relativeDifficultyLevel,
+                difficultyLevel: difficultyLevel
             });
         } catch (error) {
             console.error("Error loading stats:", error);
@@ -117,38 +120,43 @@ const AdventureStatistics = ({id}: AdventureStatisticsProps) => {
             <div className="grid md:grid-cols-2 gap-2 mt-4">
                 <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
                     <BookOpen className="w-8 h-8 text-primary"/>
-                    <div className="font-bold">Fejezet: </div>
+                    <div className="font-bold">Fejezet:</div>
                     <div>{stats.totalSections}</div>
                 </div>
                 <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
                     <Users className="w-8 h-8 text-pretty"/>
-                    <div className="font-bold">Ellenfél: </div>
+                    <div className="font-bold">Ellenfél:</div>
                     <div>{stats.totalEnemies}</div>
                 </div>
                 <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
                     <Skull className="w-8 h-8 text-slate-600"/>
-                    <div className="font-bold">Halál Fejezet: </div>
+                    <div className="font-bold">Halál Fejezet:</div>
                     <div>{stats.deathSection}</div>
                 </div>
                 <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
                     <Skull className="w-8 h-8 text-amber-900"/>
-                    <div className="font-bold">Halál Fejezet %: </div>
+                    <div className="font-bold">Halál Fejezet %:</div>
                     <div>{stats.deathSectionPercentage}</div>
                 </div>
                 <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
                     <Swords className="w-8 h-8 text-slate-600"/>
-                    <div className="font-bold">Harci Fejezet: </div>
+                    <div className="font-bold">Harci Fejezet:</div>
                     <div>{stats.fightSection}</div>
                 </div>
                 <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
                     <Swords className="w-8 h-8 text-amber-900"/>
-                    <div className="font-bold">Harci Fejezet %: </div>
+                    <div className="font-bold">Harci Fejezet %:</div>
                     <div>{stats.fightSectionPercentage}</div>
                 </div>
                 <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
                     <Skull className="w-8 h-8 text-pretty"/>
-                    <div className="font-bold">Relatív Nehézség %: </div>
+                    <div className="font-bold">Relatív Nehézség %:</div>
                     <div>{stats.relativeDifficultyLevel}</div>
+                </div>
+                <div className="flex justify-start gap-1 p-4 rounded-lg bg-muted/50">
+                    <Skull className="w-8 h-8 text-pretty"/>
+                    <div className="font-bold">Nehézség :</div>
+                    <div>{stats.difficultyLevel}</div>
                 </div>
             </div>
         </Card>);
