@@ -18,6 +18,7 @@ import {SectionFlowDiagram} from "@/components/SectionFlowDiagram";
 import {
     Pagination,
     PaginationContent,
+    PaginationEllipsis,
     PaginationItem,
     PaginationLink,
     PaginationNext,
@@ -86,6 +87,36 @@ const AdminSectionEditor = () => {
     const [martialArts, setMartialArts] = useState<MartialArt[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(10);
+
+    const getPaginationRange = (currentPage: number, totalPages: number): (number | 'ellipsis')[] => {
+        const delta = 2;
+        const range: (number | 'ellipsis')[] = [];
+        
+        if (totalPages <= 7) {
+            return Array.from({ length: totalPages }, (_, i) => i + 1);
+        }
+
+        range.push(1);
+
+        if (currentPage > delta + 2) {
+            range.push('ellipsis');
+        }
+
+        const start = Math.max(2, currentPage - delta);
+        const end = Math.min(totalPages - 1, currentPage + delta);
+
+        for (let i = start; i <= end; i++) {
+            range.push(i);
+        }
+
+        if (currentPage < totalPages - delta - 1) {
+            range.push('ellipsis');
+        }
+
+        range.push(totalPages);
+
+        return range;
+    };
 
     useEffect(() => {
         checkAuth();
@@ -759,7 +790,7 @@ const AdminSectionEditor = () => {
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <Pagination>
+                            <Pagination className="max-w-md mx-auto">
                                 <PaginationContent>
                                     <PaginationItem>
                                         <PaginationPrevious
@@ -771,19 +802,25 @@ const AdminSectionEditor = () => {
                                             className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
                                         />
                                     </PaginationItem>
-                                    {Array.from({ length: Math.ceil(sections.length / itemsPerPage) }, (_, i) => i + 1).map((page) => (
-                                        <PaginationItem key={page}>
-                                            <PaginationLink
-                                                href="#"
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    setCurrentPage(page);
-                                                }}
-                                                isActive={currentPage === page}
-                                            >
-                                                {page}
-                                            </PaginationLink>
-                                        </PaginationItem>
+                                    {getPaginationRange(currentPage, Math.ceil(sections.length / itemsPerPage)).map((page, index) => (
+                                        page === 'ellipsis' ? (
+                                            <PaginationItem key={`ellipsis-${index}`}>
+                                                <PaginationEllipsis />
+                                            </PaginationItem>
+                                        ) : (
+                                            <PaginationItem key={page}>
+                                                <PaginationLink
+                                                    href="#"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        setCurrentPage(page as number);
+                                                    }}
+                                                    isActive={currentPage === page}
+                                                >
+                                                    {page}
+                                                </PaginationLink>
+                                            </PaginationItem>
+                                        )
                                     ))}
                                     <PaginationItem>
                                         <PaginationNext
