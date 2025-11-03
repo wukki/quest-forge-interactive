@@ -147,15 +147,78 @@ const GamePlay = () => {
 
         // Add section rewards to inventory
         if (currentStory.reward_items && Array.isArray(currentStory.reward_items)) {
-            const rewardItems = currentStory.reward_items.map((r: Item) => ({
-                name: r.name,
-                type: r.type,
-                quantity: 1,
-                damage: r.damage || 0
-            }));
-            if (rewardItems.length > 0) {
-                setInventory(mergeInventory(rewardItems));
-                toast.success("Jutalmakat kaptál!");
+            const rewardItems = currentStory.reward_items;
+
+            // 1. Alkalmazzuk a stat módosításokat
+            rewardItems.forEach((reward: any) => {
+                if (reward.modifiers) {
+                    const changes: string[] = [];
+                    
+                    setPlayerStats(prev => {
+                        const newStats = { ...prev };
+                        
+                        // Azonnali hatások
+                        if (reward.modifiers.currentHealth) {
+                            newStats.health = Math.max(0, Math.min(
+                                prev.maxHealth,
+                                prev.health + reward.modifiers.currentHealth
+                            ));
+                            changes.push(`${reward.modifiers.currentHealth > 0 ? '+' : ''}${reward.modifiers.currentHealth} élet`);
+                        }
+                        if (reward.modifiers.currentSkill) {
+                            newStats.skill = Math.max(0, Math.min(
+                                prev.maxSkill,
+                                prev.skill + reward.modifiers.currentSkill
+                            ));
+                            changes.push(`${reward.modifiers.currentSkill > 0 ? '+' : ''}${reward.modifiers.currentSkill} ügyesség`);
+                        }
+                        if (reward.modifiers.currentLuck) {
+                            newStats.luck = Math.max(0, Math.min(
+                                prev.maxLuck,
+                                prev.luck + reward.modifiers.currentLuck
+                            ));
+                            changes.push(`${reward.modifiers.currentLuck > 0 ? '+' : ''}${reward.modifiers.currentLuck} szerencse`);
+                        }
+                        
+                        // Állandó bónuszok
+                        if (reward.modifiers.maxHealth) {
+                            newStats.maxHealth = prev.maxHealth + reward.modifiers.maxHealth;
+                            changes.push(`Max: +${reward.modifiers.maxHealth} élet`);
+                        }
+                        if (reward.modifiers.maxSkill) {
+                            newStats.maxSkill = prev.maxSkill + reward.modifiers.maxSkill;
+                            changes.push(`Max: +${reward.modifiers.maxSkill} ügyesség`);
+                        }
+                        if (reward.modifiers.maxLuck) {
+                            newStats.maxLuck = prev.maxLuck + reward.modifiers.maxLuck;
+                            changes.push(`Max: +${reward.modifiers.maxLuck} szerencse`);
+                        }
+                        
+                        return newStats;
+                    });
+                    
+                    if (changes.length > 0) {
+                        toast.info(`Stat módosítás: ${changes.join(', ')}`);
+                    }
+                }
+            });
+
+            // 2. Hozzáadjuk az inventory-hoz (ha van név)
+            const inventoryItems = rewardItems
+                .filter((r: any) => r.name && r.name.trim() !== '')
+                .map((r: any) => ({
+                    name: r.name,
+                    type: r.type,
+                    quantity: 1,
+                    damage: r.damage || 0,
+                    weaponType: r.weaponType,
+                    reusable: r.reusable,
+                    modifiers: r.modifiers
+                }));
+            
+            if (inventoryItems.length > 0) {
+                setInventory(mergeInventory(inventoryItems));
+                toast.success("Tárgyakat kaptál!");
             }
         }
 

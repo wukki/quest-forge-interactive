@@ -11,6 +11,7 @@ import {toast} from "sonner";
 import Icon from "@/components/Icon.tsx";
 import {ItemType} from "@/types/item-type.ts";
 import {WeaponType} from "@/types/weapon-type.ts";
+import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs.tsx";
 
 interface ItemsEditorProps {
     items: Item[],
@@ -45,8 +46,18 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
     const handleSaveRewardToSection = () => {
         if (!editingReward) return;
 
-        if (!editingReward.name || !editingReward.name.trim()) {
-            toast.error("Add meg a tárgy nevét!");
+        // Ha van modifier de nincs név, akkor csak stat módosítás
+        const hasModifiers = editingReward.modifiers && (
+            editingReward.modifiers.currentHealth || 
+            editingReward.modifiers.currentSkill || 
+            editingReward.modifiers.currentLuck ||
+            editingReward.modifiers.maxHealth || 
+            editingReward.modifiers.maxSkill || 
+            editingReward.modifiers.maxLuck
+        );
+
+        if (!hasModifiers && (!editingReward.name || !editingReward.name.trim())) {
+            toast.error("Add meg a tárgy nevét vagy legalább egy módosítót!");
             return;
         }
 
@@ -102,7 +113,27 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                         </h4>
                                         <p className="text-sm text-muted-foreground">
                                             {ItemType.weapon === reward.type && `Sebzés: ${reward.damage || 0}, ${reward.weaponType || 'N/A'}`}
-                                            {ItemType.tool === reward.type && `Módosítók: +${reward.modifiers?.maxSkill || 0} ügyesség, +${reward.modifiers?.maxHealth || 0} élet, +${reward.modifiers?.maxLuck || 0} szerencse`}
+                                            {ItemType.tool === reward.type && (
+                                                <span>
+                                                    {(reward.modifiers?.currentHealth || reward.modifiers?.currentSkill || reward.modifiers?.currentLuck) && (
+                                                        <>
+                                                            Azonnali: 
+                                                            {reward.modifiers?.currentHealth && ` ${reward.modifiers.currentHealth > 0 ? '+' : ''}${reward.modifiers.currentHealth} élet`}
+                                                            {reward.modifiers?.currentSkill && `, ${reward.modifiers.currentSkill > 0 ? '+' : ''}${reward.modifiers.currentSkill} ügyesség`}
+                                                            {reward.modifiers?.currentLuck && `, ${reward.modifiers.currentLuck > 0 ? '+' : ''}${reward.modifiers.currentLuck} szerencse`}
+                                                        </>
+                                                    )}
+                                                    {(reward.modifiers?.maxHealth || reward.modifiers?.maxSkill || reward.modifiers?.maxLuck) && (
+                                                        <>
+                                                            {(reward.modifiers?.currentHealth || reward.modifiers?.currentSkill || reward.modifiers?.currentLuck) && ' | '}
+                                                            Max: 
+                                                            {reward.modifiers?.maxHealth && ` +${reward.modifiers.maxHealth} élet`}
+                                                            {reward.modifiers?.maxSkill && `, +${reward.modifiers.maxSkill} ügyesség`}
+                                                            {reward.modifiers?.maxLuck && `, +${reward.modifiers.maxLuck} szerencse`}
+                                                        </>
+                                                    )}
+                                                </span>
+                                            )}
                                             {ItemType.gold === reward.type && `Mennyiség: ${reward.quantity}`}
                                             {ItemType.food === reward.type && `Mennyiség: ${reward.quantity}`}
                                         </p>
@@ -265,59 +296,127 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                             {editingReward.type === ItemType.tool && (
                                 <div className="space-y-4">
                                     <Label>Módosítók</Label>
-                                    <div className="grid grid-cols-3 gap-2">
-                                        <div>
-                                            <Label htmlFor="max_skill">Max Skill</Label>
-                                            <Input
-                                                id="max_skill"
-                                                type="number"
-                                                value={editingReward.modifiers?.maxSkill || 0}
-                                                onChange={(e) =>
-                                                    setEditingReward({
-                                                        ...editingReward,
-                                                        modifiers: {
-                                                            ...editingReward.modifiers,
-                                                            maxSkill: parseInt(e.target.value) || 0,
-                                                        },
-                                                    })
-                                                }
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="max_health">Max Health</Label>
-                                            <Input
-                                                id="max_health"
-                                                type="number"
-                                                value={editingReward.modifiers?.maxHealth || 0}
-                                                onChange={(e) =>
-                                                    setEditingReward({
-                                                        ...editingReward,
-                                                        modifiers: {
-                                                            ...editingReward.modifiers,
-                                                            maxHealth: parseInt(e.target.value) || 0,
-                                                        },
-                                                    })
-                                                }
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="max_luck">Max Luck</Label>
-                                            <Input
-                                                id="max_luck"
-                                                type="number"
-                                                value={editingReward.modifiers?.maxLuck || 0}
-                                                onChange={(e) =>
-                                                    setEditingReward({
-                                                        ...editingReward,
-                                                        modifiers: {
-                                                            ...editingReward.modifiers,
-                                                            maxLuck: parseInt(e.target.value) || 0,
-                                                        },
-                                                    })
-                                                }
-                                            />
-                                        </div>
-                                    </div>
+                                    <Tabs defaultValue="instant" className="w-full">
+                                        <TabsList className="grid w-full grid-cols-2">
+                                            <TabsTrigger value="instant">Azonnali hatás</TabsTrigger>
+                                            <TabsTrigger value="permanent">Állandó bónusz</TabsTrigger>
+                                        </TabsList>
+                                        
+                                        <TabsContent value="instant" className="space-y-4">
+                                            <div className="grid grid-cols-3 gap-2">
+                                                <div>
+                                                    <Label htmlFor="current_health">Élet módosítás</Label>
+                                                    <Input
+                                                        id="current_health"
+                                                        type="number"
+                                                        placeholder="pl. +3 vagy -2"
+                                                        value={editingReward.modifiers?.currentHealth || 0}
+                                                        onChange={(e) =>
+                                                            setEditingReward({
+                                                                ...editingReward,
+                                                                modifiers: {
+                                                                    ...editingReward.modifiers,
+                                                                    currentHealth: parseInt(e.target.value) || 0,
+                                                                },
+                                                            })
+                                                        }
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="current_skill">Ügyesség módosítás</Label>
+                                                    <Input
+                                                        id="current_skill"
+                                                        type="number"
+                                                        placeholder="pl. +2 vagy -1"
+                                                        value={editingReward.modifiers?.currentSkill || 0}
+                                                        onChange={(e) =>
+                                                            setEditingReward({
+                                                                ...editingReward,
+                                                                modifiers: {
+                                                                    ...editingReward.modifiers,
+                                                                    currentSkill: parseInt(e.target.value) || 0,
+                                                                },
+                                                            })
+                                                        }
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="current_luck">Szerencse módosítás</Label>
+                                                    <Input
+                                                        id="current_luck"
+                                                        type="number"
+                                                        placeholder="pl. +1 vagy -2"
+                                                        value={editingReward.modifiers?.currentLuck || 0}
+                                                        onChange={(e) =>
+                                                            setEditingReward({
+                                                                ...editingReward,
+                                                                modifiers: {
+                                                                    ...editingReward.modifiers,
+                                                                    currentLuck: parseInt(e.target.value) || 0,
+                                                                },
+                                                            })
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                        </TabsContent>
+
+                                        <TabsContent value="permanent" className="space-y-4">
+                                            <div className="grid grid-cols-3 gap-2">
+                                                <div>
+                                                    <Label htmlFor="max_health">Max Élet</Label>
+                                                    <Input
+                                                        id="max_health"
+                                                        type="number"
+                                                        value={editingReward.modifiers?.maxHealth || 0}
+                                                        onChange={(e) =>
+                                                            setEditingReward({
+                                                                ...editingReward,
+                                                                modifiers: {
+                                                                    ...editingReward.modifiers,
+                                                                    maxHealth: parseInt(e.target.value) || 0,
+                                                                },
+                                                            })
+                                                        }
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="max_skill">Max Ügyesség</Label>
+                                                    <Input
+                                                        id="max_skill"
+                                                        type="number"
+                                                        value={editingReward.modifiers?.maxSkill || 0}
+                                                        onChange={(e) =>
+                                                            setEditingReward({
+                                                                ...editingReward,
+                                                                modifiers: {
+                                                                    ...editingReward.modifiers,
+                                                                    maxSkill: parseInt(e.target.value) || 0,
+                                                                },
+                                                            })
+                                                        }
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="max_luck">Max Szerencse</Label>
+                                                    <Input
+                                                        id="max_luck"
+                                                        type="number"
+                                                        value={editingReward.modifiers?.maxLuck || 0}
+                                                        onChange={(e) =>
+                                                            setEditingReward({
+                                                                ...editingReward,
+                                                                modifiers: {
+                                                                    ...editingReward.modifiers,
+                                                                    maxLuck: parseInt(e.target.value) || 0,
+                                                                },
+                                                            })
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                        </TabsContent>
+                                    </Tabs>
                                 </div>
                             )}
 
