@@ -5,5 +5,6 @@ export enum ItemType {
     tool = 'tool',
     jewelry = 'jewelry',
     food = 'food',
-    gold = 'gold'
+    gold = 'gold',
+    stat='stat'
 }

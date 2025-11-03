@@ -48,24 +48,24 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
 
         // Ha van modifier de nincs név, akkor csak stat módosítás
         const hasModifiers = editingReward.modifiers && (
-            editingReward.modifiers.currentHealth || 
-            editingReward.modifiers.currentSkill || 
+            editingReward.modifiers.currentHealth ||
+            editingReward.modifiers.currentSkill ||
             editingReward.modifiers.currentLuck ||
-            editingReward.modifiers.maxHealth || 
-            editingReward.modifiers.maxSkill || 
+            editingReward.modifiers.maxHealth ||
+            editingReward.modifiers.maxSkill ||
             editingReward.modifiers.maxLuck
         );
 
-        if (!hasModifiers && (!editingReward.name || !editingReward.name.trim())) {
+        if (!editingReward.name || !editingReward.name.trim()) {
             toast.error("Add meg a tárgy nevét vagy legalább egy módosítót!");
             return;
         }
 
-        // Ha arany típusú jutalom és már van arany (és nem ugyanazt szerkesztjük)
+        // Ha arany típusú módosító és már van arany (és nem ugyanazt szerkesztjük)
         if (editingReward.type === ItemType.gold) {
             const existingGoldIndex = items.findIndex(r => r.type === ItemType.gold);
             if (existingGoldIndex >= 0 && existingGoldIndex !== editingRewardIndex) {
-                toast.error("Már van arany jutalom! Szerkeszd azt inkább.");
+                toast.error("Már van arany módosító! Szerkeszd azt inkább.");
                 return;
             }
         }
@@ -88,16 +88,16 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
     return (
         <>
             <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold">Jutalmak listája</h3>
+                <h3 className="text-lg font-semibold">Módosítók listája</h3>
                 <Button onClick={handleAddRewardToSection}>
                     <Plus className="h-4 w-4 mr-2"/>
-                    Új jutalom
+                    Új módosító
                 </Button>
             </div>
 
             {items.length === 0 ? (
                 <p className="text-muted-foreground text-center py-8">
-                    Még nincsenek jutalmak hozzáadva
+                    Még nincsenek módosítók hozzáadva
                 </p>
             ) : (
                 <div className="space-y-2">
@@ -113,11 +113,14 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                         </h4>
                                         <p className="text-sm text-muted-foreground">
                                             {ItemType.weapon === reward.type && `Sebzés: ${reward.damage || 0}, ${reward.weaponType || 'N/A'}`}
-                                            {ItemType.tool === reward.type && (
+                                            {ItemType.tool === reward.type && `Módosítók: +${reward.modifiers?.maxSkill || 0} ügyesség, +${reward.modifiers?.maxHealth || 0} élet, +${reward.modifiers?.maxLuck || 0} szerencse`}
+                                            {ItemType.gold === reward.type && `Mennyiség: ${reward.quantity}`}
+                                            {ItemType.food === reward.type && `Mennyiség: ${reward.quantity}`}
+                                            {ItemType.stat === reward.type && (
                                                 <span>
                                                     {(reward.modifiers?.currentHealth || reward.modifiers?.currentSkill || reward.modifiers?.currentLuck) && (
                                                         <>
-                                                            Azonnali: 
+                                                            Azonnali:
                                                             {reward.modifiers?.currentHealth && ` ${reward.modifiers.currentHealth > 0 ? '+' : ''}${reward.modifiers.currentHealth} élet`}
                                                             {reward.modifiers?.currentSkill && `, ${reward.modifiers.currentSkill > 0 ? '+' : ''}${reward.modifiers.currentSkill} ügyesség`}
                                                             {reward.modifiers?.currentLuck && `, ${reward.modifiers.currentLuck > 0 ? '+' : ''}${reward.modifiers.currentLuck} szerencse`}
@@ -126,7 +129,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                                     {(reward.modifiers?.maxHealth || reward.modifiers?.maxSkill || reward.modifiers?.maxLuck) && (
                                                         <>
                                                             {(reward.modifiers?.currentHealth || reward.modifiers?.currentSkill || reward.modifiers?.currentLuck) && ' | '}
-                                                            Max: 
+                                                            Max:
                                                             {reward.modifiers?.maxHealth && ` +${reward.modifiers.maxHealth} élet`}
                                                             {reward.modifiers?.maxSkill && `, +${reward.modifiers.maxSkill} ügyesség`}
                                                             {reward.modifiers?.maxLuck && `, +${reward.modifiers.maxLuck} szerencse`}
@@ -134,8 +137,6 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                                     )}
                                                 </span>
                                             )}
-                                            {ItemType.gold === reward.type && `Mennyiség: ${reward.quantity}`}
-                                            {ItemType.food === reward.type && `Mennyiség: ${reward.quantity}`}
                                         </p>
                                     </div>
                                     <div className="flex gap-2">
@@ -161,12 +162,12 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                 </div>
             )}
 
-            {/* Jutalom szerkesztő Dialog */}
+            {/* Módosító szerkesztő Dialog */}
             <Dialog open={isRewardDialogOpen} onOpenChange={setIsRewardDialogOpen}>
                 <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>
-                            {!editingReward?.name ? "Új jutalom" : "Jutalom szerkesztése"}
+                            {!editingReward?.name ? "Új módosító" : "Módosító szerkesztése"}
                         </DialogTitle>
                     </DialogHeader>
 
@@ -177,16 +178,35 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                     <Label htmlFor="item_type">Típus</Label>
                                     <Select
                                         value={editingReward.type}
-                                        onValueChange={(value: ItemType) =>
+                                        onValueChange={(value: ItemType) => {
+                                            let name = '';
+                                            switch (value) {
+                                                case ItemType.weapon:
+                                                case ItemType.protection:
+                                                case ItemType.companion:
+                                                case ItemType.tool:
+                                                case ItemType.jewelry:
+                                                    break;
+                                                case ItemType.food:
+                                                    name = 'Élelem';
+                                                    break;
+                                                case ItemType.gold:
+                                                    name = 'Arany';
+                                                    break;
+                                                case ItemType.stat:
+                                                    name = 'Stat';
+                                                    break;
+                                            }
                                             setEditingReward({
                                                 ...editingReward,
                                                 type: value,
-                                                name: value === ItemType.gold ? 'Arany' : (value === ItemType.food ? 'Élelem' : (editingReward.name || '')),
+                                                name: name,
                                                 weaponType: value === ItemType.weapon ? WeaponType.longSword : undefined,
                                                 damage: value === ItemType.weapon ? 0 : undefined,
                                                 reusable: value === ItemType.weapon ? true : undefined,
                                                 modifiers: value === ItemType.tool ? {} : undefined,
-                                            })
+                                            });
+                                        }
                                         }
                                     >
                                         <SelectTrigger>
@@ -200,14 +220,14 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                             <SelectItem value={`${ItemType.jewelry}`}>Ékszer</SelectItem>
                                             <SelectItem value={`${ItemType.food}`}>Élelem</SelectItem>
                                             <SelectItem value={`${ItemType.gold}`}>Arany</SelectItem>
+                                            <SelectItem value={`${ItemType.stat}`}>Stat</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                             </div>
                             <div className="grid grid-cols-2 gap-2">
-
-                                {(editingReward.type !== ItemType.food && editingReward.type !== ItemType.gold) && (
+                                {(editingReward.type !== ItemType.food && editingReward.type !== ItemType.gold && editingReward.type !== ItemType.stat) && (
                                     <div>
                                         <Label htmlFor="reward_name">Tárgy neve</Label>
                                         <Input
@@ -220,20 +240,21 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                             placeholder="pl. Mágikus kard"
                                         />
                                     </div>)}
-                                <div>
-                                    <Label htmlFor="quantity">Mennyiség</Label>
-                                    <Input
-                                        id="quantity"
-                                        type="number"
-                                        value={editingReward.quantity}
-                                        onChange={(e) =>
-                                            setEditingReward({
-                                                ...editingReward,
-                                                quantity: parseInt(e.target.value) || 1,
-                                            })
-                                        }
-                                    />
-                                </div>
+                                {(editingReward.type !== ItemType.stat) && (
+                                    <div>
+                                        <Label htmlFor="quantity">Mennyiség</Label>
+                                        <Input
+                                            id="quantity"
+                                            type="number"
+                                            value={editingReward.quantity}
+                                            onChange={(e) =>
+                                                setEditingReward({
+                                                    ...editingReward,
+                                                    quantity: parseInt(e.target.value) || 1,
+                                                })
+                                            }
+                                        />
+                                    </div>)}
                             </div>
                             {editingReward.type === ItemType.weapon && (
                                 <div className="grid grid-cols-2 gap-2">
@@ -293,7 +314,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                 </div>
                             )}
 
-                            {editingReward.type === ItemType.tool && (
+                            {editingReward.type === ItemType.stat && (
                                 <div className="space-y-4">
                                     <Label>Módosítók</Label>
                                     <Tabs defaultValue="instant" className="w-full">
@@ -301,7 +322,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                             <TabsTrigger value="instant">Azonnali hatás</TabsTrigger>
                                             <TabsTrigger value="permanent">Állandó bónusz</TabsTrigger>
                                         </TabsList>
-                                        
+
                                         <TabsContent value="instant" className="space-y-4">
                                             <div className="grid grid-cols-3 gap-2">
                                                 <div>
@@ -417,6 +438,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                             </div>
                                         </TabsContent>
                                     </Tabs>
+
                                 </div>
                             )}
 

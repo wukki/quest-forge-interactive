@@ -238,7 +238,7 @@ const AdminSectionEditor = () => {
             })));
         } catch (error) {
             console.error("Error loading rewards:", error);
-            toast.error("A jutalmak betöltése sikertelen");
+            toast.error("A módosítók betöltése sikertelen");
         }
     };
 
@@ -375,7 +375,7 @@ const AdminSectionEditor = () => {
                 toast.success("Fejezet frissítve!");
             }
 
-            // 1a. Mentjük a jutalmakat a külön táblába
+            // 1a. Mentjük a módosítókat a külön táblába
             if (savedSectionId !== "new") {
                 // Töröljük az összes meglévő jutalmat
                 await supabase
@@ -383,7 +383,7 @@ const AdminSectionEditor = () => {
                     .delete()
                     .eq("section_id", savedSectionId);
 
-                // Beszúrjuk az új jutalmakat
+                // Beszúrjuk az új módosítókat
                 if (sectionRewards.length > 0) {
                     await supabase.from("reward_items").insert(
                         sectionRewards.map(r => ({
@@ -906,7 +906,7 @@ const AdminSectionEditor = () => {
                                 <TabsTrigger value="section">Fejezet adatai</TabsTrigger>
                                 <TabsTrigger value="enemies">Ellenségek</TabsTrigger>
                                 <TabsTrigger value="choices">Választások</TabsTrigger>
-                                <TabsTrigger value="rewards">Jutalmak</TabsTrigger>
+                                <TabsTrigger value="rewards">Módosítók</TabsTrigger>
                             </TabsList>
 
                             <TabsContent value="section" className="space-y-4 mt-4">

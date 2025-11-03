@@ -1,5 +1,5 @@
 import {
-    Apple,
+    Apple, ChartColumnStacked,
     CircleQuestionMark,
     CircleStar,
     Clover,
@@ -55,6 +55,8 @@ const Icon = ({type}: IconProps) => {
             return <Drumstick className="w-4 h-4 text-primary"/>;
         case "companion":
             return <User className="w-4 h-4 text-primary"/>;
+        case "stat":
+            return <ChartColumnStacked className="w-4 h-4 text-primary"/>;
         case "protection":
             return <Shield className="w-4 h-4 text-primary"/>;
         default:
