@@ -686,7 +686,7 @@ const AdminSectionEditor = () => {
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <Pagination>
+                            <Pagination className="max-w-md mx-auto">
                                 <PaginationContent>
                                     <PaginationItem>
                                         <PaginationPrevious
@@ -698,19 +698,25 @@ const AdminSectionEditor = () => {
                                             className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
                                         />
                                     </PaginationItem>
-                                    {Array.from({ length: Math.ceil(sections.length / itemsPerPage) }, (_, i) => i + 1).map((page) => (
-                                        <PaginationItem key={page}>
-                                            <PaginationLink
-                                                href="#"
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    setCurrentPage(page);
-                                                }}
-                                                isActive={currentPage === page}
-                                            >
-                                                {page}
-                                            </PaginationLink>
-                                        </PaginationItem>
+                                    {getPaginationRange(currentPage, Math.ceil(sections.length / itemsPerPage)).map((page, index) => (
+                                        page === 'ellipsis' ? (
+                                            <PaginationItem key={`ellipsis-${index}`}>
+                                                <PaginationEllipsis />
+                                            </PaginationItem>
+                                        ) : (
+                                            <PaginationItem key={page}>
+                                                <PaginationLink
+                                                    href="#"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        setCurrentPage(page as number);
+                                                    }}
+                                                    isActive={currentPage === page}
+                                                >
+                                                    {page}
+                                                </PaginationLink>
+                                            </PaginationItem>
+                                        )
                                     ))}
                                     <PaginationItem>
                                         <PaginationNext
