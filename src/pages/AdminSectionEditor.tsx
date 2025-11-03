@@ -7,7 +7,7 @@ import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
 import {Textarea} from "@/components/ui/textarea";
 import {toast} from "sonner";
-import {ArrowLeft, Edit, Loader2, Network, Pencil, Plus, Save, Trash2} from "lucide-react";
+import {ArrowLeft, Edit, Image, Loader2, Network, Pencil, Plus, Save, Trash2, Upload} from "lucide-react";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 import Navbar from "@/components/Navbar";
 import {Dialog, DialogContent, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
@@ -32,6 +32,7 @@ interface Section {
     text: string;
     section_type: 'default' | 'harc' | 'halál' | 'győzelem';
     reward_items: Item[];
+    image_url?: string;
 }
 
 interface Enemy {
@@ -87,6 +88,7 @@ const AdminSectionEditor = () => {
     const [martialArts, setMartialArts] = useState<MartialArt[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(10);
+    const [uploadingImage, setUploadingImage] = useState(false);
 
     const getPaginationRange = (currentPage: number, totalPages: number): (number | 'ellipsis')[] => {
         const delta = 2;
@@ -179,7 +181,8 @@ const AdminSectionEditor = () => {
                 section_number: s.section_number,
                 text: s.text,
                 section_type: (s.section_type as 'default' | 'harc' | 'halál' | 'győzelem') || 'default',
-                reward_items: []
+                reward_items: [],
+                image_url: s.image_url || undefined
             })));
         }
         setLoading(false);
@@ -196,6 +199,7 @@ const AdminSectionEditor = () => {
             text: "",
             section_type: 'default',
             reward_items: [],
+            image_url: undefined,
         });
         setSectionEnemies([]);
         setIsDialogOpen(true);
@@ -282,6 +286,50 @@ const AdminSectionEditor = () => {
         }
     };
 
+    const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        if (!event.target.files || event.target.files.length === 0) return;
+        if (!editingSection) return;
+
+        const file = event.target.files[0];
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Math.random()}.${fileExt}`;
+        const filePath = `${fileName}`;
+
+        setUploadingImage(true);
+
+        try {
+            const {error: uploadError} = await supabase.storage
+                .from('section-images')
+                .upload(filePath, file);
+
+            if (uploadError) throw uploadError;
+
+            const {data: {publicUrl}} = supabase.storage
+                .from('section-images')
+                .getPublicUrl(filePath);
+
+            setEditingSection({
+                ...editingSection,
+                image_url: publicUrl
+            });
+
+            toast.success("Kép feltöltve!");
+        } catch (error) {
+            console.error('Error uploading image:', error);
+            toast.error("Hiba a kép feltöltésekor");
+        } finally {
+            setUploadingImage(false);
+        }
+    };
+
+    const handleRemoveImage = () => {
+        if (!editingSection) return;
+        setEditingSection({
+            ...editingSection,
+            image_url: undefined
+        });
+    };
+
     const handleSaveSection = async () => {
         if (!editingSection) return;
 
@@ -304,6 +352,7 @@ const AdminSectionEditor = () => {
                         section_number: editingSection.section_number,
                         text: editingSection.text,
                         section_type: editingSection.section_type,
+                        image_url: editingSection.image_url || null,
                     }])
                     .select()
                     .single();
@@ -318,6 +367,7 @@ const AdminSectionEditor = () => {
                         section_number: editingSection.section_number,
                         text: editingSection.text,
                         section_type: editingSection.section_type,
+                        image_url: editingSection.image_url || null,
                     })
                     .eq("id", editingSection.id);
 
@@ -906,6 +956,60 @@ const AdminSectionEditor = () => {
                                         placeholder="Fejezet szövege..."
                                         rows={10}
                                     />
+                                </div>
+
+                                <div>
+                                    <Label htmlFor="section_image">Fejezet képe</Label>
+                                    {editingSection.image_url ? (
+                                        <div className="space-y-2">
+                                            <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
+                                                <img 
+                                                    src={editingSection.image_url} 
+                                                    alt="Fejezet kép" 
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            </div>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={handleRemoveImage}
+                                                className="w-full"
+                                            >
+                                                <Trash2 className="h-4 w-4 mr-2" />
+                                                Kép eltávolítása
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-2">
+                                            <div className="flex items-center justify-center w-full">
+                                                <label
+                                                    htmlFor="section_image"
+                                                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:bg-accent/50 transition-colors"
+                                                >
+                                                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                                        {uploadingImage ? (
+                                                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                                        ) : (
+                                                            <>
+                                                                <Upload className="h-8 w-8 mb-2 text-muted-foreground" />
+                                                                <p className="text-sm text-muted-foreground">
+                                                                    Kattints a kép feltöltéséhez
+                                                                </p>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                    <input
+                                                        id="section_image"
+                                                        type="file"
+                                                        accept="image/*"
+                                                        className="hidden"
+                                                        onChange={handleImageUpload}
+                                                        disabled={uploadingImage}
+                                                    />
+                                                </label>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             </TabsContent>
 

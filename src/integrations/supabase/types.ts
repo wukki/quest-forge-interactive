@@ -378,6 +378,7 @@ export type Database = {
           adventure_id: string
           created_at: string | null
           id: string
+          image_url: string | null
           section_number: number
           section_type: Database["public"]["Enums"]["section_type"]
           text: string
@@ -387,6 +388,7 @@ export type Database = {
           adventure_id: string
           created_at?: string | null
           id?: string
+          image_url?: string | null
           section_number: number
           section_type?: Database["public"]["Enums"]["section_type"]
           text: string
@@ -396,6 +398,7 @@ export type Database = {
           adventure_id?: string
           created_at?: string | null
           id?: string
+          image_url?: string | null
           section_number?: number
           section_type?: Database["public"]["Enums"]["section_type"]
           text?: string
