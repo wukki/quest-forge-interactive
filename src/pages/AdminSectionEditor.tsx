@@ -91,9 +91,9 @@ const AdminSectionEditor = () => {
     const getPaginationRange = (currentPage: number, totalPages: number): (number | 'ellipsis')[] => {
         const delta = 2;
         const range: (number | 'ellipsis')[] = [];
-        
+
         if (totalPages <= 7) {
-            return Array.from({ length: totalPages }, (_, i) => i + 1);
+            return Array.from({length: totalPages}, (_, i) => i + 1);
         }
 
         range.push(1);
@@ -461,7 +461,7 @@ const AdminSectionEditor = () => {
             setSectionEnemies([]);
             setSectionChoices([]);
             setSectionRewards([]);
-            loadSections();
+            await loadSections();
         } catch (error) {
             console.error("Error saving section:", error);
             toast.error("Hiba a mentés során");
@@ -481,7 +481,7 @@ const AdminSectionEditor = () => {
 
             if (error) throw error;
             toast.success("Fejezet törölve!");
-            loadSections();
+            await loadSections();
         } catch (error) {
             console.error("Error deleting section:", error);
             toast.error("Hiba a törlés során");
@@ -533,11 +533,11 @@ const AdminSectionEditor = () => {
     };
 
     const handleAddChoiceToSection = () => {
-        const uniqueId = `new_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        const uniqueId = `new_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
         setEditingChoice({
             id: uniqueId,
             section_id: editingSection?.id || "",
-            choice_id: `choice_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            choice_id: `choice_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
             text: "",
             next_section: 1,
             next_section_on_failure: undefined,
@@ -585,13 +585,6 @@ const AdminSectionEditor = () => {
 
     const loadAllChoices = async () => {
         try {
-            const {data, error} = await supabase
-                .from("choices")
-                .select("*")
-                .eq("section_id", adventureId);
-
-            if (error) throw error;
-
             // Csak a section_id-hez tartozó összes választást töltjük be
             const {data: sectionsData} = await supabase
                 .from("sections")
@@ -677,7 +670,7 @@ const AdminSectionEditor = () => {
                                     }}
                                 >
                                     <SelectTrigger id="items-per-page" className="w-[75px]">
-                                        <SelectValue />
+                                        <SelectValue/>
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="10">10</SelectItem>
@@ -701,7 +694,7 @@ const AdminSectionEditor = () => {
                                     {getPaginationRange(currentPage, Math.ceil(sections.length / itemsPerPage)).map((page, index) => (
                                         page === 'ellipsis' ? (
                                             <PaginationItem key={`ellipsis-${index}`}>
-                                                <PaginationEllipsis />
+                                                <PaginationEllipsis/>
                                             </PaginationItem>
                                         ) : (
                                             <PaginationItem key={page}>
@@ -713,7 +706,7 @@ const AdminSectionEditor = () => {
                                                     }}
                                                     isActive={currentPage === page}
                                                 >
-                                                    {page}
+                                                    {(page - 1) * itemsPerPage + 1}
                                                 </PaginationLink>
                                             </PaginationItem>
                                         )
@@ -787,7 +780,7 @@ const AdminSectionEditor = () => {
                                     }}
                                 >
                                     <SelectTrigger id="items-per-page" className="w-[75px]">
-                                        <SelectValue />
+                                        <SelectValue/>
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="10">10</SelectItem>
@@ -811,7 +804,7 @@ const AdminSectionEditor = () => {
                                     {getPaginationRange(currentPage, Math.ceil(sections.length / itemsPerPage)).map((page, index) => (
                                         page === 'ellipsis' ? (
                                             <PaginationItem key={`ellipsis-${index}`}>
-                                                <PaginationEllipsis />
+                                                <PaginationEllipsis/>
                                             </PaginationItem>
                                         ) : (
                                             <PaginationItem key={page}>
@@ -823,7 +816,7 @@ const AdminSectionEditor = () => {
                                                     }}
                                                     isActive={currentPage === page}
                                                 >
-                                                    {page}
+                                                    {(page - 1) * itemsPerPage + 1}
                                                 </PaginationLink>
                                             </PaginationItem>
                                         )
@@ -890,7 +883,7 @@ const AdminSectionEditor = () => {
                                         })}
                                     >
                                         <SelectTrigger id="section_type">
-                                            <SelectValue />
+                                            <SelectValue/>
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="default">Alapértelmezett</SelectItem>
@@ -1133,7 +1126,7 @@ const AdminSectionEditor = () => {
                                         Szerencse próba, amikor eltalál
                                     </Label>
                                 </div>
-                                
+
                                 {editingEnemy.requires_luck_test_on_hit && (
                                     <div>
                                         <Label htmlFor="luck_failure_section">Fejezet, ha nincs szerencséd</Label>
