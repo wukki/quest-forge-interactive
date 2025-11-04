@@ -179,6 +179,13 @@ const GamePlay = () => {
                             ));
                             changes.push(`${reward.modifiers.currentLuck > 0 ? '+' : ''}${reward.modifiers.currentLuck} szerencse`);
                         }
+                        if (reward.modifiers.currentHonor) {
+                            newStats.honor = Math.max(0, Math.min(
+                                prev.maxHonor,
+                                prev.honor + reward.modifiers.currentHonor
+                            ));
+                            changes.push(`${reward.modifiers.currentHonor > 0 ? '+' : ''}${reward.modifiers.currentHonor} becsület`);
+                        }
                         
                         // Állandó bónuszok
                         if (reward.modifiers.maxHealth) {
@@ -192,6 +199,10 @@ const GamePlay = () => {
                         if (reward.modifiers.maxLuck) {
                             newStats.maxLuck = prev.maxLuck + reward.modifiers.maxLuck;
                             changes.push(`Max: +${reward.modifiers.maxLuck} szerencse`);
+                        }
+                        if (reward.modifiers.maxHonor) {
+                            newStats.maxHonor = prev.maxHonor + reward.modifiers.maxHonor;
+                            changes.push(`Max: +${reward.modifiers.maxHonor} becsület`);
                         }
                         
                         return newStats;

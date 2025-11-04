@@ -16,9 +16,11 @@ declare global {
             maxSkill?: number;
             maxHealth?: number;
             maxLuck?: number;
+            maxHonor?: number;
             currentSkill?: number;
             currentHealth?: number;
             currentLuck?: number;
+            currentHonor?: number;
         };
     }
 

@@ -51,9 +51,11 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
             editingReward.modifiers.currentHealth ||
             editingReward.modifiers.currentSkill ||
             editingReward.modifiers.currentLuck ||
+            editingReward.modifiers.currentHonor ||
             editingReward.modifiers.maxHealth ||
             editingReward.modifiers.maxSkill ||
-            editingReward.modifiers.maxLuck
+            editingReward.modifiers.maxLuck ||
+            editingReward.modifiers.maxHonor
         );
 
         if (!editingReward.name || !editingReward.name.trim()) {
@@ -113,26 +115,28 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                         </h4>
                                         <p className="text-sm text-muted-foreground">
                                             {ItemType.weapon === reward.type && `Sebzés: ${reward.damage || 0}, ${reward.weaponType || 'N/A'}`}
-                                            {ItemType.tool === reward.type && `Módosítók: +${reward.modifiers?.maxSkill || 0} ügyesség, +${reward.modifiers?.maxHealth || 0} élet, +${reward.modifiers?.maxLuck || 0} szerencse`}
+                                            {ItemType.tool === reward.type && `Módosítók: +${reward.modifiers?.maxSkill || 0} ügyesség, +${reward.modifiers?.maxHealth || 0} élet, +${reward.modifiers?.maxLuck || 0} szerencse, +${reward.modifiers?.maxHonor || 0} becsület`}
                                             {ItemType.gold === reward.type && `Mennyiség: ${reward.quantity}`}
                                             {ItemType.food === reward.type && `Mennyiség: ${reward.quantity}`}
                                             {ItemType.stat === reward.type && (
-                                                <span>
-                                                    {(reward.modifiers?.currentHealth || reward.modifiers?.currentSkill || reward.modifiers?.currentLuck) && (
+                                                    <span>
+                                                    {(reward.modifiers?.currentHealth || reward.modifiers?.currentSkill || reward.modifiers?.currentLuck || reward.modifiers?.currentHonor) && (
                                                         <>
                                                             Azonnali:
                                                             {reward.modifiers?.currentHealth && ` ${reward.modifiers.currentHealth > 0 ? '+' : ''}${reward.modifiers.currentHealth} élet`}
                                                             {reward.modifiers?.currentSkill && `, ${reward.modifiers.currentSkill > 0 ? '+' : ''}${reward.modifiers.currentSkill} ügyesség`}
                                                             {reward.modifiers?.currentLuck && `, ${reward.modifiers.currentLuck > 0 ? '+' : ''}${reward.modifiers.currentLuck} szerencse`}
+                                                            {reward.modifiers?.currentHonor && `, ${reward.modifiers.currentHonor > 0 ? '+' : ''}${reward.modifiers.currentHonor} becsület`}
                                                         </>
                                                     )}
-                                                    {(reward.modifiers?.maxHealth || reward.modifiers?.maxSkill || reward.modifiers?.maxLuck) && (
+                                                    {(reward.modifiers?.maxHealth || reward.modifiers?.maxSkill || reward.modifiers?.maxLuck || reward.modifiers?.maxHonor) && (
                                                         <>
-                                                            {(reward.modifiers?.currentHealth || reward.modifiers?.currentSkill || reward.modifiers?.currentLuck) && ' | '}
+                                                            {(reward.modifiers?.currentHealth || reward.modifiers?.currentSkill || reward.modifiers?.currentLuck || reward.modifiers?.currentHonor) && ' | '}
                                                             Max:
                                                             {reward.modifiers?.maxHealth && ` +${reward.modifiers.maxHealth} élet`}
                                                             {reward.modifiers?.maxSkill && `, +${reward.modifiers.maxSkill} ügyesség`}
                                                             {reward.modifiers?.maxLuck && `, +${reward.modifiers.maxLuck} szerencse`}
+                                                            {reward.modifiers?.maxHonor && `, +${reward.modifiers.maxHonor} becsület`}
                                                         </>
                                                     )}
                                                 </span>
@@ -324,7 +328,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                         </TabsList>
 
                                         <TabsContent value="instant" className="space-y-4">
-                                            <div className="grid grid-cols-3 gap-2">
+                                            <div className="grid grid-cols-2 gap-2">
                                                 <div>
                                                     <Label htmlFor="current_health">Élet módosítás</Label>
                                                     <Input
@@ -379,11 +383,29 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                                         }
                                                     />
                                                 </div>
+                                                <div>
+                                                    <Label htmlFor="current_honor">Becsület módosítás</Label>
+                                                    <Input
+                                                        id="current_honor"
+                                                        type="number"
+                                                        placeholder="pl. +1 vagy -2"
+                                                        value={editingReward.modifiers?.currentHonor || 0}
+                                                        onChange={(e) =>
+                                                            setEditingReward({
+                                                                ...editingReward,
+                                                                modifiers: {
+                                                                    ...editingReward.modifiers,
+                                                                    currentHonor: parseInt(e.target.value) || 0,
+                                                                },
+                                                            })
+                                                        }
+                                                    />
+                                                </div>
                                             </div>
                                         </TabsContent>
 
                                         <TabsContent value="permanent" className="space-y-4">
-                                            <div className="grid grid-cols-3 gap-2">
+                                            <div className="grid grid-cols-2 gap-2">
                                                 <div>
                                                     <Label htmlFor="max_health">Max Élet</Label>
                                                     <Input
@@ -430,6 +452,23 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                                                 modifiers: {
                                                                     ...editingReward.modifiers,
                                                                     maxLuck: parseInt(e.target.value) || 0,
+                                                                },
+                                                            })
+                                                        }
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="max_honor">Max Becsület</Label>
+                                                    <Input
+                                                        id="max_honor"
+                                                        type="number"
+                                                        value={editingReward.modifiers?.maxHonor || 0}
+                                                        onChange={(e) =>
+                                                            setEditingReward({
+                                                                ...editingReward,
+                                                                modifiers: {
+                                                                    ...editingReward.modifiers,
+                                                                    maxHonor: parseInt(e.target.value) || 0,
                                                                 },
                                                             })
                                                         }
