@@ -64,4 +64,27 @@ declare global {
         maxHonor: number;
         inventory?: Item[];
     }
+
+
+
+    interface Section {
+        id: string;
+        section_number: number;
+        text: string;
+        section_type: 'default' | 'harc' | 'halál' | 'győzelem';
+        reward_items: Item[];
+        image_url?: string;
+    }
+
+    interface SectionEnemy {
+        id: string;
+        section_id: string;
+        name: string;
+        skill: number;
+        health: number;
+        pre_combat_damage: number;
+        escape_health?: number;
+        requires_luck_test_on_hit?: boolean;
+        luck_failure_section?: number;
+    }
 }
