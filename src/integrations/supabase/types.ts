@@ -88,6 +88,7 @@ export type Database = {
           stat_requirement_value: number | null
           target_enemy_name: string | null
           test_difficulty: number | null
+          test_modifier: number | null
           test_type: string | null
           text: string
         }
@@ -110,6 +111,7 @@ export type Database = {
           stat_requirement_value?: number | null
           target_enemy_name?: string | null
           test_difficulty?: number | null
+          test_modifier?: number | null
           test_type?: string | null
           text: string
         }
@@ -132,6 +134,7 @@ export type Database = {
           stat_requirement_value?: number | null
           target_enemy_name?: string | null
           test_difficulty?: number | null
+          test_modifier?: number | null
           test_type?: string | null
           text?: string
         }

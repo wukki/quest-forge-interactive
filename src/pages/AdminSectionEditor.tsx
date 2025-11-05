@@ -67,6 +67,8 @@ interface Choice {
     stat_requirement_type?: 'health' | 'skill' | 'luck' | 'honor';
     stat_requirement_operator?: '>' | '<' | '>=' | '<=' | '==';
     stat_requirement_value?: number;
+    test_modifier?: number;
+    test_difficulty?: number;
 }
 
 
@@ -285,6 +287,8 @@ const AdminSectionEditor = () => {
                 stat_requirement_type: c.stat_requirement_type as Choice['stat_requirement_type'],
                 stat_requirement_operator: c.stat_requirement_operator as Choice['stat_requirement_operator'],
                 stat_requirement_value: c.stat_requirement_value,
+                test_modifier: c.test_modifier || 0,
+                test_difficulty: c.test_difficulty,
             })));
         } catch (error) {
             console.error("Error loading choices:", error);
@@ -510,9 +514,11 @@ const AdminSectionEditor = () => {
                             input_required: choice.input_required || false,
                             expected_input: choice.expected_input || null,
                             show_during_combat: choice.show_during_combat || false,
-                            stat_requirement_type: choice.stat_requirement_type || null,
-                            stat_requirement_operator: choice.stat_requirement_operator || null,
-                            stat_requirement_value: choice.stat_requirement_value || null,
+                    stat_requirement_type: choice.stat_requirement_type || null,
+                    stat_requirement_operator: choice.stat_requirement_operator || null,
+                    stat_requirement_value: choice.stat_requirement_value || null,
+                    test_modifier: choice.test_modifier || 0,
+                    test_difficulty: choice.test_difficulty || null,
                         })
                         .eq("id", choice.id);
                 }
@@ -1365,6 +1371,40 @@ const AdminSectionEditor = () => {
                                         <p className="text-xs text-muted-foreground mt-1">
                                             Több helyes választ vesszővel válassz el. A kis/nagybetű nem számít.
                                         </p>
+                                    </div>
+                                )}
+                                
+                                {(editingChoice.test_type === "Szerencse" || editingChoice.test_type === "Ügyesség") && (
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <Label htmlFor="test_difficulty">Próba nehézsége</Label>
+                                            <Input
+                                                id="test_difficulty"
+                                                type="number"
+                                                value={editingChoice.test_difficulty || ''}
+                                                onChange={(e) => setEditingChoice({
+                                                    ...editingChoice,
+                                                    test_difficulty: parseInt(e.target.value) || undefined
+                                                })}
+                                                placeholder="Cél érték..."
+                                            />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="test_modifier">Próba módosító</Label>
+                                            <Input
+                                                id="test_modifier"
+                                                type="number"
+                                                value={editingChoice.test_modifier || 0}
+                                                onChange={(e) => setEditingChoice({
+                                                    ...editingChoice,
+                                                    test_modifier: parseInt(e.target.value) || 0
+                                                })}
+                                                placeholder="pl. +1, -2..."
+                                            />
+                                            <p className="text-xs text-muted-foreground mt-1">
+                                                Ez hozzáadódik a kockával dobott összeghez
+                                            </p>
+                                        </div>
                                     </div>
                                 )}
                             </div>

@@ -498,7 +498,7 @@ const GamePlay = () => {
         }
 
         if (choice.test_type) {
-            const diceRoll = rollDices(2);
+            const diceRoll = rollDices(2) + (choice.test_modifier || 0);
             let playerValue = 0;
             let success = false;
 
