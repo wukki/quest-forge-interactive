@@ -7,7 +7,7 @@ import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
 import {Textarea} from "@/components/ui/textarea";
 import {toast} from "sonner";
-import {ArrowLeft, Edit, Image, Loader2, Network, Pencil, Plus, Save, Trash2, Upload} from "lucide-react";
+import {ArrowLeft, Edit, Loader2, Network, Pencil, Plus, Save, Trash2, Upload} from "lucide-react";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 import Navbar from "@/components/Navbar";
 import {Dialog, DialogContent, DialogHeader, DialogTitle,} from "@/components/ui/dialog";
@@ -68,7 +68,6 @@ interface Choice {
     stat_requirement_operator?: '>' | '<' | '>=' | '<=' | '==';
     stat_requirement_value?: number;
     test_modifier?: number;
-    test_difficulty?: number;
 }
 
 
@@ -288,7 +287,6 @@ const AdminSectionEditor = () => {
                 stat_requirement_operator: c.stat_requirement_operator as Choice['stat_requirement_operator'],
                 stat_requirement_value: c.stat_requirement_value,
                 test_modifier: c.test_modifier || 0,
-                test_difficulty: c.test_difficulty,
             })));
         } catch (error) {
             console.error("Error loading choices:", error);
@@ -514,11 +512,10 @@ const AdminSectionEditor = () => {
                             input_required: choice.input_required || false,
                             expected_input: choice.expected_input || null,
                             show_during_combat: choice.show_during_combat || false,
-                    stat_requirement_type: choice.stat_requirement_type || null,
-                    stat_requirement_operator: choice.stat_requirement_operator || null,
-                    stat_requirement_value: choice.stat_requirement_value || null,
-                    test_modifier: choice.test_modifier || 0,
-                    test_difficulty: choice.test_difficulty || null,
+                            stat_requirement_type: choice.stat_requirement_type || null,
+                            stat_requirement_operator: choice.stat_requirement_operator || null,
+                            stat_requirement_value: choice.stat_requirement_value || null,
+                            test_modifier: choice.test_modifier || 0,
                         })
                         .eq("id", choice.id);
                 }
@@ -583,12 +580,10 @@ const AdminSectionEditor = () => {
 
         const existingIndex = sectionEnemies.findIndex(e => e.id === editingEnemy.id);
         if (existingIndex >= 0) {
-            // Frissítés
             setSectionEnemies(sectionEnemies.map(e =>
                 e.id === editingEnemy.id ? editingEnemy : e
             ));
         } else {
-            // Hozzáadás
             setSectionEnemies([...sectionEnemies, editingEnemy]);
         }
 
@@ -980,10 +975,11 @@ const AdminSectionEditor = () => {
                                     <Label htmlFor="section_image">Fejezet képe</Label>
                                     {editingSection.image_url ? (
                                         <div className="space-y-2">
-                                            <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
-                                                <img 
-                                                    src={editingSection.image_url} 
-                                                    alt="Fejezet kép" 
+                                            <div
+                                                className="relative w-full aspect-video rounded-lg overflow-hidden border">
+                                                <img
+                                                    src={editingSection.image_url}
+                                                    alt="Fejezet kép"
                                                     className="w-full h-full object-cover"
                                                 />
                                             </div>
@@ -993,7 +989,7 @@ const AdminSectionEditor = () => {
                                                 onClick={handleRemoveImage}
                                                 className="w-full"
                                             >
-                                                <Trash2 className="h-4 w-4 mr-2" />
+                                                <Trash2 className="h-4 w-4 mr-2"/>
                                                 Kép eltávolítása
                                             </Button>
                                         </div>
@@ -1004,12 +1000,14 @@ const AdminSectionEditor = () => {
                                                     htmlFor="section_image"
                                                     className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:bg-accent/50 transition-colors"
                                                 >
-                                                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                                    <div
+                                                        className="flex flex-col items-center justify-center pt-5 pb-6">
                                                         {uploadingImage ? (
-                                                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                                            <Loader2
+                                                                className="h-8 w-8 animate-spin text-muted-foreground"/>
                                                         ) : (
                                                             <>
-                                                                <Upload className="h-8 w-8 mb-2 text-muted-foreground" />
+                                                                <Upload className="h-8 w-8 mb-2 text-muted-foreground"/>
                                                                 <p className="text-sm text-muted-foreground">
                                                                     Kattints a kép feltöltéséhez
                                                                 </p>
@@ -1293,8 +1291,8 @@ const AdminSectionEditor = () => {
                     </DialogHeader>
 
                     {editingChoice && (
-                        <div className="space-y-4">
-                            <div>
+                        <div>
+                            <div className="mb-2">
                                 <Label htmlFor="choice_text">Választás szövege</Label>
                                 <Textarea
                                     id="choice_text"
@@ -1308,24 +1306,23 @@ const AdminSectionEditor = () => {
                                 />
                             </div>
 
-                            <div className="space-y-4">
+                            <div className="mb-2">
                                 <Label htmlFor="choice_text">Választás típusa</Label>
-
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id="input-test"
-                                        checked={editingChoice.test_type === "Input"}
-                                        onCheckedChange={(checked) =>
-                                            setEditingChoice({
-                                                ...editingChoice,
-                                                test_type: checked ? "Input" : null,
-                                            })
-                                        }
-                                    />
-                                    <Label htmlFor="input-test" className="cursor-pointer">Input alapú választás
-                                        (játékos írja be a választ)</Label>
-                                </div>
                                 <div className="grid grid-cols-2 gap-4">
+                                    <div className="col-span-2 flex items-center space-x-2">
+                                        <Checkbox
+                                            id="input-test"
+                                            checked={editingChoice.test_type === "Input"}
+                                            onCheckedChange={(checked) =>
+                                                setEditingChoice({
+                                                    ...editingChoice,
+                                                    test_type: checked ? "Input" : null,
+                                                })
+                                            }
+                                        />
+                                        <Label htmlFor="input-test" className="cursor-pointer">Input alapú választás
+                                            (játékos írja be a választ)</Label>
+                                    </div>
                                     <div className="flex items-center space-x-2">
                                         <Checkbox
                                             id="luck-test"
@@ -1355,40 +1352,29 @@ const AdminSectionEditor = () => {
                                 </div>
 
                                 {editingChoice.test_type === "Input" && (
-                                    <div>
-                                        <Label htmlFor="expected_input">Várt válasz(ok)</Label>
-                                        <Input
-                                            id="expected_input"
-                                            value={editingChoice.expected_input || ""}
-                                            onChange={(e) =>
-                                                setEditingChoice({
-                                                    ...editingChoice,
-                                                    expected_input: e.target.value,
-                                                })
-                                            }
-                                            placeholder="pl: kard vagy kard,tőr,dárda (vesszővel elválasztva több opció)"
-                                        />
-                                        <p className="text-xs text-muted-foreground mt-1">
-                                            Több helyes választ vesszővel válassz el. A kis/nagybetű nem számít.
-                                        </p>
+                                    <div className="grid grid-cols-1 gap-4">
+                                        <div>
+                                            <Label htmlFor="expected_input">Várt válasz(ok)</Label>
+                                            <Input
+                                                id="expected_input"
+                                                value={editingChoice.expected_input || ""}
+                                                onChange={(e) =>
+                                                    setEditingChoice({
+                                                        ...editingChoice,
+                                                        expected_input: e.target.value,
+                                                    })
+                                                }
+                                                placeholder="pl: kard vagy kard,tőr,dárda (vesszővel elválasztva több opció)"
+                                            />
+                                            <p className="text-xs text-muted-foreground mt-1">
+                                                Több helyes választ vesszővel válassz el. A kis/nagybetű nem számít.
+                                            </p>
+                                        </div>
                                     </div>
                                 )}
-                                
+
                                 {(editingChoice.test_type === "Szerencse" || editingChoice.test_type === "Ügyesség") && (
                                     <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <Label htmlFor="test_difficulty">Próba nehézsége</Label>
-                                            <Input
-                                                id="test_difficulty"
-                                                type="number"
-                                                value={editingChoice.test_difficulty || ''}
-                                                onChange={(e) => setEditingChoice({
-                                                    ...editingChoice,
-                                                    test_difficulty: parseInt(e.target.value) || undefined
-                                                })}
-                                                placeholder="Cél érték..."
-                                            />
-                                        </div>
                                         <div>
                                             <Label htmlFor="test_modifier">Próba módosító</Label>
                                             <Input
@@ -1409,197 +1395,196 @@ const AdminSectionEditor = () => {
                                 )}
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <Label htmlFor="next_section_success">
-                                        Következő fejezet {editingChoice.test_type ? '(sikeres)' : ''}
-                                    </Label>
-                                    <Input
-                                        id="next_section_success"
-                                        type="number"
-                                        value={editingChoice.next_section}
-                                        onChange={(e) => setEditingChoice({
-                                            ...editingChoice,
-                                            next_section: parseInt(e.target.value) || 1
-                                        })}
-                                    />
-                                </div>
-                                {editingChoice.test_type && (
+                            <div className="mb-2">
+                                <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <Label htmlFor="next_section_failure">
-                                            Következő fejezet (sikertelen)
+                                        <Label htmlFor="next_section_success">
+                                            Következő fejezet {editingChoice.test_type ? '(sikeres)' : ''}
                                         </Label>
                                         <Input
-                                            id="next_section_failure"
+                                            id="next_section_success"
                                             type="number"
-                                            value={editingChoice.next_section_on_failure || 1}
+                                            value={editingChoice.next_section}
                                             onChange={(e) => setEditingChoice({
                                                 ...editingChoice,
-                                                next_section_on_failure: parseInt(e.target.value) || 1
+                                                next_section: parseInt(e.target.value) || 1
                                             })}
                                         />
                                     </div>
-                                )}
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <Label htmlFor="required_item">Szükséges tárgy (opcionális)</Label>
-                                    <Input
-                                        id="required_item"
-                                        value={editingChoice.required_item}
-                                        onChange={(e) => setEditingChoice({
-                                            ...editingChoice,
-                                            required_item: e.target.value
-                                        })}
-                                        placeholder="pl. Kulcs"
-                                    />
-                                </div>
-                                <div>
-                                    <Label htmlFor="required_gold">Szükséges arany</Label>
-                                    <Input
-                                        id="required_gold"
-                                        type="number"
-                                        value={editingChoice.required_gold}
-                                        onChange={(e) => setEditingChoice({
-                                            ...editingChoice,
-                                            required_gold: parseInt(e.target.value) || 0
-                                        })}
-                                    />
+                                    {editingChoice.test_type && (
+                                        <div>
+                                            <Label htmlFor="next_section_failure">
+                                                Következő fejezet (sikertelen)
+                                            </Label>
+                                            <Input
+                                                id="next_section_failure"
+                                                type="number"
+                                                value={editingChoice.next_section_on_failure || 1}
+                                                onChange={(e) => setEditingChoice({
+                                                    ...editingChoice,
+                                                    next_section_on_failure: parseInt(e.target.value) || 1
+                                                })}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
-                            <div>
-                                <Label htmlFor="required_martial_art">Szükséges harci művészet (opcionális)</Label>
-                                <Select
-                                    value={editingChoice.required_martial_art || ""}
-                                    onValueChange={(value) => setEditingChoice({
-                                        ...editingChoice,
-                                        required_martial_art: value === "none" ? "" : value
-                                    })}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Válassz harci művészetet..."/>
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-background border border-border z-50">
-                                        <SelectItem value="none">Nincs előfeltétel</SelectItem>
-                                        {martialArts.map((ma) => (
-                                            <SelectItem key={ma.name} value={ma.name}>
-                                                {ma.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-4 border-t pt-4 mt-4">
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id="show-during-combat"
-                                        checked={editingChoice.show_during_combat || false}
-                                        onCheckedChange={(checked) =>
-                                            setEditingChoice({
-                                                ...editingChoice,
-                                                show_during_combat: !!checked,
-                                            })
-                                        }
-                                    />
-                                    <Label htmlFor="show-during-combat" className="cursor-pointer">Harc közbeni
-                                        választás</Label>
-                                </div>
-                            </div>
-
-                            {/* Stat feltétel szekció */}
-                            <div className="space-y-4 border-t pt-4">
-                                <Label className="text-base font-semibold">Stat feltétel (opcionális)</Label>
-                                <p className="text-xs text-muted-foreground">
-                                    A választás csak akkor elérhető, ha a játékos teljesíti a feltételt
-                                </p>
-                                
-                                <div className="grid grid-cols-3 gap-2">
+                            <div className="mb-2 border-t mt-4">
+                                <Label className="text-base font-semibold ">Előfeltételek (opcionális)</Label>
+                                <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <Label htmlFor="stat_type">Stat típus</Label>
-                                        <Select
-                                            value={editingChoice.stat_requirement_type || "none"}
-                                            onValueChange={(value) => setEditingChoice({
-                                                ...editingChoice,
-                                                stat_requirement_type: (value === "none" ? undefined : value) as Choice['stat_requirement_type']
-                                            })}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Válassz..." />
-                                            </SelectTrigger>
-                                            <SelectContent className="bg-background border border-border z-50">
-                                                <SelectItem value="none">Nincs feltétel</SelectItem>
-                                                <SelectItem value="health">Életerő</SelectItem>
-                                                <SelectItem value="skill">Ügyesség</SelectItem>
-                                                <SelectItem value="luck">Szerencse</SelectItem>
-                                                <SelectItem value="honor">Becsület</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    
-                                    <div>
-                                        <Label htmlFor="stat_operator">Operátor</Label>
-                                        <Select
-                                            value={editingChoice.stat_requirement_operator || ""}
-                                            onValueChange={(value) => setEditingChoice({
-                                                ...editingChoice,
-                                                stat_requirement_operator: (value || undefined) as Choice['stat_requirement_operator']
-                                            })}
-                                            disabled={!editingChoice.stat_requirement_type}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Válassz..." />
-                                            </SelectTrigger>
-                                            <SelectContent className="bg-background border border-border z-50">
-                                                <SelectItem value=">">Nagyobb mint (&gt;)</SelectItem>
-                                                <SelectItem value=">=">Nagyobb vagy egyenlő (≥)</SelectItem>
-                                                <SelectItem value="<">Kisebb mint (&lt;)</SelectItem>
-                                                <SelectItem value="<=">Kisebb vagy egyenlő (≤)</SelectItem>
-                                                <SelectItem value="==">Egyenlő (=)</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    
-                                    <div>
-                                        <Label htmlFor="stat_value">Érték</Label>
+                                        <Label htmlFor="required_item">Szükséges tárgy</Label>
                                         <Input
-                                            id="stat_value"
-                                            type="number"
-                                            value={editingChoice.stat_requirement_value || ""}
+                                            id="required_item"
+                                            value={editingChoice.required_item}
                                             onChange={(e) => setEditingChoice({
                                                 ...editingChoice,
-                                                stat_requirement_value: parseInt(e.target.value) || undefined
+                                                required_item: e.target.value
                                             })}
-                                            disabled={!editingChoice.stat_requirement_type}
-                                            placeholder="pl. 6"
+                                            placeholder="pl. Kulcs"
                                         />
                                     </div>
+                                    <div>
+                                        <Label htmlFor="required_gold">Szükséges arany</Label>
+                                        <Input
+                                            id="required_gold"
+                                            type="number"
+                                            value={editingChoice.required_gold}
+                                            onChange={(e) => setEditingChoice({
+                                                ...editingChoice,
+                                                required_gold: parseInt(e.target.value) || 0
+                                            })}
+                                        />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="required_martial_art">Szükséges harci művészet</Label>
+                                        <Select
+                                            value={editingChoice.required_martial_art || ""}
+                                            onValueChange={(value) => setEditingChoice({
+                                                ...editingChoice,
+                                                required_martial_art: value === "none" ? "" : value
+                                            })}
+                                        >
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Válassz harci művészetet..."/>
+                                            </SelectTrigger>
+                                            <SelectContent className="bg-background border border-border z-50">
+                                                <SelectItem value="none">Nincs előfeltétel</SelectItem>
+                                                {martialArts.map((ma) => (
+                                                    <SelectItem key={ma.name} value={ma.name}>
+                                                        {ma.name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="col-span-2">
+                                        <Label>Szükséges stat</Label>
+                                        <div className="grid grid-cols-3 gap-2">
+                                            <div>
+                                                <Label htmlFor="stat_type">Stat típus</Label>
+                                                <Select
+                                                    value={editingChoice.stat_requirement_type || "none"}
+                                                    onValueChange={(value) => setEditingChoice({
+                                                        ...editingChoice,
+                                                        stat_requirement_type: (value === "none" ? undefined : value) as Choice['stat_requirement_type']
+                                                    })}
+                                                >
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Válassz..."/>
+                                                    </SelectTrigger>
+                                                    <SelectContent className="bg-background border border-border z-50">
+                                                        <SelectItem value="none">Nincs feltétel</SelectItem>
+                                                        <SelectItem value="health">Életerő</SelectItem>
+                                                        <SelectItem value="skill">Ügyesség</SelectItem>
+                                                        <SelectItem value="luck">Szerencse</SelectItem>
+                                                        <SelectItem value="honor">Becsület</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="stat_operator">Operátor</Label>
+                                                <Select
+                                                    value={editingChoice.stat_requirement_operator || ""}
+                                                    onValueChange={(value) => setEditingChoice({
+                                                        ...editingChoice,
+                                                        stat_requirement_operator: (value || undefined) as Choice['stat_requirement_operator']
+                                                    })}
+                                                    disabled={!editingChoice.stat_requirement_type}
+                                                >
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Válassz..."/>
+                                                    </SelectTrigger>
+                                                    <SelectContent className="bg-background border border-border z-50">
+                                                        <SelectItem value=">">Nagyobb mint (&gt;)</SelectItem>
+                                                        <SelectItem value=">=">Nagyobb vagy egyenlő (≥)</SelectItem>
+                                                        <SelectItem value="<">Kisebb mint (&lt;)</SelectItem>
+                                                        <SelectItem value="<=">Kisebb vagy egyenlő (≤)</SelectItem>
+                                                        <SelectItem value="==">Egyenlő (=)</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="stat_value">Érték</Label>
+                                                <Input
+                                                    id="stat_value"
+                                                    type="number"
+                                                    value={editingChoice.stat_requirement_value || ""}
+                                                    onChange={(e) => setEditingChoice({
+                                                        ...editingChoice,
+                                                        stat_requirement_value: parseInt(e.target.value) || undefined
+                                                    })}
+                                                    disabled={!editingChoice.stat_requirement_type}
+                                                    placeholder="pl. 6"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Példa szöveg */}
+                                        {editingChoice.stat_requirement_type &&
+                                            editingChoice.stat_requirement_operator &&
+                                            editingChoice.stat_requirement_value !== undefined && (
+                                                <p className="text-xs text-muted-foreground bg-muted p-2 rounded">
+                                                    <strong>Példa:</strong> A választás csak akkor elérhető, ha a
+                                                    játékos{" "}
+                                                    <strong>
+                                                        {editingChoice.stat_requirement_type === 'health' && 'életereje'}
+                                                        {editingChoice.stat_requirement_type === 'skill' && 'ügyessége'}
+                                                        {editingChoice.stat_requirement_type === 'luck' && 'szerencséje'}
+                                                        {editingChoice.stat_requirement_type === 'honor' && 'becsülete'}
+                                                    </strong>
+                                                    {" "}
+                                                    {editingChoice.stat_requirement_operator === '>' && 'nagyobb mint'}
+                                                    {editingChoice.stat_requirement_operator === '>=' && 'nagyobb vagy egyenlő mint'}
+                                                    {editingChoice.stat_requirement_operator === '<' && 'kisebb mint'}
+                                                    {editingChoice.stat_requirement_operator === '<=' && 'kisebb vagy egyenlő mint'}
+                                                    {editingChoice.stat_requirement_operator === '==' && 'pontosan egyenlő'}
+                                                    {" "}
+                                                    <strong>{editingChoice.stat_requirement_value}</strong>
+                                                </p>
+                                            )}
+                                    </div>
                                 </div>
-                                
-                                {/* Példa szöveg */}
-                                {editingChoice.stat_requirement_type && 
-                                 editingChoice.stat_requirement_operator && 
-                                 editingChoice.stat_requirement_value !== undefined && (
-                                    <p className="text-xs text-muted-foreground bg-muted p-2 rounded">
-                                        <strong>Példa:</strong> A választás csak akkor elérhető, ha a játékos{" "}
-                                        <strong>
-                                            {editingChoice.stat_requirement_type === 'health' && 'életereje'}
-                                            {editingChoice.stat_requirement_type === 'skill' && 'ügyessége'}
-                                            {editingChoice.stat_requirement_type === 'luck' && 'szerencséje'}
-                                            {editingChoice.stat_requirement_type === 'honor' && 'becsülete'}
-                                        </strong>
-                                        {" "}
-                                        {editingChoice.stat_requirement_operator === '>' && 'nagyobb mint'}
-                                        {editingChoice.stat_requirement_operator === '>=' && 'nagyobb vagy egyenlő mint'}
-                                        {editingChoice.stat_requirement_operator === '<' && 'kisebb mint'}
-                                        {editingChoice.stat_requirement_operator === '<=' && 'kisebb vagy egyenlő mint'}
-                                        {editingChoice.stat_requirement_operator === '==' && 'pontosan egyenlő'}
-                                        {" "}
-                                        <strong>{editingChoice.stat_requirement_value}</strong>
-                                    </p>
-                                )}
+                            </div>
+
+                            <div className="mb-2 border-t mt-4 pt-2">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="flex items-center space-x-2">
+                                        <Checkbox
+                                            id="show-during-combat"
+                                            checked={editingChoice.show_during_combat || false}
+                                            onCheckedChange={(checked) =>
+                                                setEditingChoice({
+                                                    ...editingChoice,
+                                                    show_during_combat: !!checked,
+                                                })
+                                            }
+                                        />
+                                        <Label htmlFor="show-during-combat" className="cursor-pointer">Harc közbeni
+                                            választás</Label>
+                                    </div>
+                                </div>
                             </div>
 
                             <div className="flex justify-end gap-2">
