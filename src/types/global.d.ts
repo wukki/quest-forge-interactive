@@ -87,4 +87,28 @@ declare global {
         requires_luck_test_on_hit?: boolean;
         luck_failure_section?: number;
     }
+
+    interface Choice {
+        id: string;
+        section_id: string;
+        choice_id: string;
+        text: string;
+        next_section: number;
+        next_section_on_failure?: number;
+        test_type?: string;
+        required_item: string;
+        required_gold: number;
+        required_martial_art?: string;
+        input_required?: boolean;
+        luck_required?: boolean;
+        expected_input?: string;
+        show_during_combat?: boolean;
+        health_threshold?: number;
+        target_enemy_name?: string;
+        stat_requirement_type?: 'health' | 'skill' | 'luck' | 'honor';
+        stat_requirement_operator?: '>' | '<' | '>=' | '<=' | '==';
+        stat_requirement_value?: number;
+        test_modifier?: number;
+    }
+
 }
