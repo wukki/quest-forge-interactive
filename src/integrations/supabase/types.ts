@@ -83,6 +83,9 @@ export type Database = {
           required_martial_art: string | null
           section_id: string
           show_during_combat: boolean | null
+          stat_requirement_operator: string | null
+          stat_requirement_type: string | null
+          stat_requirement_value: number | null
           target_enemy_name: string | null
           test_difficulty: number | null
           test_type: string | null
@@ -102,6 +105,9 @@ export type Database = {
           required_martial_art?: string | null
           section_id: string
           show_during_combat?: boolean | null
+          stat_requirement_operator?: string | null
+          stat_requirement_type?: string | null
+          stat_requirement_value?: number | null
           target_enemy_name?: string | null
           test_difficulty?: number | null
           test_type?: string | null
@@ -121,6 +127,9 @@ export type Database = {
           required_martial_art?: string | null
           section_id?: string
           show_during_combat?: boolean | null
+          stat_requirement_operator?: string | null
+          stat_requirement_type?: string | null
+          stat_requirement_value?: number | null
           target_enemy_name?: string | null
           test_difficulty?: number | null
           test_type?: string | null

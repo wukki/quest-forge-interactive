@@ -19,6 +19,54 @@ const GamePlay = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
 
+    // Helper functions for stat requirements
+    const checkStatRequirement = (choice: any, playerStats: PlayerStats): boolean => {
+        if (!choice.stat_requirement_type || 
+            !choice.stat_requirement_operator || 
+            choice.stat_requirement_value == null) {
+            return true; // nincs feltétel = mindig OK
+        }
+
+        let playerValue: number;
+        switch (choice.stat_requirement_type) {
+            case 'health': playerValue = playerStats.health; break;
+            case 'skill': playerValue = playerStats.skill; break;
+            case 'luck': playerValue = playerStats.luck; break;
+            case 'honor': playerValue = playerStats.honor; break;
+            default: return true;
+        }
+
+        switch (choice.stat_requirement_operator) {
+            case '>': return playerValue > choice.stat_requirement_value;
+            case '>=': return playerValue >= choice.stat_requirement_value;
+            case '<': return playerValue < choice.stat_requirement_value;
+            case '<=': return playerValue <= choice.stat_requirement_value;
+            case '==': return playerValue === choice.stat_requirement_value;
+            default: return true;
+        }
+    };
+
+    const formatStatRequirement = (choice: any): string => {
+        if (!choice.stat_requirement_type) return '';
+        
+        const statNames: Record<string, string> = {
+            health: 'Életerő',
+            skill: 'Ügyesség',
+            luck: 'Szerencse',
+            honor: 'Becsület'
+        };
+        
+        const operators: Record<string, string> = {
+            '>': '>',
+            '>=': '≥',
+            '<': '<',
+            '<=': '≤',
+            '==': '='
+        };
+        
+        return `${statNames[choice.stat_requirement_type]} ${operators[choice.stat_requirement_operator]} ${choice.stat_requirement_value}`;
+    };
+
     // All useState hooks
     const [adventure, setAdventure] = useState<any>(null);
     const [sections, setSections] = useState<any>({});
@@ -661,7 +709,8 @@ const GamePlay = () => {
                                                 })
                                                 .map((choice: any, index: number) => {
                                                     const hasRequiredItem = !choice.required_item || inventory.includes(choice.required_item);
-                                                    const isEnabled = hasRequiredItem;
+                                                    const meetsStatRequirement = checkStatRequirement(choice, playerStats);
+                                                    const isEnabled = hasRequiredItem && meetsStatRequirement;
 
                                                     if (choice.input_required) {
                                                         return (
@@ -700,7 +749,7 @@ const GamePlay = () => {
                                                     }
 
                                                     return (
-                                                        <Button
+                                                         <Button
                                                             key={choice.choice_id}
                                                             variant={isEnabled ? "outline" : "ghost"}
                                                             className={`w-full text-left h-auto p-3 md:p-4 justify-start flex-col sm:flex-row items-start sm:items-center gap-2 ${
@@ -716,10 +765,16 @@ const GamePlay = () => {
                               </span>
                                                                  <span className="break-words whitespace-normal">
                                 {choice.text}
-                                                                    {!hasRequiredItem && (
+                                                                    {!hasRequiredItem && choice.required_item && (
                                                                         <span
-                                                                            className="text-xs text-muted-foreground block sm:inline sm:ml-2 mt-1 sm:mt-0">
-                                    (Szükséges: {choice.required_item})
+                                                                            className="text-xs text-destructive block mt-1">
+                                    Szükséges: {choice.required_item}
+                                  </span>
+                                                                    )}
+                                                                    {!meetsStatRequirement && choice.stat_requirement_type && (
+                                                                        <span
+                                                                            className="text-xs text-destructive block mt-1">
+                                    Szükséges: {formatStatRequirement(choice)}
                                   </span>
                                                                     )}
                               </span>

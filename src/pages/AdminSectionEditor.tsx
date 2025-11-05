@@ -64,6 +64,9 @@ interface Choice {
     show_during_combat?: boolean;
     health_threshold?: number;
     target_enemy_name?: string;
+    stat_requirement_type?: 'health' | 'skill' | 'luck' | 'honor';
+    stat_requirement_operator?: '>' | '<' | '>=' | '<=' | '==';
+    stat_requirement_value?: number;
 }
 
 
@@ -279,6 +282,9 @@ const AdminSectionEditor = () => {
                 input_required: c.input_required || false,
                 expected_input: c.expected_input || "",
                 show_during_combat: c.show_during_combat || false,
+                stat_requirement_type: c.stat_requirement_type as Choice['stat_requirement_type'],
+                stat_requirement_operator: c.stat_requirement_operator as Choice['stat_requirement_operator'],
+                stat_requirement_value: c.stat_requirement_value,
             })));
         } catch (error) {
             console.error("Error loading choices:", error);
@@ -481,6 +487,9 @@ const AdminSectionEditor = () => {
                             input_required: c.input_required || false,
                             expected_input: c.expected_input || null,
                             show_during_combat: c.show_during_combat || false,
+                            stat_requirement_type: c.stat_requirement_type || null,
+                            stat_requirement_operator: c.stat_requirement_operator || null,
+                            stat_requirement_value: c.stat_requirement_value || null,
                         }))
                     );
                 }
@@ -501,6 +510,9 @@ const AdminSectionEditor = () => {
                             input_required: choice.input_required || false,
                             expected_input: choice.expected_input || null,
                             show_during_combat: choice.show_during_combat || false,
+                            stat_requirement_type: choice.stat_requirement_type || null,
+                            stat_requirement_operator: choice.stat_requirement_operator || null,
+                            stat_requirement_value: choice.stat_requirement_value || null,
                         })
                         .eq("id", choice.id);
                 }
@@ -1455,6 +1467,99 @@ const AdminSectionEditor = () => {
                                     <Label htmlFor="show-during-combat" className="cursor-pointer">Harc közbeni
                                         választás</Label>
                                 </div>
+                            </div>
+
+                            {/* Stat feltétel szekció */}
+                            <div className="space-y-4 border-t pt-4">
+                                <Label className="text-base font-semibold">Stat feltétel (opcionális)</Label>
+                                <p className="text-xs text-muted-foreground">
+                                    A választás csak akkor elérhető, ha a játékos teljesíti a feltételt
+                                </p>
+                                
+                                <div className="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <Label htmlFor="stat_type">Stat típus</Label>
+                                        <Select
+                                            value={editingChoice.stat_requirement_type || ""}
+                                            onValueChange={(value) => setEditingChoice({
+                                                ...editingChoice,
+                                                stat_requirement_type: (value || undefined) as Choice['stat_requirement_type']
+                                            })}
+                                        >
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Válassz..." />
+                                            </SelectTrigger>
+                                            <SelectContent className="bg-background border border-border z-50">
+                                                <SelectItem value="">Nincs feltétel</SelectItem>
+                                                <SelectItem value="health">Életerő</SelectItem>
+                                                <SelectItem value="skill">Ügyesség</SelectItem>
+                                                <SelectItem value="luck">Szerencse</SelectItem>
+                                                <SelectItem value="honor">Becsület</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    
+                                    <div>
+                                        <Label htmlFor="stat_operator">Operátor</Label>
+                                        <Select
+                                            value={editingChoice.stat_requirement_operator || ""}
+                                            onValueChange={(value) => setEditingChoice({
+                                                ...editingChoice,
+                                                stat_requirement_operator: (value || undefined) as Choice['stat_requirement_operator']
+                                            })}
+                                            disabled={!editingChoice.stat_requirement_type}
+                                        >
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Válassz..." />
+                                            </SelectTrigger>
+                                            <SelectContent className="bg-background border border-border z-50">
+                                                <SelectItem value=">">Nagyobb mint (&gt;)</SelectItem>
+                                                <SelectItem value=">=">Nagyobb vagy egyenlő (≥)</SelectItem>
+                                                <SelectItem value="<">Kisebb mint (&lt;)</SelectItem>
+                                                <SelectItem value="<=">Kisebb vagy egyenlő (≤)</SelectItem>
+                                                <SelectItem value="==">Egyenlő (=)</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    
+                                    <div>
+                                        <Label htmlFor="stat_value">Érték</Label>
+                                        <Input
+                                            id="stat_value"
+                                            type="number"
+                                            value={editingChoice.stat_requirement_value || ""}
+                                            onChange={(e) => setEditingChoice({
+                                                ...editingChoice,
+                                                stat_requirement_value: parseInt(e.target.value) || undefined
+                                            })}
+                                            disabled={!editingChoice.stat_requirement_type}
+                                            placeholder="pl. 6"
+                                        />
+                                    </div>
+                                </div>
+                                
+                                {/* Példa szöveg */}
+                                {editingChoice.stat_requirement_type && 
+                                 editingChoice.stat_requirement_operator && 
+                                 editingChoice.stat_requirement_value !== undefined && (
+                                    <p className="text-xs text-muted-foreground bg-muted p-2 rounded">
+                                        <strong>Példa:</strong> A választás csak akkor elérhető, ha a játékos{" "}
+                                        <strong>
+                                            {editingChoice.stat_requirement_type === 'health' && 'életereje'}
+                                            {editingChoice.stat_requirement_type === 'skill' && 'ügyessége'}
+                                            {editingChoice.stat_requirement_type === 'luck' && 'szerencséje'}
+                                            {editingChoice.stat_requirement_type === 'honor' && 'becsülete'}
+                                        </strong>
+                                        {" "}
+                                        {editingChoice.stat_requirement_operator === '>' && 'nagyobb mint'}
+                                        {editingChoice.stat_requirement_operator === '>=' && 'nagyobb vagy egyenlő mint'}
+                                        {editingChoice.stat_requirement_operator === '<' && 'kisebb mint'}
+                                        {editingChoice.stat_requirement_operator === '<=' && 'kisebb vagy egyenlő mint'}
+                                        {editingChoice.stat_requirement_operator === '==' && 'pontosan egyenlő'}
+                                        {" "}
+                                        <strong>{editingChoice.stat_requirement_value}</strong>
+                                    </p>
+                                )}
                             </div>
 
                             <div className="flex justify-end gap-2">
