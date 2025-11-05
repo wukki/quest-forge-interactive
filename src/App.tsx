@@ -14,6 +14,8 @@ import Admin from "./pages/Admin";
 import AdminAdventureEdit from "./pages/AdminAdventureEdit";
 import AdminSectionEditor from "./pages/AdminSectionEditor";
 import NotFound from "./pages/NotFound";
+import AdminUsers from "@/pages/AdminUsers.tsx";
+import AdminAdventures from "@/pages/AdminAdventures.tsx";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +34,8 @@ const App = () => (
           <Route path="/auth" element={<Auth />} />
           <Route path="/profil" element={<Profile />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/adventures" element={<AdminAdventures />} />
           <Route path="/admin/kaland/:id" element={<AdminAdventureEdit />} />
           <Route path="/admin/kaland/:adventureId/fejezetek" element={<AdminSectionEditor />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

@@ -1,12 +1,14 @@
-import { BookOpen, Menu, X, Shield, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import {BookOpen, LogOut, Menu, Shield, X} from "lucide-react";
+import {Button} from "@/components/ui/button";
+import {useEffect, useState} from "react";
+import {Link, useLocation, useNavigate} from "react-router-dom";
+import {supabase} from "@/integrations/supabase/client";
 import content from "@/data/content.json";
+import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from "@radix-ui/react-dropdown-menu";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [adminIsOpen, setAdminIsOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const location = useLocation();
@@ -41,7 +43,7 @@ const Navbar = () => {
       .eq("user_id", userId)
       .eq("role", "admin")
       .maybeSingle();
-    
+
     setIsAdmin(!!data);
   };
 
@@ -87,15 +89,42 @@ const Navbar = () => {
               </Link>
             )}
             {isAdmin && (
-              <Link
-                to="/admin"
-                className={`text-sm font-medium transition-colors hover:text-primary flex items-center gap-1 ${
-                  isActive("/admin") ? "text-primary" : "text-foreground"
-                }`}
-              >
-                <Shield className="w-4 h-4" />
-                Admin
-              </Link>
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <div className={`text-sm font-medium transition-colors hover:text-primary ${
+                            isActive("/admin") ? "text-primary" : "text-foreground"
+                        } cursor-pointer flex justify-start items-center`}>
+                            <Shield className="w-4 h-4"/>
+                            Admin
+                        </div>
+                    </DropdownMenuTrigger>
+
+                    <DropdownMenuContent
+                        align="start"
+                        className="bg-secondary dark:bg-gray-900 shadow-md rounded-lg p-2"
+                    >
+                        <DropdownMenuItem>
+                            <Link
+                                to="/admin/users"
+                                className={`text-sm font-medium transition-colors hover:text-primary flex items-center gap-1 ${
+                                    isActive("/admin/users") ? "text-primary" : "text-foreground"
+                                }`}
+                            >
+                                Felhasználók
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                            <Link
+                                to="/admin/adventures"
+                                className={`text-sm font-medium transition-colors hover:text-primary flex items-center gap-1 ${
+                                    isActive("/admin/adventures") ? "text-primary" : "text-foreground"
+                                }`}
+                            >
+                                Kalandok
+                            </Link>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             )}
             {user ? (
               <Button variant="outline" size="sm" onClick={handleSignOut}>
@@ -152,17 +181,37 @@ const Navbar = () => {
               </Link>
             )}
             {isAdmin && (
-              <Link
-                to="/admin"
+              <div
                 className={`flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary ${
                   isActive("/admin") ? "text-primary" : "text-foreground"
                 }`}
-                onClick={() => setIsOpen(false)}
+                onClick={() => setAdminIsOpen(!adminIsOpen)}
               >
                 <Shield className="w-4 h-4" />
                 Admin
-              </Link>
+              </div>
             )}
+              {adminIsOpen &&(
+                  <>
+                          <Link onClick={() => setIsOpen(false)}
+                              to="/admin/users"
+                              className={`pl-6 text-sm font-medium transition-colors hover:text-primary flex items-center gap-1 ${
+                                  isActive("/admin/users") ? "text-primary" : "text-foreground"
+                              }`}
+                          >
+                              Felhasználók
+                          </Link>
+                          <Link onClick={() => setIsOpen(false)}
+                              to="/admin/adventures"
+                              className={`pl-6 text-sm font-medium transition-colors hover:text-primary flex items-center gap-1 ${
+                                  isActive("/admin/adventures") ? "text-primary" : "text-foreground"
+                              }`}
+                          >
+                              Kalandok
+                          </Link>
+                  </>
+        )}
+
             {user ? (
               <Button variant="outline" size="sm" className="w-full" onClick={handleSignOut}>
                 <LogOut className="w-4 h-4 mr-2" />
