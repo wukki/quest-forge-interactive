@@ -1480,17 +1480,17 @@ const AdminSectionEditor = () => {
                                     <div>
                                         <Label htmlFor="stat_type">Stat típus</Label>
                                         <Select
-                                            value={editingChoice.stat_requirement_type || ""}
+                                            value={editingChoice.stat_requirement_type || "none"}
                                             onValueChange={(value) => setEditingChoice({
                                                 ...editingChoice,
-                                                stat_requirement_type: (value || undefined) as Choice['stat_requirement_type']
+                                                stat_requirement_type: (value === "none" ? undefined : value) as Choice['stat_requirement_type']
                                             })}
                                         >
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Válassz..." />
                                             </SelectTrigger>
                                             <SelectContent className="bg-background border border-border z-50">
-                                                <SelectItem value="">Nincs feltétel</SelectItem>
+                                                <SelectItem value="none">Nincs feltétel</SelectItem>
                                                 <SelectItem value="health">Életerő</SelectItem>
                                                 <SelectItem value="skill">Ügyesség</SelectItem>
                                                 <SelectItem value="luck">Szerencse</SelectItem>
