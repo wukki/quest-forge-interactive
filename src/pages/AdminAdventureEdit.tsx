@@ -307,8 +307,8 @@ const AdminAdventureEdit = () => {
                 }
             }
 
-            // Delete removed skills
-            if (!isNew) {
+            // Delete removed skills - only if there are existing skills with IDs
+            if (!isNew && specialSkills.some(s => s.id)) {
                 const existingSkillIds = specialSkills.filter(s => s.id).map(s => s.id);
                 const {error: deleteError} = await supabase
                     .from("special_skills")
@@ -316,7 +316,7 @@ const AdminAdventureEdit = () => {
                     .eq("adventure_id", id)
                     .not("id", "in", `(${existingSkillIds.join(",")})`);
 
-                if (deleteError && existingSkillIds.length > 0) {
+                if (deleteError) {
                     console.error("Error deleting removed skills:", deleteError);
                 }
             }
