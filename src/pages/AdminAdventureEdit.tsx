@@ -226,7 +226,21 @@ const AdminAdventureEdit = () => {
                 if (error) throw error;
             }
 
-            // Save special skills
+            // Delete removed skills FIRST - before updates and inserts
+            if (!isNew && specialSkills.some(s => s.id)) {
+                const existingSkillIds = specialSkills.filter(s => s.id).map(s => s.id);
+                const {error: deleteError} = await supabase
+                    .from("special_skills")
+                    .delete()
+                    .eq("adventure_id", id)
+                    .not("id", "in", `(${existingSkillIds.join(",")})`);
+
+                if (deleteError) {
+                    console.error("Error deleting removed skills:", deleteError);
+                }
+            }
+
+            // Save special skills - update existing and insert new
             for (const skill of specialSkills) {
                 if (skill.id) {
                     // Update existing skill
@@ -304,20 +318,6 @@ const AdminAdventureEdit = () => {
 
                         if (itemsError) throw itemsError;
                     }
-                }
-            }
-
-            // Delete removed skills - only if there are existing skills with IDs
-            if (!isNew && specialSkills.some(s => s.id)) {
-                const existingSkillIds = specialSkills.filter(s => s.id).map(s => s.id);
-                const {error: deleteError} = await supabase
-                    .from("special_skills")
-                    .delete()
-                    .eq("adventure_id", id)
-                    .not("id", "in", `(${existingSkillIds.join(",")})`);
-
-                if (deleteError) {
-                    console.error("Error deleting removed skills:", deleteError);
                 }
             }
 
