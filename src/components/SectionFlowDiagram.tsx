@@ -4,20 +4,6 @@ import {useEffect, useRef, useState} from "react";
 import {Minus, Plus, RotateCcw} from "lucide-react";
 import mermaid from "mermaid";
 
-interface Section {
-    id: string;
-    section_number: number;
-    text: string;
-    section_type: string;
-}
-
-interface Choice {
-    section_id: string;
-    next_section: number;
-    next_section_on_failure?: number;
-    text: string;
-}
-
 interface SectionFlowDiagramProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
