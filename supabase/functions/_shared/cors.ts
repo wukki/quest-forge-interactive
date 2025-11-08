@@ -4,6 +4,7 @@ const allowedOrigins = [
   'http://localhost:4173',
   'https://qopskjcqibaoyhljlihs.lovableproject.com',
   /^https:\/\/.*\.lovableproject\.com$/,
+  /^https:\/\/.*\.lovable\.app$/,
 ];
 
 export function getCorsHeaders(request: Request): Record<string, string> {

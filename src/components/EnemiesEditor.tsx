@@ -7,7 +7,6 @@ import {toast} from "sonner";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog.tsx";
 import {Checkbox} from "@/components/ui/checkbox.tsx";
-import {SectionEnemy} from "@/types/global";
 
 interface EditorProps {
     sectionEnemies: SectionEnemy[]
@@ -22,10 +21,7 @@ const Editor = ({sectionId, sectionEnemies, setSectionEnemies}: EditorProps) => 
     const handleAddEnemyToSection = () => {
         setEditingEnemy({
             escape_health: 0,
-            index: 0,
-            isAlive: false,
             luck_failure_section: 0,
-            maxHealth: 0,
             requires_luck_test_on_hit: false,
             id: `new_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
             section_id: sectionId || "",
