@@ -20,9 +20,9 @@ const GamePlay = () => {
     const [searchParams] = useSearchParams();
 
     // Helper functions for stat requirements
-    const checkStatRequirement = (choice: any, playerStats: PlayerStats): boolean => {
-        if (!choice.stat_requirement_type || 
-            !choice.stat_requirement_operator || 
+    const checkStatRequirement = (choice: Choice, playerStats: PlayerStats): boolean => {
+        if (!choice.stat_requirement_type ||
+            !choice.stat_requirement_operator ||
             choice.stat_requirement_value == null) {
             return true; // nincs feltétel = mindig OK
         }
@@ -46,16 +46,16 @@ const GamePlay = () => {
         }
     };
 
-    const formatStatRequirement = (choice: any): string => {
+    const formatStatRequirement = (choice: Choice): string => {
         if (!choice.stat_requirement_type) return '';
-        
+
         const statNames: Record<string, string> = {
             health: 'Életerő',
             skill: 'Ügyesség',
             luck: 'Szerencse',
             honor: 'Becsület'
         };
-        
+
         const operators: Record<string, string> = {
             '>': '>',
             '>=': '≥',
@@ -63,7 +63,7 @@ const GamePlay = () => {
             '<=': '≤',
             '==': '='
         };
-        
+
         return `${statNames[choice.stat_requirement_type]} ${operators[choice.stat_requirement_operator]} ${choice.stat_requirement_value}`;
     };
 
@@ -147,7 +147,7 @@ const GamePlay = () => {
         }
 
         // Csökkentjük az élelem mennyiségét
-        setInventory(prev => prev.map(item => 
+        setInventory(prev => prev.map(item =>
             item.type === ItemType.food
                 ? {...item, quantity: item.quantity - 1}
                 : item
@@ -168,7 +168,7 @@ const GamePlay = () => {
             toast.info("Fegyver visszatéve");
             return;
         }
-        
+
         setActiveWeapon(weapon);
         toast.success(`${weapon.name} kiválasztva! (+${weapon.damage} sebzés)`);
     };
@@ -176,12 +176,12 @@ const GamePlay = () => {
     const handleUseWeapon = (weapon: Item) => {
         // Ha a fegyver nem újrahasználható, csökkentjük a mennyiségét
         if (!weapon.reusable) {
-            setInventory(prev => prev.map(item => 
+            setInventory(prev => prev.map(item =>
                 item.name === weapon.name && item.type === weapon.type
                     ? {...item, quantity: Math.max(0, item.quantity - 1)}
                     : item
             ).filter(item => item.quantity > 0 || item.type === ItemType.gold || item.type === ItemType.food));
-            
+
             // Ha elfogyott a fegyver, töröljük az aktív fegyvert
             const updatedWeapon = inventory.find(i => i.name === weapon.name && i.type === weapon.type);
             if (updatedWeapon && updatedWeapon.quantity <= 1) {
@@ -198,13 +198,13 @@ const GamePlay = () => {
             const rewardItems = currentStory.reward_items;
 
             // 1. Alkalmazzuk a stat módosításokat
-            rewardItems.forEach((reward: any) => {
+            rewardItems.forEach((reward: Item) => {
                 if (reward.modifiers) {
                     const changes: string[] = [];
-                    
+
                     setPlayerStats(prev => {
                         const newStats = { ...prev };
-                        
+
                         // Azonnali hatások
                         if (reward.modifiers.currentHealth) {
                             newStats.health = Math.max(0, Math.min(
@@ -234,7 +234,7 @@ const GamePlay = () => {
                             ));
                             changes.push(`${reward.modifiers.currentHonor > 0 ? '+' : ''}${reward.modifiers.currentHonor} becsület`);
                         }
-                        
+
                         // Állandó bónuszok
                         if (reward.modifiers.maxHealth) {
                             newStats.maxHealth = prev.maxHealth + reward.modifiers.maxHealth;
@@ -252,10 +252,10 @@ const GamePlay = () => {
                             newStats.maxHonor = prev.maxHonor + reward.modifiers.maxHonor;
                             changes.push(`Max: +${reward.modifiers.maxHonor} becsület`);
                         }
-                        
+
                         return newStats;
                     });
-                    
+
                     if (changes.length > 0) {
                         toast.info(`Stat módosítás: ${changes.join(', ')}`);
                     }
@@ -264,8 +264,8 @@ const GamePlay = () => {
 
             // 2. Hozzáadjuk az inventory-hoz (ha van név)
             const inventoryItems = rewardItems
-                .filter((r: any) => r.name && r.name.trim() !== '')
-                .map((r: any) => ({
+                .filter((r: Item) => r.name && r.name.trim() !== '')
+                .map((r: Item) => ({
                     name: r.name,
                     type: r.type,
                     quantity: 1,
@@ -274,7 +274,7 @@ const GamePlay = () => {
                     reusable: r.reusable,
                     modifiers: r.modifiers
                 }));
-            
+
             if (inventoryItems.length > 0) {
                 setInventory(mergeInventory(inventoryItems));
                 toast.success("Tárgyakat kaptál!");
@@ -298,14 +298,14 @@ const GamePlay = () => {
     // Game over check for health and honor
     useEffect(() => {
         if (!adventure || !playerStats || !characterCreated) return;
-        
+
         // Health check - immediate game over
         if (playerStats.health <= 0 && adventure.death_section) {
             toast.error("Életerőd elfogyott!");
             setCurrentSection(adventure.death_section);
             return;
         }
-        
+
         // Honor check - immediate game over
         if (playerStats.honor <= 0 && adventure.dishonor_section) {
             toast.error("Becsületed elveszett!");
@@ -454,7 +454,7 @@ const GamePlay = () => {
                             .from("special_skills")
                             .select("*", { count: "exact", head: true })
                             .eq("adventure_id", id);
-                        
+
                         if (!count || count === 0) {
                             setMartialArtSelected(true);
                         }
@@ -472,7 +472,7 @@ const GamePlay = () => {
         }
     };
 
-    const handleChoice = (choice: any) => {
+    const handleChoice = (choice: Choice) => {
         if (choice.input_required) {
             const userInput = inputAnswers[choice.choice_id]?.trim().toLowerCase();
             const expectedInputs = choice.expected_input
@@ -493,7 +493,7 @@ const GamePlay = () => {
             }
         }
 
-        if (choice.required_item && !inventory.includes(choice.required_item)) {
+        if (choice.required_item && !inventory.map(item => item.name).includes(choice.required_item)) {
             return;
         }
 
@@ -549,13 +549,13 @@ const GamePlay = () => {
                         .from("game_saves")
                         .update({
                             current_section: choice.next_section,
-                            health: playerStats.health + (choice.consequence_health || 0),
+                            health: playerStats.health,
                             max_health: playerStats.maxHealth,
-                            skill: playerStats.skill + (choice.consequence_skill || 0),
+                            skill: playerStats.skill,
                             max_skill: playerStats.maxSkill,
-                            luck: playerStats.luck + (choice.consequence_luck || 0),
+                            luck: playerStats.luck,
                             max_luck: playerStats.maxLuck,
-                            honor: playerStats.honor + (choice.consequence_honor || 0),
+                            honor: playerStats.honor,
                             max_honor: playerStats.maxHonor,
                             inventory: inventory as any,
                             selected_martial_art: selectedMartialArt?.name || null,
@@ -707,8 +707,8 @@ const GamePlay = () => {
                                                         choice.show_during_combat as boolean :
                                                         true;
                                                 })
-                                                .map((choice: any, index: number) => {
-                                                    const hasRequiredItem = !choice.required_item || inventory.includes(choice.required_item);
+                                                .map((choice: Choice, index: number) => {
+                                                    const hasRequiredItem = !choice.required_item || inventory.map(item=>item.name).includes(choice.required_item);
                                                     const meetsStatRequirement = checkStatRequirement(choice, playerStats);
                                                     const isEnabled = hasRequiredItem && meetsStatRequirement;
 

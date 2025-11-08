@@ -182,6 +182,24 @@ const AdminAdventureEdit = () => {
         }
     };
 
+    async function insertSpecialSkillItems(skill: MartialArt) {
+        const {error: itemsError} = await supabase
+            .from("reward_items")
+            .insert(
+                skill.items.map((item: Item) => ({
+                    special_skill_id: skill.id,
+                    name: item.name,
+                    quantity: item.quantity,
+                    type: item.type,
+                    weapon_type: item.weaponType,
+                    damage: item.damage,
+                    reusable: item.reusable,
+                    modifiers: item.modifiers,
+                }))
+            );
+        return itemsError;
+    }
+
     const handleSave = async () => {
         if (!adventure.title.trim()) {
             toast.error("Add meg a kaland címét!");
@@ -226,6 +244,20 @@ const AdminAdventureEdit = () => {
                 if (error) throw error;
             }
 
+            // Delete removed skills
+            if (!isNew) {
+                const existingSkillIds = specialSkills.filter(s => s.id).map(s => s.id);
+                const {error: deleteError} = await supabase
+                    .from("special_skills")
+                    .delete()
+                    .eq("adventure_id", id)
+                    .not("id", "in", `(${existingSkillIds.join(",")})`);
+
+                if (deleteError && existingSkillIds.length > 0) {
+                    console.error("Error deleting removed skills:", deleteError);
+                }
+            }
+
             // Save special skills
             for (const skill of specialSkills) {
                 if (skill.id) {
@@ -251,20 +283,7 @@ const AdminAdventureEdit = () => {
 
                     // Insert new items
                     if (skill.items && skill.items.length > 0) {
-                        const {error: itemsError} = await supabase
-                            .from("reward_items")
-                            .insert(
-                                skill.items.map((item: Item) => ({
-                                    special_skill_id: skill.id,
-                                    name: item.name,
-                                    quantity: item.quantity,
-                                    type: item.type,
-                                    weapon_type: item.weaponType,
-                                    damage: item.damage,
-                                    reusable: item.reusable,
-                                    modifiers: item.modifiers,
-                                }))
-                            );
+                        const itemsError = await insertSpecialSkillItems(skill);
 
                         if (itemsError) throw itemsError;
                     }
@@ -287,37 +306,10 @@ const AdminAdventureEdit = () => {
 
                     // Insert items
                     if (skill.items && skill.items.length > 0) {
-                        const {error: itemsError} = await supabase
-                            .from("reward_items")
-                            .insert(
-                                skill.items.map((item: Item) => ({
-                                    special_skill_id: newSkill.id,
-                                    name: item.name,
-                                    quantity: item.quantity,
-                                    type: item.type,
-                                    weapon_type: item.weaponType,
-                                    damage: item.damage,
-                                    reusable: item.reusable,
-                                    modifiers: item.modifiers,
-                                }))
-                            );
+                        const itemsError = await insertSpecialSkillItems(skill);
 
                         if (itemsError) throw itemsError;
                     }
-                }
-            }
-
-            // Delete removed skills
-            if (!isNew) {
-                const existingSkillIds = specialSkills.filter(s => s.id).map(s => s.id);
-                const {error: deleteError} = await supabase
-                    .from("special_skills")
-                    .delete()
-                    .eq("adventure_id", id)
-                    .not("id", "in", `(${existingSkillIds.join(",")})`);
-
-                if (deleteError && existingSkillIds.length > 0) {
-                    console.error("Error deleting removed skills:", deleteError);
                 }
             }
 
