@@ -5,10 +5,12 @@ import {Clover, Frown, HeartCrack, Shield, Skull, Swords, Trophy} from "lucide-r
 import {CombatStatus} from "@/types/CombatStatus.ts";
 import CombatCard from "@/components/CombatCard.tsx";
 import {rollDices} from "@/utils/rollDice.ts";
+import {ItemType} from "@/types/item-type.ts";
 
 interface MultipleCombatProps {
     enemies: Enemy[];
     playerStats: PlayerStats;
+    inventory: Item[];
     onCombatStatusChange: (status: CombatStatus) => void;
     onPlayerDamage: (damage: number) => void;
     onLuckChange?: (change: number) => void;
@@ -26,6 +28,7 @@ interface CombatMessage {
 const MultipleCombat = ({
                             enemies: initialEnemies,
                             playerStats,
+                            inventory,
                             onCombatStatusChange,
                             onPlayerDamage,
                             onLuckChange,
@@ -58,6 +61,10 @@ const MultipleCombat = ({
     const [playerRoll, setPlayerRoll] = useState<CombatRoll | null>(null);
     const [enemyRoll, setEnemyRoll] = useState<CombatRoll | null>(null);
     const aliveEnemies = enemies.filter(e => e.isAlive);
+
+    const hasProtection = (): boolean => {
+        return inventory.some(item => item.type === ItemType.protection && item.quantity > 0);
+    };
 
     const fightEnemy = (enemyIndex: number, isAttack: boolean, withLuck: boolean = false) => {
         if (isProcessing) return;
@@ -110,8 +117,8 @@ const MultipleCombat = ({
                     }
                 } else if (playerWasDamaged) {
                     // Ellenség sebez
-                    damageToPlayer = 2;
-                    combatMessages.push({icon: HeartCrack, text: `${enemy.name} sebzést okozott neked!`});
+                    damageToPlayer = hasProtection() ? 2 : 3;
+                    combatMessages.push({icon: HeartCrack, text: `${enemy.name} sebzést okozott neked!${!hasProtection() ? ' (nincs védelem: +1 sebzés)' : ''}`});
                 } else {
                     // Egyenlő
                     combatMessages.push({icon: Shield, text: `Kivédted ${enemy.name} támadását!`});
@@ -120,8 +127,8 @@ const MultipleCombat = ({
                 // VÉDEKEZÉS
                 if (playerWasDamaged) {
                     // Ellenség sebez
-                    damageToPlayer = 2;
-                    combatMessages.push({icon: HeartCrack, text: `${enemy.name} sebzést okozott neked!`});
+                    damageToPlayer = hasProtection() ? 2 : 3;
+                    combatMessages.push({icon: HeartCrack, text: `${enemy.name} sebzést okozott neked!${!hasProtection() ? ' (nincs védelem: +1 sebzés)' : ''}`});
                 } else {
                     // Kivédted
                     combatMessages.push({icon: Shield, text: `Kivédted ${enemy.name} támadását!`});

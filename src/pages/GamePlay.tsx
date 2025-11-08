@@ -681,6 +681,7 @@ const GamePlay = () => {
                                             <MultipleCombat
                                                 enemies={multipleCombat.enemies}
                                                 playerStats={playerStats}
+                                                inventory={inventory}
                                                 martialArt={selectedMartialArt}
                                                 onCombatStatusChange={(status) => {
                                                     setCombatStatus(status)
