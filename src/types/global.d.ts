@@ -36,7 +36,7 @@ declare global {
     }
 
     interface Enemy {
-        id: number;
+        index: number;
         name: string;
         health: number;
         maxHealth: number;

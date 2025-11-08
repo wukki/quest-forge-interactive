@@ -36,7 +36,7 @@ const MultipleCombat = ({
                         }: MultipleCombatProps) => {
     const [enemies, setEnemies] = useState<Enemy[]>(
         initialEnemies.map((enemy: any, index: number) => ({
-            id: index,
+            index: index,
             name: enemy.name,
             health: enemy.health,
             maxHealth: enemy.health,
@@ -358,12 +358,10 @@ const MultipleCombat = ({
                 <div className="space-y-3 md:space-y-4">
                     <div className="space-y-3">
                         {enemies.map((enemy, index) => {
-                            const isProcessedThisRound = processedEnemiesThisRound.has(index);
-                            const isCurrentFight = enemyRoll?.index === index;
 
                             return (
                                     <CombatCard
-                                        key={enemy.id}
+                                        key={enemy.index}
                                         character={{
                                             type: "enemy",
                                             name: enemy.name,

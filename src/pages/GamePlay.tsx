@@ -69,7 +69,14 @@ const GamePlay = () => {
 
     // All useState hooks
     const [adventure, setAdventure] = useState<any>(null);
-    const [sections, setSections] = useState<any>({});
+    const [sections, setSections] = useState<Section>({
+        id: "",
+        image_url: "",
+        reward_items: [],
+        section_number: 0,
+        section_type: undefined,
+        text: ""
+    });
     const [loading, setLoading] = useState(true);
     const [characterCreated, setCharacterCreated] = useState(false);
     const [martialArtSelected, setMartialArtSelected] = useState(false);
