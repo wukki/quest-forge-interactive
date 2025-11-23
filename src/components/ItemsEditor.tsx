@@ -117,7 +117,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                             {ItemType.weapon === reward.type && `Sebzés: ${reward.damage || 0}, ${reward.weaponType || 'N/A'}`}
                                             {ItemType.tool === reward.type && `Módosítók: +${reward.modifiers?.maxSkill || 0} ügyesség, +${reward.modifiers?.maxHealth || 0} élet, +${reward.modifiers?.maxLuck || 0} szerencse, +${reward.modifiers?.maxHonor || 0} becsület`}
                                             {ItemType.gold === reward.type && `Mennyiség: ${reward.quantity}`}
-                                            {ItemType.food === reward.type && `Mennyiség: ${reward.quantity}`}
+                                            {ItemType.food === reward.type && `Mennyiség: ${reward.quantity}, Gyógyít: ${reward.healingValue || 2} élet`}
                                             {ItemType.stat === reward.type && (
                                                     <span>
                                                     {(reward.modifiers?.currentHealth || reward.modifiers?.currentSkill || reward.modifiers?.currentLuck || reward.modifiers?.currentHonor) && (
@@ -208,6 +208,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                                 weaponType: value === ItemType.weapon ? WeaponType.longSword : undefined,
                                                 damage: value === ItemType.weapon ? 0 : undefined,
                                                 reusable: value === ItemType.weapon ? true : undefined,
+                                                healingValue: value === ItemType.food ? 2 : undefined,
                                                 modifiers: value === ItemType.tool ? {} : undefined,
                                             });
                                         }
@@ -314,6 +315,29 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                         <Label htmlFor="reusable" className="cursor-pointer">
                                             Többször használható
                                         </Label>
+                                    </div>
+                                </div>
+                            )}
+
+                            {editingReward.type === ItemType.food && (
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <Label htmlFor="healing_value">Gyógyító érték</Label>
+                                        <Input
+                                            id="healing_value"
+                                            type="number"
+                                            value={editingReward.healingValue || 2}
+                                            onChange={(e) =>
+                                                setEditingReward({
+                                                    ...editingReward,
+                                                    healingValue: parseInt(e.target.value) || 2,
+                                                })
+                                            }
+                                            placeholder="2"
+                                        />
+                                        <p className="text-xs text-muted-foreground mt-1">
+                                            Mennyit gyógyít a karakter, ha elfogyasztja
+                                        </p>
                                     </div>
                                 </div>
                             )}
