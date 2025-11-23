@@ -487,15 +487,16 @@ const GamePlay = () => {
                                 skillBonus: skillData.skill_bonus,
                                 luckBonus: skillData.luck_bonus,
                                 healthBonus: skillData.health_bonus,
-                                items: (skillData.reward_items || []).map((item: any) => ({
-                                    name: item.name,
-                                    quantity: item.quantity,
-                                    type: item.type,
-                                    weaponType: item.weapon_type,
-                                    damage: item.damage,
-                                    reusable: item.reusable,
-                                    modifiers: item.modifiers,
-                                })),
+              items: (skillData.reward_items || []).map((item: any) => ({
+                name: item.name,
+                quantity: item.quantity,
+                type: item.type,
+                weaponType: item.weapon_type,
+                damage: item.damage,
+                reusable: item.reusable,
+                healingValue: item.healing_value,
+                modifiers: item.modifiers,
+              })),
                             };
                             setSelectedMartialArt(martialArt);
                             setMartialArtSelected(true);
