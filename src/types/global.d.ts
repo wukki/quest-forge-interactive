@@ -12,6 +12,7 @@ declare global {
         weaponType?: WeaponType;
         damage?: number;
         reusable?: boolean;
+        healingValue?: number;
         modifiers?: {
             maxSkill?: number;
             maxHealth?: number;

@@ -332,6 +332,7 @@ export type Database = {
         Row: {
           created_at: string
           damage: number | null
+          healing_value: number | null
           id: string
           modifiers: Json | null
           name: string
@@ -345,6 +346,7 @@ export type Database = {
         Insert: {
           created_at?: string
           damage?: number | null
+          healing_value?: number | null
           id?: string
           modifiers?: Json | null
           name: string
@@ -358,6 +360,7 @@ export type Database = {
         Update: {
           created_at?: string
           damage?: number | null
+          healing_value?: number | null
           id?: string
           modifiers?: Json | null
           name?: string
