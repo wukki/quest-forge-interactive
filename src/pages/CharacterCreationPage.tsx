@@ -100,7 +100,11 @@ const CharacterCreationPage = () => {
           max_luck: stats.maxLuck,
           honor: adventure?.starting_honor || 10,
           max_honor: adventure?.starting_honor || 10,
-          inventory: (inventory || []) as any,
+          inventory: (inventory || []).map(item => ({
+            name: item.name,
+            type: item.type,
+            quantity: item.quantity
+          })) as any,
           selected_martial_art: selectedMartialArt?.name || null,
           current_section: 1,
         });

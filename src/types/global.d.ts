@@ -5,6 +5,12 @@ export {}
 
 declare global {
 
+    interface SavedInventoryItem {
+        name: string;
+        type: ItemType;
+        quantity: number;
+    }
+
     interface Item {
         name: string;
         quantity: number;
