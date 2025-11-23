@@ -400,11 +400,36 @@ const GamePlay = () => {
             const reconstructInventory = async (savedItems: SavedInventoryItem[]): Promise<Item[]> => {
                 if (!savedItems || savedItems.length === 0) return [];
 
-                // Fetch all reward_items for this adventure
-                const { data: rewardItems } = await supabase
+                // First, get all sections for this adventure
+                const { data: sectionsData } = await supabase
+                    .from("sections")
+                    .select("id")
+                    .eq("adventure_id", id);
+
+                const sectionIds = sectionsData?.map(s => s.id) || [];
+
+                // Then get all special skills for this adventure
+                const { data: skillsData } = await supabase
+                    .from("special_skills")
+                    .select("id")
+                    .eq("adventure_id", id);
+
+                const skillIds = skillsData?.map(s => s.id) || [];
+
+                // Now fetch reward_items for both sections and skills
+                let query = supabase
                     .from("reward_items")
-                    .select("name, type, weapon_type, damage, reusable, healing_value, modifiers")
-                    .or(`section_id.in.(select id from sections where adventure_id.eq.${id}),special_skill_id.in.(select id from special_skills where adventure_id.eq.${id})`);
+                    .select("name, type, weapon_type, damage, reusable, healing_value, modifiers");
+
+                if (sectionIds.length > 0 && skillIds.length > 0) {
+                    query = query.or(`section_id.in.(${sectionIds.join(',')}),special_skill_id.in.(${skillIds.join(',')})`);
+                } else if (sectionIds.length > 0) {
+                    query = query.in("section_id", sectionIds);
+                } else if (skillIds.length > 0) {
+                    query = query.in("special_skill_id", skillIds);
+                }
+
+                const { data: rewardItems } = await query;
 
                 // Reconstruct full Item objects
                 return savedItems.map(saved => {
