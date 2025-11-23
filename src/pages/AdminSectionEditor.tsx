@@ -310,6 +310,7 @@ const AdminSectionEditor = () => {
                             weapon_type: r.weaponType || null,
                             damage: r.damage || null,
                             reusable: r.reusable || null,
+                            healing_value: r.healingValue || null,
                             modifiers: r.modifiers || null
                         }))
                     );
