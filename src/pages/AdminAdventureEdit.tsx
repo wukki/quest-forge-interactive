@@ -194,6 +194,7 @@ const AdminAdventureEdit = () => {
                     weapon_type: item.weaponType,
                     damage: item.damage,
                     reusable: item.reusable,
+                    healing_value: item.healingValue,
                     modifiers: item.modifiers,
                 }))
             );
