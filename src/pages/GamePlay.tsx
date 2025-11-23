@@ -396,6 +396,35 @@ const GamePlay = () => {
 
             setSections(sectionsMap);
 
+            // Helper function to reconstruct full inventory from saved minimal data
+            const reconstructInventory = async (savedItems: SavedInventoryItem[]): Promise<Item[]> => {
+                if (!savedItems || savedItems.length === 0) return [];
+
+                // Fetch all reward_items for this adventure
+                const { data: rewardItems } = await supabase
+                    .from("reward_items")
+                    .select("name, type, weapon_type, damage, reusable, healing_value, modifiers")
+                    .or(`section_id.in.(select id from sections where adventure_id.eq.${id}),special_skill_id.in.(select id from special_skills where adventure_id.eq.${id})`);
+
+                // Reconstruct full Item objects
+                return savedItems.map(saved => {
+                    const template = rewardItems?.find(
+                        r => r.name === saved.name && r.type === saved.type
+                    );
+
+                    return {
+                        name: saved.name,
+                        type: saved.type,
+                        quantity: saved.quantity,
+                        weaponType: template?.weapon_type,
+                        damage: template?.damage || 0,
+                        reusable: template?.reusable,
+                        healingValue: template?.healing_value,
+                        modifiers: template?.modifiers
+                    } as Item;
+                });
+            };
+
             // Load saved game if user is logged in
             if (user) {
                 const saveId = searchParams.get('saveId');
@@ -431,8 +460,11 @@ const GamePlay = () => {
                         honor: saveData.honor,
                         maxHonor: saveData.max_honor || saveData.honor
                     });
-                    const inventoryData = saveData.inventory as unknown as Item[];
-                    setInventory(mergeInventory(Array.isArray(inventoryData) ? inventoryData : []));
+                    
+                    // Reconstruct full inventory from saved minimal data
+                    const inventoryData = saveData.inventory as unknown as SavedInventoryItem[];
+                    const reconstructedInventory = await reconstructInventory(Array.isArray(inventoryData) ? inventoryData : []);
+                    setInventory(reconstructedInventory);
                     setCharacterCreated(true);
 
                     // Restore martial art if exists - load from special_skills
@@ -579,7 +611,11 @@ const GamePlay = () => {
                             max_luck: playerStats.maxLuck,
                             honor: playerStats.honor,
                             max_honor: playerStats.maxHonor,
-                            inventory: inventory as any,
+                            inventory: inventory.map(item => ({
+                                name: item.name,
+                                type: item.type,
+                                quantity: item.quantity
+                            })) as any,
                             selected_martial_art: selectedMartialArt?.name || null,
                         })
                         .eq('id', currentSaveId);
