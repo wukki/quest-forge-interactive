@@ -11,7 +11,7 @@ interface CharacterSheetProps {
     inventory: Item[];
     selectedMartialArt?: MartialArt | null;
     combatStatus?: CombatStatus | null;
-    onUseFood?: () => void;
+    onUseFood?: (food: Item) => void;
     onSelectWeapon?: (weapon: Item) => void;
     activeWeapon?: Item | null;
 }
@@ -28,7 +28,7 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatu
 
     const items = inventory.filter(item => item.type !== ItemType.gold && item.type !== ItemType.food);
     const gold = inventory.find(item => item.type === ItemType.gold);
-    const food = inventory.find(item => item.type === ItemType.food);
+    const foods = inventory.filter(item => item.type === ItemType.food);
 
     return (
         <Card className="p-6 shadow-lg sticky top-20">
@@ -108,14 +108,16 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatu
                             actualValue={gold?.quantity || 0}
                         />
                     </div>
-                    <div className="p-2 rounded-md bg-muted/50 text-sm">
-                        <StatInfo
-                            title={"Élelem"}
-                            actualValue={food?.quantity || 0}
-                            onClick={onUseFood}
-                            disabled={isCombatActive || (food?.quantity || 0) <= 0 || playerStats.health >= playerStats.maxHealth}
-                        />
-                    </div>
+                    {foods.map(food => {
+                        return (<div className="p-2 rounded-md bg-muted/50 text-sm">
+                            <StatInfo
+                                title={food.name}
+                                actualValue={food?.quantity || 0}
+                                onClick={() => onUseFood(food)}
+                                disabled={isCombatActive || (food?.quantity || 0) <= 0 || playerStats.health >= playerStats.maxHealth}
+                            />
+                        </div>)
+                    })}
                 </div>
 
                 {/* Inventory */}
@@ -135,8 +137,8 @@ const CharacterSheet = ({playerStats, inventory, selectedMartialArt, combatStatu
                                 return <div
                                     key={index}
                                     className={`p-2 rounded-md text-sm flex items-center justify-between transition-all ${
-                                        isActiveWeapon 
-                                            ? 'bg-primary text-primary-foreground border-2 border-primary shadow-md' 
+                                        isActiveWeapon
+                                            ? 'bg-primary text-primary-foreground border-2 border-primary shadow-md'
                                             : canUseWeapon
                                                 ? 'bg-muted/50 cursor-pointer hover:bg-primary/20 hover:border-primary/50 border-2 border-transparent'
                                                 : 'bg-muted/50'

@@ -232,7 +232,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
 
                             </div>
                             <div className="grid grid-cols-2 gap-2">
-                                {(editingReward.type !== ItemType.food && editingReward.type !== ItemType.gold && editingReward.type !== ItemType.stat) && (
+                                {(editingReward.type !== ItemType.gold && editingReward.type !== ItemType.stat) && (
                                     <div>
                                         <Label htmlFor="reward_name">Tárgy neve</Label>
                                         <Input
@@ -255,7 +255,7 @@ const ItemsEditor = ({items, setItems}: ItemsEditorProps) => {
                                             onChange={(e) =>
                                                 setEditingReward({
                                                     ...editingReward,
-                                                    quantity: parseInt(e.target.value) || 1,
+                                                    quantity: parseInt(e.target.value) || 0,
                                                 })
                                             }
                                         />

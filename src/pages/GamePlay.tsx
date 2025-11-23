@@ -29,20 +29,35 @@ const GamePlay = () => {
 
         let playerValue: number;
         switch (choice.stat_requirement_type) {
-            case 'health': playerValue = playerStats.health; break;
-            case 'skill': playerValue = playerStats.skill; break;
-            case 'luck': playerValue = playerStats.luck; break;
-            case 'honor': playerValue = playerStats.honor; break;
-            default: return true;
+            case 'health':
+                playerValue = playerStats.health;
+                break;
+            case 'skill':
+                playerValue = playerStats.skill;
+                break;
+            case 'luck':
+                playerValue = playerStats.luck;
+                break;
+            case 'honor':
+                playerValue = playerStats.honor;
+                break;
+            default:
+                return true;
         }
 
         switch (choice.stat_requirement_operator) {
-            case '>': return playerValue > choice.stat_requirement_value;
-            case '>=': return playerValue >= choice.stat_requirement_value;
-            case '<': return playerValue < choice.stat_requirement_value;
-            case '<=': return playerValue <= choice.stat_requirement_value;
-            case '==': return playerValue === choice.stat_requirement_value;
-            default: return true;
+            case '>':
+                return playerValue > choice.stat_requirement_value;
+            case '>=':
+                return playerValue >= choice.stat_requirement_value;
+            case '<':
+                return playerValue < choice.stat_requirement_value;
+            case '<=':
+                return playerValue <= choice.stat_requirement_value;
+            case '==':
+                return playerValue === choice.stat_requirement_value;
+            default:
+                return true;
         }
     };
 
@@ -141,8 +156,7 @@ const GamePlay = () => {
         };
     }
 
-    const handleUseFood = () => {
-        const food = inventory.find(item => item.type === ItemType.food);
+    const handleUseFood = (food: Item) => {
         if (!food || food.quantity <= 0) {
             toast.error("Nincs elég élelem!");
             return;
@@ -163,10 +177,10 @@ const GamePlay = () => {
         // Növeljük az életerőt 4-gyel, de nem mehetünk maxHealth fölé
         setPlayerStats(prev => ({
             ...prev,
-            health: Math.min(prev.health + 4, prev.maxHealth)
+            health: Math.min(prev.health + food.healingValue, prev.maxHealth)
         }));
 
-        toast.success("Élelem elfogyasztva! +4 Életerő");
+        toast.success("Élelem elfogyasztva! +" + food.healingValue + " Életerő");
     };
 
     const handleSelectWeapon = (weapon: Item | null) => {
@@ -210,7 +224,7 @@ const GamePlay = () => {
                     const changes: string[] = [];
 
                     setPlayerStats(prev => {
-                        const newStats = { ...prev };
+                        const newStats = {...prev};
 
                         // Azonnali hatások
                         if (reward.modifiers.currentHealth) {
@@ -275,7 +289,8 @@ const GamePlay = () => {
                 .map((r: Item) => ({
                     name: r.name,
                     type: r.type,
-                    quantity: 1,
+                    quantity: r.quantity,
+                    healingValue: r.healingValue,
                     damage: r.damage || 0,
                     weaponType: r.weaponType,
                     reusable: r.reusable,
@@ -422,7 +437,7 @@ const GamePlay = () => {
 
                     // Restore martial art if exists - load from special_skills
                     if (saveData.selected_martial_art) {
-                        const { data: skillData } = await supabase
+                        const {data: skillData} = await supabase
                             .from("special_skills")
                             .select(`
                                 *,
@@ -457,9 +472,9 @@ const GamePlay = () => {
                         }
                     } else {
                         // Check if adventure has special skills
-                        const { count } = await supabase
+                        const {count} = await supabase
                             .from("special_skills")
-                            .select("*", { count: "exact", head: true })
+                            .select("*", {count: "exact", head: true})
                             .eq("adventure_id", id);
 
                         if (!count || count === 0) {
@@ -716,7 +731,7 @@ const GamePlay = () => {
                                                         true;
                                                 })
                                                 .map((choice: Choice, index: number) => {
-                                                    const hasRequiredItem = !choice.required_item || inventory.map(item=>item.name).includes(choice.required_item);
+                                                    const hasRequiredItem = !choice.required_item || inventory.map(item => item.name).includes(choice.required_item);
                                                     const meetsStatRequirement = checkStatRequirement(choice, playerStats);
                                                     const isEnabled = hasRequiredItem && meetsStatRequirement;
 
@@ -757,7 +772,7 @@ const GamePlay = () => {
                                                     }
 
                                                     return (
-                                                         <Button
+                                                        <Button
                                                             key={choice.choice_id}
                                                             variant={isEnabled ? "outline" : "ghost"}
                                                             className={`w-full text-left h-auto p-3 md:p-4 justify-start flex-col sm:flex-row items-start sm:items-center gap-2 ${
@@ -766,12 +781,12 @@ const GamePlay = () => {
                                                             onClick={() => handleChoice(choice)}
                                                             disabled={!isEnabled}
                                                         >
-                                                             <div
-                                                                 className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
+                                                            <div
+                                                                className="flex items-start gap-2 sm:gap-3 flex-1 w-full">
                               <span className="font-semibold text-primary shrink-0">
                                 {String.fromCharCode(65 + index)}.
                               </span>
-                                                                 <span className="break-words whitespace-normal">
+                                                                <span className="break-words whitespace-normal">
                                 {choice.text}
                                                                     {!hasRequiredItem && choice.required_item && (
                                                                         <span
@@ -786,7 +801,7 @@ const GamePlay = () => {
                                   </span>
                                                                     )}
                               </span>
-                                                             </div>
+                                                            </div>
                                                             {choice.test_type && (
                                                                 <Badge variant="secondary"
                                                                        className="self-start sm:self-center sm:ml-auto">
