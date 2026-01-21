@@ -37,22 +37,57 @@ const MultipleCombat = ({
                             activeWeapon,
                             onNavigateToSection,
                         }: MultipleCombatProps) => {
-    const [enemies, setEnemies] = useState<Enemy[]>(
-        initialEnemies.map((enemy: any, index: number) => ({
-            index: index,
-            name: enemy.name,
-            health: enemy.health,
-            maxHealth: enemy.health,
-            escape_health: enemy.escape_health,
-            skill: enemy.skill,
-            isAlive: true,
-            requires_luck_test_on_hit: enemy.requires_luck_test_on_hit || false,
-            luck_failure_section: enemy.luck_failure_section || undefined
-        }))
-    );
+    const [enemies, setEnemies] = useState<Enemy[]>(() => {
+        const mappedEnemies = initialEnemies.map((enemy: any, index: number) => {
+            // Apply martial art skill penalty if applicable
+            const hasPenalty = enemy.required_martial_art_for_penalty && 
+                               martialArt?.name === enemy.required_martial_art_for_penalty;
+            const adjustedSkill = hasPenalty 
+                ? Math.max(1, enemy.skill - (enemy.martial_art_skill_penalty || 0))
+                : enemy.skill;
+            
+            return {
+                index: index,
+                name: enemy.name,
+                health: enemy.health,
+                maxHealth: enemy.health,
+                escape_health: enemy.escape_health,
+                skill: adjustedSkill,
+                isAlive: true,
+                requires_luck_test_on_hit: enemy.requires_luck_test_on_hit || false,
+                luck_failure_section: enemy.luck_failure_section || undefined,
+                required_martial_art_for_penalty: enemy.required_martial_art_for_penalty,
+                martial_art_skill_penalty: enemy.martial_art_skill_penalty,
+            };
+        });
+        return mappedEnemies;
+    });
     const [round, setRound] = useState(1);
-    const message = enemies.length == 1 ? "A harc megkezdődött!" : "Több ellenség áll előtted! Válassz egyet, akit megtámadsz!";
-    const [messages, setMessages] = useState<CombatMessage[]>([{icon: Swords, text: message}]);
+    
+    // Generate initial messages including martial art effects
+    const generateInitialMessages = (): CombatMessage[] => {
+        const msgs: CombatMessage[] = [];
+        const baseMessage = initialEnemies.length === 1 
+            ? "A harc megkezdődött!" 
+            : "Több ellenség áll előtted! Válassz egyet, akit megtámadsz!";
+        msgs.push({icon: Swords, text: baseMessage});
+        
+        // Add martial art penalty messages
+        initialEnemies.forEach((enemy: any) => {
+            if (enemy.required_martial_art_for_penalty && 
+                martialArt?.name === enemy.required_martial_art_for_penalty &&
+                enemy.martial_art_skill_penalty > 0) {
+                msgs.push({
+                    icon: Shield, 
+                    text: `${martialArt.name}: ${enemy.name} Ügyessége -${enemy.martial_art_skill_penalty}`
+                });
+            }
+        });
+        
+        return msgs;
+    };
+    
+    const [messages, setMessages] = useState<CombatMessage[]>(generateInitialMessages);
     const [isProcessing, setIsProcessing] = useState(false);
 
     // Track which enemies we've fought this round
