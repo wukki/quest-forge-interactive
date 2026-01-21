@@ -28,7 +28,9 @@ const Editor = ({sectionId, sectionEnemies, setSectionEnemies}: EditorProps) => 
             name: "",
             skill: 6,
             health: 10,
-            pre_combat_damage: 0
+            pre_combat_damage: 0,
+            required_martial_art_for_penalty: undefined,
+            martial_art_skill_penalty: 0
         });
         setIsEnemyDialogOpen(true);
     };
@@ -223,6 +225,39 @@ const Editor = ({sectionId, sectionEnemies, setSectionEnemies}: EditorProps) => 
                                     </p>
                                 </div>
                             )}
+                        </div>
+
+                        <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+                            <h4 className="font-medium">Harcművészet módosító</h4>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <Label htmlFor="required_martial_art">Szükséges képesség</Label>
+                                    <Input
+                                        id="required_martial_art"
+                                        value={editingEnemy.required_martial_art_for_penalty || ''}
+                                        placeholder="pl: Karumidzsutszu"
+                                        onChange={(e) => setEditingEnemy({
+                                            ...editingEnemy,
+                                            required_martial_art_for_penalty: e.target.value || undefined
+                                        })}
+                                    />
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        Ha a játékos ezzel a képességgel rendelkezik, csökken az Ügyesség
+                                    </p>
+                                </div>
+                                <div>
+                                    <Label htmlFor="martial_art_penalty">Ügyesség csökkentés</Label>
+                                    <Input
+                                        id="martial_art_penalty"
+                                        type="number"
+                                        value={editingEnemy.martial_art_skill_penalty || 0}
+                                        onChange={(e) => setEditingEnemy({
+                                            ...editingEnemy,
+                                            martial_art_skill_penalty: parseInt(e.target.value) || 0
+                                        })}
+                                    />
+                                </div>
+                            </div>
                         </div>
 
                         <div className="flex justify-end gap-2">

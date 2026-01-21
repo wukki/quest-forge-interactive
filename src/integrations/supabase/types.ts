@@ -187,8 +187,10 @@ export type Database = {
           health: number
           id: string
           luck_failure_section: number | null
+          martial_art_skill_penalty: number | null
           name: string
           pre_combat_damage: number
+          required_martial_art_for_penalty: string | null
           requires_luck_test_on_hit: boolean
           reward_gold: number
           reward_items: Json
@@ -201,8 +203,10 @@ export type Database = {
           health: number
           id?: string
           luck_failure_section?: number | null
+          martial_art_skill_penalty?: number | null
           name: string
           pre_combat_damage?: number
+          required_martial_art_for_penalty?: string | null
           requires_luck_test_on_hit?: boolean
           reward_gold?: number
           reward_items?: Json
@@ -215,8 +219,10 @@ export type Database = {
           health?: number
           id?: string
           luck_failure_section?: number | null
+          martial_art_skill_penalty?: number | null
           name?: string
           pre_combat_damage?: number
+          required_martial_art_for_penalty?: string | null
           requires_luck_test_on_hit?: boolean
           reward_gold?: number
           reward_items?: Json

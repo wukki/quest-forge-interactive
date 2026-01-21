@@ -52,6 +52,8 @@ declare global {
         isAlive: boolean;
         requires_luck_test_on_hit?: boolean;
         luck_failure_section?: number;
+        required_martial_art_for_penalty?: string;
+        martial_art_skill_penalty?: number;
     }
 
     interface CombatRoll {
@@ -93,6 +95,8 @@ declare global {
         escape_health?: number;
         requires_luck_test_on_hit?: boolean;
         luck_failure_section?: number;
+        required_martial_art_for_penalty?: string;
+        martial_art_skill_penalty?: number;
     }
 
     interface Choice {

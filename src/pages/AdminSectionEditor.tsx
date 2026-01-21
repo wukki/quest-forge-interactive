@@ -345,7 +345,9 @@ const AdminSectionEditor = () => {
                             health: e.health,
                             escape_health: e.escape_health,
                             requires_luck_test_on_hit: e.requires_luck_test_on_hit || false,
-                            luck_failure_section: e.luck_failure_section || null
+                            luck_failure_section: e.luck_failure_section || null,
+                            required_martial_art_for_penalty: e.required_martial_art_for_penalty || null,
+                            martial_art_skill_penalty: e.martial_art_skill_penalty || 0
                         }))
                     );
                 }
@@ -361,7 +363,9 @@ const AdminSectionEditor = () => {
                             health: enemy.health,
                             escape_health: enemy.escape_health,
                             requires_luck_test_on_hit: enemy.requires_luck_test_on_hit || false,
-                            luck_failure_section: enemy.luck_failure_section || null
+                            luck_failure_section: enemy.luck_failure_section || null,
+                            required_martial_art_for_penalty: enemy.required_martial_art_for_penalty || null,
+                            martial_art_skill_penalty: enemy.martial_art_skill_penalty || 0
                         })
                         .eq("id", enemy.id);
                 }
