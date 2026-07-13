@@ -1,67 +1,59 @@
+
 ## Cél
+A `bun audit --audit-level=high` jelenleg 16 magas súlyosságú sebezhetőséget talál, és megbuktatja a Security Scan workflow-t. Cél: tiszta audit + zöld CI, breaking change nélkül ott, ahol lehet.
 
-Automatikus biztonsági szkennelés minden push és PR előtt GitHub Actions segítségével. A workflow blokkolja a merge-t, ha kritikus sérülékenységet talál.
+## Elemzés
 
-## Előfeltétel
+A findingek két csoportra oszlanak:
 
-A projekt GitHub-hoz legyen szinkronizálva (Plus menü → GitHub → Connect project). A workflow fájl a Lovable → GitHub sync-en keresztül kerül a repóba, onnan aktiválódik.
+**A) Tranzitív függőségek — csak `bun update` kell (nincs breaking):**
+- `cross-spawn` (eslint, tailwind/sucrase alatt)
+- `glob`, `minimatch`, `picomatch` (tailwind/sucrase, eslint, typescript-eslint alatt)
+- `lodash` (recharts alatt — recharts újabb verzió már nem használja sebezhető útvonalon)
+- `rollup` (vite alatt)
+- `flatted` (eslint alatt)
+- `@remix-run/router` (react-router-dom alatt)
 
-## Létrehozandó fájl
+Ezeket a `bun update` a `package.json` semver rangeken belül feloldja.
 
-**`.github/workflows/security.yml`** – négy párhuzamosan futó job:
+**B) Direkt függőség — `vite`:**
+- Jelenleg `vite <=6.4.2` sebezhető (Windows path bypass). A javítás `vite@6.4.3+`.
+- A projekt Vite 5-ön van (package.json range `^5.x`). A `^` miatt önmagában a `bun update` nem lép 6-ra. Két opció:
+  - **B1 (ajánlott):** minor bump a package.json-ban `vite` → `^6.4.3`, plusz `@vitejs/plugin-react-swc` a kompatibilis verzióra. A Vite 5→6 a mi setupunkban (React SPA, standard plugin, nincs custom SSR) gyakorlatilag drop-in; a preview és build ugyanúgy megy.
+  - **B2:** marad Vite 5, és a `vite` findinget `ignore`-oljuk `manage_security_finding`-gel azzal a magyarázattal, hogy a bypass csak Windows dev szerveren releváns, prodban statikus buildet szolgálunk ki. (Az audit továbbra is failelne, ezért ez csak akkor működik, ha a CI-t is módosítjuk — lásd lentebb.)
 
-### 1. Dependency Audit (`bun audit`)
-- Ellenőrzi a `bun.lockb` / `package.json` függőségeit ismert CVE-k ellen
-- `--audit-level=high` – csak high és critical találatokra fail-el
-- Fut: minden push és PR
+## Terv
 
-### 2. CodeQL (statikus kódelemzés)
-- GitHub natív SAST engine, ingyenes publikus repóknak
-- JavaScript/TypeScript nyelv, `security-extended` query set
-- Eredmény a repó **Security → Code scanning** fülén
-- Fut: push main-re, PR, heti ütemezés (hétfő reggel)
+1. **Frissítés futtatása**
+   - `bun update` a tranzitív findingek feloldására.
+   - `package.json`: `vite` → `^6.4.3`, `@vitejs/plugin-react-swc` a Vite 6-kompatibilis legújabb minor verzióra.
+   - Új `bun.lock` commitolódik.
 
-### 3. Gitleaks (secret scan)
-- Detektálja a véletlenül commitolt API kulcsokat, tokeneket
-- Teljes git history-t szkenneli PR-en
-- Fut: minden push és PR
+2. **Verifikáció**
+   - `bun audit --audit-level=high` — cél: 0 finding, exit 0.
+   - Build/preview smoke: dev szerver indul, fő oldalak (Kalandok, GamePlay, Admin) rendernek.
 
-### 4. Trivy (filesystem + config scan)
-- Dependency + IaC + misconfiguration ellenőrzés
-- SARIF report feltöltés a GitHub Security fülre
-- `severity: CRITICAL,HIGH` – csak ezekre fail-el
+3. **Fallback, ha marad finding**
+   - Ha valamelyik tranzitív library nem tud a semver rangen belül tiszta verzióra ugrani (jellemzően `tailwindcss/sucrase` láncok), akkor `overrides` mezőt teszünk a `package.json`-ba a konkrét biztonságos verzióra kényszerítve.
+   - Csak akkor `ignore`-olunk finding-et a scanner memóriában, ha upstream még nincs fix — most nem várható ilyen.
 
-## Trigger konfiguráció
-
-```yaml
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  schedule:
-    - cron: '0 6 * * 1'  # heti ellenőrzés hétfő 06:00 UTC
-```
-
-## Branch protection (kézi lépés a GitHub-on)
-
-A workflow létrehozása után a felhasználónak be kell állítania:
-- Repo Settings → Branches → main → **Require status checks to pass before merging**
-- Kiválasztani: `dependency-audit`, `codeql`, `gitleaks`, `trivy`
-
-Enélkül a workflow csak jelez, de nem blokkol.
-
-## Amit NEM tartalmaz
-
-- Nincs szerver-oldali kód változtatás, sem adatbázis migráció
-- Nem érinti a Lovable Cloud beépített biztonsági szkennerét (az továbbra is fut a Security fülön)
-- Nem cserél le semmilyen meglévő workflow-t (jelenleg nincs `.github/workflows/` mappa)
+4. **CI változtatás: nincs.** A `.github/workflows/security.yml` marad, csak most zöldre fordul.
 
 ## Technikai részletek
 
-- Runner: `ubuntu-latest`
-- Bun setup: `oven-sh/setup-bun@v2`
-- CodeQL: `github/codeql-action/init@v3` + `analyze@v3`
-- Gitleaks: `gitleaks/gitleaks-action@v2`
-- Trivy: `aquasecurity/trivy-action@master` SARIF outputtal + `github/codeql-action/upload-sarif@v3`
-- Nem kell titkot beállítani – a `GITHUB_TOKEN` automatikusan elérhető
+- Vite 6 breaking change ellenőrzés a repóban: nincs custom `vite.config.ts` middleware vagy SSR API használat, csak `defineConfig`, `react-swc` plugin, `path` alias — mind kompatibilis.
+- `@vitejs/plugin-react-swc` 3.7+ támogatja a Vite 6-ot.
+- `bun update` a `lockfileVersion`-t nem változtatja, csak a resolved verziókat.
+- Ha az `overrides` kell, példa:
+  ```json
+  "overrides": {
+    "cross-spawn": "^7.0.5",
+    "minimatch": "^9.0.5",
+    "picomatch": "^2.3.2"
+  }
+  ```
+
+## Nem érintett
+- Nincs alkalmazáskód-módosítás.
+- Nincs adatbázis-migráció.
+- Nincs UI változás.
