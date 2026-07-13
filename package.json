@@ -82,5 +82,17 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.63.0",
     "vite": "^7.3.6"
+  },
+  "overrides": {
+    "glob": "^10.5.0",
+    "minimatch": "^9.0.6",
+    "picomatch": "^2.3.2",
+    "flatted": "^3.4.0"
+  },
+  "resolutions": {
+    "glob": "^10.5.0",
+    "minimatch": "^9.0.6",
+    "picomatch": "^2.3.2",
+    "flatted": "^3.4.0"
   }
 }
