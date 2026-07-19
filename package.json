@@ -87,12 +87,16 @@
     "glob": "^10.5.0",
     "minimatch": "^9.0.6",
     "picomatch": "^2.3.2",
-    "flatted": "^3.4.0"
+    "flatted": "^3.4.0",
+    "cross-spawn": "^7.0.6",
+    "lodash": "^4.17.21"
   },
   "resolutions": {
     "glob": "^10.5.0",
     "minimatch": "^9.0.6",
     "picomatch": "^2.3.2",
-    "flatted": "^3.4.0"
+    "flatted": "^3.4.0",
+    "cross-spawn": "^7.0.6",
+    "lodash": "^4.17.21"
   }
 }
